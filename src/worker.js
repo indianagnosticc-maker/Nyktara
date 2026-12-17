@@ -1,4 +1,3 @@
-
 import { handleYuki, json } from "./yuki.js";
 
 export default {
@@ -14,37 +13,31 @@ export default {
       return handleYuki(request, env);
     }
 
-    // Redirect login.html to login
+    // Always keep the extension out of the visible login URL.
     if (p === "/login.html") {
-      return Response.redirect(
-        new URL("/login" + url.search, url),
-        301
-      );
+      return Response.redirect(new URL("/login" + url.search, url), 302);
     }
 
-    // Redirect index.html and index to chat
+    // Keep old chat URLs working.
     if (p === "/index.html" || p === "/index") {
-      return Response.redirect(
-        new URL("/chat" + url.search, url),
-        302
-      );
+      return Response.redirect(new URL("/chat" + url.search, url), 302);
     }
 
-    // Login page
+    // Root and clean login URL serve the existing login file internally.
     if (p === "/" || p === "/login") {
       return env.ASSETS.fetch(
         new Request(new URL("/login.html", url), request)
       );
     }
 
-    // Chat page
+    // Clean chat URL serves the existing index file internally.
     if (p === "/chat" || p === "/chat/") {
       return env.ASSETS.fetch(
         new Request(new URL("/index.html", url), request)
       );
     }
 
-    // User profiles
+    // Existing user profile routing.
     if (p.startsWith("/u/")) {
       return env.ASSETS.fetch(
         new Request(new URL("/index.html", url), request)
