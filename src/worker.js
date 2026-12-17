@@ -1,5 +1,10 @@
+
 import { handleYuki, json } from "./yuki.js";
 
+// Replaces vercel.json rewrites:
+//   /        -> login.html
+//   /u/:name -> index.html
+// Everything else is served as a static file from /public.
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -13,39 +18,11 @@ export default {
     }
 
     if (p === "/") {
-      return env.ASSETS.fetch(
-        new Request(new URL("/login.html", url), request)
-      );
+      return env.ASSETS.fetch(new Request(new URL("/login.html", url), request));
     }
 
     if (p.startsWith("/u/")) {
-      return env.ASSETS.fetch(
-        new Request(new URL("/index.html", url), request)
-      );
-    }
-
-    if (p.toLowerCase().endsWith(".html")) {
-      const cleanPath = p.slice(0, -5) || "/";
-      return Response.redirect(
-        new URL(cleanPath + url.search, url),
-        301
-      );
-    }
-
-    const lastSegment = p.split("/").pop() || "";
-    const hasExtension = /\.[a-zA-Z0-9]+$/.test(lastSegment);
-
-    if (!p.startsWith("/api/") && !hasExtension) {
-      const htmlUrl = new URL(url);
-      htmlUrl.pathname = `${p}.html`;
-
-      const response = await env.ASSETS.fetch(
-        new Request(htmlUrl, request)
-      );
-
-      if (response.status !== 404) {
-        return response;
-      }
+      return env.ASSETS.fetch(new Request(new URL("/index.html", url), request));
     }
 
     return env.ASSETS.fetch(request);
