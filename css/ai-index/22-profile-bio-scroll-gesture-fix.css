@@ -1,0 +1,6 @@
+/* Keep bio scrolling independent from profile-card drag gestures. */
+.pc-wrap .pc-card .pc-scroll {
+  touch-action: pan-y !important;
+  overscroll-behavior-y: contain !important;
+  overflow-anchor: none !important;
+}
