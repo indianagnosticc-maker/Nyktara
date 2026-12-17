@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#c9d3e6">
+<title>Yuki · Feedback Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
+<link rel="stylesheet" href="/css/admin/01-base.css">
+</head>
+<body>
+
+<div id="boot"><div class="spin"></div></div>
+
+<!-- LOGIN -->
+<section id="login" class="lg hidden">
+  <div class="brand"><span>Nyktara Admins</span></div>
+  <div class="lbox">
+    <div class="warn"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8.3-8 9-4.8-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg><div><b>Admins only.</b> The owner has given access to this panel to admins only. Nobody else — whoever they may be — is allowed to use it. Unauthorised access is not permitted.</div></div>
+    <div class="hint">Please enter your details</div>
+    <h1>Welcome back</h1>
+    <form id="loginForm">
+      <input id="email" class="in" type="email" placeholder="Email address" autocomplete="username" required>
+      <input id="password" class="in" type="password" placeholder="Password" autocomplete="current-password" required>
+      <div class="opts">
+        <label class="chk"><input id="remember" type="checkbox" checked>Remember for 30 days</label>
+        <button type="button" id="forgot" class="lnk">Forgot password</button>
+      </div>
+      <button id="loginBtn" type="submit" class="blue">Sign in</button>
+      <button id="googleBtn" type="button" class="gbtn"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.5 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 0 1 0-9.4l-7.9-6.1a24 24 0 0 0 0 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>Sign in with Google</span></button>
+      <div class="note">Admin access only</div>
+      <div id="loginError" class="msg"></div>
+    </form>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<main id="dashboard" class="card hidden">
+  <header class="top rise">
+    <button id="logout" type="button" class="iconbtn" aria-label="Sign out" title="Sign out"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button>
+    <div><h1>Customer Feedback</h1><div class="sub">Yuki · Admin dashboard</div></div>
+  </header>
+
+  <section class="overall rise" style="animation-delay:.06s">
+    <div class="lbl">Overall Rating</div>
+    <div class="big" id="avg">0.0</div>
+    <div class="stars" id="avgStars"></div>
+    <div class="based" id="based">Based on 0 reviews</div>
+  </section>
+
+  <section class="bars rise" id="stats" style="animation-delay:.12s"></section>
+
+  
+
+  <section class="rise" style="animation-delay:.24s">
+    <div class="rhead"><h2>User feedback</h2><span id="feedbackCount">0 entries</span></div>
+    <div id="feedbackList"><div class="empty">Loading feedback…</div></div>
+  </section>
+
+  <button id="popupResend" type="button" class="cta rise" style="animation-delay:.3s"><span>Send popup again</span></button>
+  <div id="popupMsg" class="note" style="margin-top:10px"></div>
+</main>
+
+<script src="/js/admin/01-inline.js"></script>
+<script type="module" src="/js/admin/02-module.js"></script>
+</body>
+</html>
