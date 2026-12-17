@@ -1,4 +1,3 @@
-
 {
   "name": "nyktara",
   "main": "src/worker.js",
@@ -7,6 +6,16 @@
     "directory": "./public",
     "binding": "ASSETS",
     "html_handling": "none",
-    "run_worker_first": ["/", "/u/*", "/api/*"]
+    "run_worker_first": [
+      "/",
+      "/login",
+      "/login.html",
+      "/index",
+      "/index.html",
+      "/chat",
+      "/chat/",
+      "/u/*",
+      "/api/*"
+    ]
   }
 }
