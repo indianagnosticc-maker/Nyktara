@@ -9,29 +9,35 @@ export default {
     // API
     if (p === "/api/yuki") {
       if (request.method !== "POST") {
-        return json(405, {
-          error: "Method not allowed"
-        });
+        return json(405, { error: "Method not allowed" });
       }
       return handleYuki(request, env);
     }
 
-    // Login
-    if (p === "/") {
-      return env.ASSETS.fetch(
-        new Request(new URL("/login.html", url), request)
+    // Redirect login.html to login
+    if (p === "/login.html") {
+      return Response.redirect(
+        new URL("/login" + url.search, url),
+        301
       );
     }
 
-    // Old index URL -> chat URL
-    if (p === "/index" || p === "/index.html") {
+    // Redirect index.html and index to chat
+    if (p === "/index.html" || p === "/index") {
       return Response.redirect(
         new URL("/chat" + url.search, url),
         302
       );
     }
 
-    // Chat
+    // Login page
+    if (p === "/" || p === "/login") {
+      return env.ASSETS.fetch(
+        new Request(new URL("/login.html", url), request)
+      );
+    }
+
+    // Chat page
     if (p === "/chat" || p === "/chat/") {
       return env.ASSETS.fetch(
         new Request(new URL("/index.html", url), request)
@@ -45,7 +51,6 @@ export default {
       );
     }
 
-    // Other files
     return env.ASSETS.fetch(request);
   }
 };
