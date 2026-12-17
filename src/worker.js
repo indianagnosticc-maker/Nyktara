@@ -13,18 +13,25 @@ export default {
           error: "Method not allowed"
         });
       }
-
       return handleYuki(request, env);
     }
 
-    // Login page
+    // Login
     if (p === "/") {
       return env.ASSETS.fetch(
         new Request(new URL("/login.html", url), request)
       );
     }
 
-    // Chat page
+    // Old index URL -> chat URL
+    if (p === "/index" || p === "/index.html") {
+      return Response.redirect(
+        new URL("/chat" + url.search, url),
+        302
+      );
+    }
+
+    // Chat
     if (p === "/chat" || p === "/chat/") {
       return env.ASSETS.fetch(
         new Request(new URL("/index.html", url), request)
@@ -38,7 +45,7 @@ export default {
       );
     }
 
-    // All other static files
+    // Other files
     return env.ASSETS.fetch(request);
   }
 };
