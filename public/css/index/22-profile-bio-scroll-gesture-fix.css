@@ -1,5 +1,0 @@
-.pc-wrap .pc-card .pc-scroll {
-  touch-action: pan-y !important;
-  overscroll-behavior-y: contain !important;
-  overflow-anchor: none !important;
-}

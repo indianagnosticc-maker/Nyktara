@@ -1,5 +1,0 @@
-.pc-wrap .pc-card .pc-scroll { transition: opacity 180ms ease !important; }
-.pc-wrap.pc-flight .pc-sp,
-.pc-wrap.pc-flight .pc-card .pc-scroll { transition: none !important; }
-.pc-wrap.pc-flight .pc-card .pc-scroll { opacity: 0 !important; }
-.pc-wrap .pc-card .pc-scroll { opacity: 1; }
