@@ -190,3 +190,40 @@ button.gp-mem:active { background: var(--gp-soft); }
 .grp-uc.gp-hit-cur .msg-bubble, .gp-flash .msg-bubble { outline: 2.5px solid var(--gp-ac); outline-offset: 1px; transition: outline-color .6s; }
 @media (prefers-reduced-motion: reduce) { .gp-page, .gs-sheet, .gs-body.gs-in, .gp-pane { animation: none; transition: none; } }
 #screenChat[data-gp-tab]:not([data-gp-tab="chat"]) .gp-pinbar { display: none; }
+/* ===== Groups section: clean square cards (most members first) + create sheet photo ===== */
+#roomGroups .gg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+#roomGroups .gg-grid:empty { display: none; }
+#roomGroups .gg-card {
+  aspect-ratio: 1 / 1; min-width: 0; display: flex; flex-direction: column; padding: 12px;
+  border-radius: 20px; background: var(--card-bg); color: var(--text-main);
+  border: 1px solid color-mix(in srgb, var(--text-main) 5%, transparent);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--text-main) 8%, transparent), 0 1px 3px color-mix(in srgb, var(--text-main) 5%, transparent);
+  cursor: pointer; overflow: hidden; margin: 0; transition: transform .2s ease, box-shadow .2s ease;
+}
+#roomGroups .gg-card:active { transform: scale(.97); }
+#roomGroups .gg-h { display: flex; align-items: center; gap: 10px; min-width: 0; }
+#roomGroups .gg-av {
+  width: 44px; height: 44px; flex: none; border-radius: 13px; overflow: hidden;
+  display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 17px;
+}
+#roomGroups .gg-av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+#roomGroups .gg-t { min-width: 0; flex: 1; }
+#roomGroups .gg-t b { display: block; font-size: 15px; font-weight: 600; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#roomGroups .gg-t small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-muted); }
+#roomGroups .gg-card hr { border: 0; border-top: 1px solid color-mix(in srgb, var(--text-main) 8%, transparent); margin: 10px 0 8px; width: 100%; }
+#roomGroups .gg-card p {
+  margin: 0; font-size: 13px; line-height: 1.4; color: var(--text-main);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+}
+#roomGroups .gg-card button { width: 100%; margin-top: auto; min-height: 34px; border-radius: 999px; }
+
+/* photo picker in "New group" */
+.gc-pfp {
+  display: grid; place-items: center; width: 96px; height: 96px; margin: 4px auto 14px; padding: 0; border-radius: 26px; overflow: hidden;
+  border: 1.5px dashed color-mix(in srgb, var(--text-main) 22%, transparent);
+  background: color-mix(in srgb, var(--text-main) 5%, transparent); color: var(--text-muted); cursor: pointer;
+}
+.gc-pfp span { display: grid; place-items: center; gap: 4px; }
+.gc-pfp small { font-size: 11px; }
+.gc-pfp.has { border-style: solid; border-color: transparent; box-shadow: 0 6px 18px color-mix(in srgb, var(--text-main) 14%, transparent); }
+.gc-pfp img { width: 100%; height: 100%; object-fit: cover; display: block; }
