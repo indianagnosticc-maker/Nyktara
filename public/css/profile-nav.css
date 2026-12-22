@@ -379,3 +379,9 @@ html:root[data-theme="dark"][data-theme] body #screenChat > .chat-top-header {
   0%, 60%, 100% { opacity: .35; transform: translateY(0); }
   30% { opacity: 1; transform: translateY(-3px); }
 }
+
+/* Dark chat header: very thin grey line */
+html[data-theme="dark"] body #screenChat > .chat-top-header,
+html[data-theme="dark"][data-p-amoled="1"] body #screenChat > .chat-top-header {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
