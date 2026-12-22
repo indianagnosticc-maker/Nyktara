@@ -1,4 +1,3 @@
-/* Yuki Avatar Pack - 28 photos (separate image files) */
 window.PRESET_PFPS = [
   "/avatar-1.jpg",
   "/avatar-2.jpg",

@@ -380,7 +380,6 @@ body{-moz-osx-font-smoothing:grayscale}
   .screen{font-size:15px}
 }
 
-/* ===== Database tab + user sheet ===== */
 .dbcard{padding:1.2em 1.3em .8em}
 .dbcount{margin-left:auto;font-size:1.1em;color:var(--muted);font-weight:500}
 .dbsearch{display:flex;align-items:center;gap:.8em;margin:1em 0 .6em;padding:0 1.1em;height:3.4em;border-radius:1.2em;background:var(--soft);color:var(--muted)}
@@ -632,7 +631,7 @@ html.hk-lock body{position:fixed;left:0;right:0;overflow:hidden}
   </section>
 </main>
 
-<script>(function(){var saved=false;try{for(var i=0;i<localStorage.length;i++){if((localStorage.key(i)||"").indexOf("firebase:authUser:")===0){saved=true;break}}}catch(e){}
+<script>(function(){var saved=false;try{for(var i=0;i<localStorage.length;i++){if((localStorage.key(i)||"").indexOf("firebase:authUser:")===0){saved=true;break}}}catch(e){ console.warn(e); }
 if(!saved){document.getElementById("login").classList.remove("hidden");var b=document.getElementById("boot");if(b)b.remove();}})();</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
@@ -658,7 +657,7 @@ setPersistence(auth, browserLocalPersistence).catch(e => console.warn("persisten
 const withTimeout = (p, ms = 1500) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
 const msg = (t, ok = false) => { const m = $("loginError"); m.textContent = t; m.classList.toggle("ok", ok); };
 async function remember() {
-  try { await withTimeout(setPersistence(auth, $("remember").checked ? browserLocalPersistence : browserSessionPersistence)); } catch(e) {}
+  try { await withTimeout(setPersistence(auth, $("remember").checked ? browserLocalPersistence : browserSessionPersistence)); } catch(e) { console.warn(e); }
 }
 ["loginBtn","googleBtn"].forEach(id => $(id).dataset.label = $(id).innerHTML);
 function busy(btn, on, label) { btn.disabled = on; btn.innerHTML = on ? '<div class="spin"></div><span>' + label + '</span>' : btn.dataset.label; }
@@ -756,7 +755,7 @@ function paint(){ themeIc.setAttribute('href', root.dataset.theme === 'light' ? 
 paint();
 function swapTheme(){
   root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-  try { localStorage.setItem('ap-theme', root.dataset.theme); } catch(e) {}
+  try { localStorage.setItem('ap-theme', root.dataset.theme); } catch(e) { console.warn(e); }
   paint();
   drawDonut();
 }
@@ -831,7 +830,7 @@ nav.querySelectorAll('.nv').forEach(b => {
 
 let dbMetas = {}, dbBans = {}, dbQuery = '', dbLimit = 40, hkUid = null, hkMode = 'view', banSel = 2, unbanArm = 0;
 let users = [], fbItems = [], idsCount = null, feedbackOn = false;
-let liveOn = true; try { liveOn = localStorage.getItem('ap-live') !== '0'; } catch(e) {}
+let liveOn = true; try { liveOn = localStorage.getItem('ap-live') !== '0'; } catch(e) { console.warn(e); }
 let unsubs = [], timers = [], started = false, firstHome = true, recentList = [], fbSorted = [], sel = 'users', avgShown = null;
 
 function drawDonut(){
@@ -887,7 +886,7 @@ for (let a = 65; a <= 90; a++) {
     try {
       const name = regionNames.of(code);
       if (name && name !== code && !oldCodes.includes(code)) countryCodes[name.toLowerCase()] = code;
-    } catch (e) {}
+    } catch (e) { console.warn(e); }
   }
 }
 Object.assign(countryCodes, { 'turkey': 'TR', 'czech republic': 'CZ', 'russia': 'RU', 'south korea': 'KR', 'north korea': 'KP', 'vietnam': 'VN', 'uk': 'GB', 'usa': 'US', 'uae': 'AE', 'ivory coast': 'CI', 'laos': 'LA', 'syria': 'SY', 'iran': 'IR', 'palestine': 'PS', 'myanmar': 'MM', 'macedonia': 'MK', 'swaziland': 'SZ', 'cape verde': 'CV', 'east timor': 'TL' });
@@ -995,7 +994,7 @@ tgLive.setAttribute('aria-checked', liveOn ? 'true' : 'false');
 $('siLiveRow').classList.toggle('off', !liveOn);
 tgLive.addEventListener('click', () => {
   liveOn = !liveOn;
-  try { localStorage.setItem('ap-live', liveOn ? '1' : '0'); } catch(e) {}
+  try { localStorage.setItem('ap-live', liveOn ? '1' : '0'); } catch(e) { console.warn(e); }
   tgLive.setAttribute('aria-checked', liveOn ? 'true' : 'false');
   $('siLiveRow').classList.toggle('off', !liveOn);
   toast('Live status ' + (liveOn ? 'on' : 'off'));
@@ -1027,7 +1026,6 @@ document.querySelector('[data-act=logout]').addEventListener('click', () => {
   openDlg('', 'Logout?', 'You will be signed out of the Admin Panel.', [{ t: 'Cancel' }, { t: 'Logout', c: 'dng', f: () => signOut(auth) }]);
 });
 
-/* ================= Database tab ================= */
 const banOf = uid => {
   const b = dbBans[uid]; if (!b || b.active === false) return null;
   if (b.permanent === true) return { ...b, perm: true, until: 0 };
@@ -1065,7 +1063,6 @@ $('dbRows').addEventListener('keydown', e => {
   const r = e.target.closest('.row[data-uid]'); if (r) { e.preventDefault(); openHk(r.dataset.uid); }
 });
 
-/* ---- user detail popup: clean white card, simple fade, blurred backdrop, background scroll locked ---- */
 const hk = $('hk');
 let lockY = 0;
 function lockScroll(){ if (root.classList.contains('hk-lock')) return; lockY = window.scrollY; document.body.style.top = -lockY + 'px'; root.classList.add('hk-lock'); }
@@ -1164,7 +1161,7 @@ hk.addEventListener('click', async e => {
   if (act === 'copy') {
     const txt = reportText(u);
     try { await navigator.clipboard.writeText(txt); }
-    catch (err) { const t = document.createElement('textarea'); t.value = txt; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e2) {} t.remove(); }
+    catch (err) { const t = document.createElement('textarea'); t.value = txt; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (e2) { console.warn(e2); } t.remove(); }
     lbl.textContent = 'Copied ✓'; setTimeout(() => { if (lbl.isConnected) lbl.textContent = 'Copy report'; }, 1600); return;
   }
   if (act === 'unban') {
@@ -1195,7 +1192,7 @@ function reportText(u){
 }
 
 function stopAll(){
-  unsubs.forEach(f => { try { f(); } catch(e) {} }); unsubs = [];
+  unsubs.forEach(f => { try { f(); } catch(e) { console.warn(e); } }); unsubs = [];
   timers.forEach(clearInterval); timers = [];
   started = false; users = []; dbMetas = {}; dbBans = {}; fbItems = []; idsCount = null; avgShown = null;
 }

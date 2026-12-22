@@ -9,7 +9,7 @@ try{
     if(!recent.length){sessionStorage.setItem('hops',JSON.stringify([Date.now()]));location.replace('./index.html');}
     else document.documentElement.classList.add('boot');
   }
-}catch{}
+}catch (err){ console.warn(err); }
 
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -53,7 +53,6 @@ label{font-size:14px;margin-bottom:9px}label b{color:var(--lime);font-weight:400
 .switch button{color:var(--lime);font-size:14px;margin-left:6px}
 footer{margin-top:auto;padding:28px 14px 6px;text-align:center;font-size:13px;line-height:1.7;color:#666}
 footer button{color:#fff;font-size:13px}
-/* screens */
 .signup .soc{order:1}.signup .or{order:2;margin:20px 0}.signup form{order:3}.signup .switch{order:4}
 .login form{order:1}.login .or{order:2}.login .soc{order:3}.login footer{order:4}h1{order:0}
 .login .s,.login .n,.signup .l,.signup:not(.step2) .p,.setup .nosetup{display:none!important}
@@ -94,7 +93,7 @@ button{position:relative;overflow:hidden}
 
 </style>
 <script>
-try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light')}catch{}
+try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light')}catch (err){ console.warn(err); }
 
 </script>
 </head>
@@ -132,7 +131,6 @@ try{if(localStorage.getItem('theme')==='light')document.documentElement.classLis
 </main>
 </div>
 <script>
-/* ripple starts where the finger touches; the button itself does not move */
 document.addEventListener('pointerdown',e=>{
   const b=e.target.closest('#btnAuthSubmit,#btnGoogleAuth,#btnGuestAuth');if(!b||b.disabled)return;
   const box=b.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top;
@@ -150,11 +148,10 @@ document.getElementById('theme').onclick=e=>{
   const root=document.documentElement,btn=e.currentTarget;
   const flip=()=>{
     const light=root.classList.toggle('light');
-    try{localStorage.setItem('theme',light?'light':'dark')}catch{}
+    try{localStorage.setItem('theme',light?'light':'dark')}catch (err){ console.warn(err); }
   };
   btn.classList.toggle('spin');
   if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return flip();
-  /* new theme grows as a circle from the sun/moon */
   const box=btn.getBoundingClientRect(),x=box.left+box.width/2,y=box.top+box.height/2;
   const end=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
   document.startViewTransition(flip).ready.then(()=>{
@@ -219,7 +216,7 @@ $('eye').onclick=()=>{const f=$('authPassword');f.type=f.type==='password'?'text
 addEventListener('popstate',e=>setupMode?onBack():render(e.state?.v));
 const reveal=()=>{document.documentElement.classList.remove('boot');clearTimeout(bootTimer);};
 const bootTimer=setTimeout(()=>reveal(),8000);
-if(!/^https?:$/.test(location.protocol))reveal(); /* preview from a file */
+if(!/^https?:$/.test(location.protocol))reveal();
 $('privacyLink').onclick=e=>{e.preventDefault();$('privacyText').hidden=!$('privacyText').hidden;};
 $('authForm').onsubmit=e=>e.preventDefault();
 render(history.state?.v);
@@ -285,7 +282,6 @@ try{
     }catch(e){console.error(e);reveal();say('Could not connect. Check your internet and reload.');}
   });
 
-  /* Google: sheet on this page; if the browser can't show it, same tab redirect. Never a new tab. */
   const CLIENT='1055284096143-ea00o5l199nd1g6ovmlgrs4alijl4s64.apps.googleusercontent.com';
   const rand=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(n=>n.toString(16).padStart(2,'0')).join('');
   const signIn=token=>run(()=>A.signInWithCredential(auth,A.GoogleAuthProvider.credential(token)));
@@ -300,7 +296,7 @@ try{
     google.accounts.id.initialize({client_id:CLIENT,use_fedcm_for_prompt:true,callback:res=>signIn(res.credential)});
     google.accounts.id.prompt(m=>{if(m.isSkippedMoment())redirect();});
   };
-  let last=null;try{last=JSON.parse(localStorage.getItem('last'));}catch{}
+  let last=null;try{last=JSON.parse(localStorage.getItem('last'));}catch (err){ console.warn(err); }
   if(last?.email){
     main.classList.add('known');
     $('cont').hidden=false;
@@ -309,14 +305,14 @@ try{
     $('cont').onclick=()=>redirect(last.email);
     $('btnGuestAuth').lastChild.textContent='Guest';
     $('btnGoogleAuth').lastChild.textContent='Google';
-  } /* only for browsers without the in-page sheet */
+  }
   const back=new URLSearchParams(location.hash.slice(1));
   if(back.has('id_token')||back.has('error')){
     const saved=JSON.parse(sessionStorage.getItem('oauth')||'{}');
     sessionStorage.removeItem('oauth');
     history.replaceState(null,'',location.pathname);
     const token=back.get('id_token');
-    let nonce;try{nonce=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).nonce;}catch{}
+    let nonce;try{nonce=JSON.parse(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).nonce;}catch (err){ console.warn(err); }
     if(token&&saved.state===back.get('state')&&saved.nonce===nonce)signIn(token);
     else say('Google sign-in cancelled.');
   }
