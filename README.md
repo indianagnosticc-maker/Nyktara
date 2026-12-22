@@ -4,7 +4,7 @@ Nyktara is a mobile-first chat app for the web. Make an account, pick a
 username, and start talking — one-to-one chats, groups, and community rooms,
 all from the browser. No install needed.
 
-**Live:** https://chat.nyktara.workers.dev
+**Live:** https://site.nyktara.workers.dev
 
 ## Features
 
@@ -85,4 +85,4 @@ npx wrangler secret put GROQ_API_KEY
 Nyktara is designed phone-first. It works on desktop too, but the layout,
 navigation and gestures are made for a mobile screen.
 
-Built by [Yuki](https://github.com/indianagnosticc-maker).
+Built by [Yuki,Shiv,Abhi](https://github.com/indianagnosticc-maker).
