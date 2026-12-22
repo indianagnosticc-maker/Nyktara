@@ -4843,7 +4843,7 @@ function cardIcon(kind) {
 function nyMeta(mine, pinned, t, seen) {
   const d = t && (t.toDate ? t.toDate() : new Date(t));
   const time = d && !isNaN(d) ? d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
-  const tick = mine ? '<svg class="ny-tick" viewBox="0 0 32 18" aria-label="Sent"><path d="M2 9.5l6.5 6.5L22 2"/>${seen ? '<path d="M9 9.5l6.5 6.5L29 2"/>' : ''}</svg>' : '<span class="ny-tick-slot"></span>';
+  const tick = mine ? `<svg class="ny-tick" viewBox="0 0 32 18" aria-label="Sent"><path d="M2 9.5l6.5 6.5L22 2"/>${seen ? '<path d="M9 9.5l6.5 6.5L29 2"/>' : ''}</svg>` : '<span class="ny-tick-slot"></span>';
   const pin = pinned ? miniIcon('pin') : '';
   return tick + (pin || time ? '<span class="ny-pill">' + pin + time + '</span>' : '');
 }
