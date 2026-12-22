@@ -789,7 +789,7 @@ function renderDirectsList() {
         <div class="chat-card-body">
           <div class="chat-card-header">
             <span class="chat-card-name">${name}</span>
-            <span class="chat-card-time">${_isMute ? miniIcon('mute') : ''}${_isPin ? miniIcon('pin') : ''}${time}</span>
+            <span class="chat-card-time">${_isMute ? miniIcon('mute') : ''}${_isPin ? `<span class="pin-time-pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.5 3.5a1 1 0 0 1 1.4 0l2.6 2.6a1 1 0 0 1 0 1.4l-1.2 1.2-4-4zM14 8.3l1.7 1.7-2.2 5.2-3.4-1-4.6 4.6a1 1 0 0 1-1.4-1.4l4.6-4.6-1-3.4z"/></svg>${time}</span>` : time}</span>
           </div>
           <div class="chat-card-preview">${preview}</div>
         </div>
@@ -804,7 +804,7 @@ function renderDirectsList() {
     prow.innerHTML = pinChats.map(c => {
       const prof = c.profile || {};
       const src = prof.photoURL ? pfpSrc(prof.photoURL) : pfpFallback(prof);
-      return `<button type="button" class="pinned-avatar" data-uid="${esc(c.otherUid)}" aria-label="Pinned chat"><img src="${esc(src)}" alt="">${currentUser && c.data.unread?.[currentUser.uid] > 0 ? '<span class="pinned-badge unread"></span>' : '<span class="pinned-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg></span>'}</button>`;
+      return `<button type="button" class="pinned-avatar" style="--amb:${getAvColor(prof.username || prof.display || '')}" data-uid="${esc(c.otherUid)}" aria-label="Pinned chat"><img src="${esc(src)}" alt="">${currentUser && c.data.unread?.[currentUser.uid] > 0 ? '<span class="pinned-badge unread"></span>' : '<span class="pinned-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg></span>'}</button>`;
     }).join('');
     prow.querySelectorAll('.pinned-avatar').forEach(el => el.addEventListener('click', () => {
       const c = pinChats.find(x => x.otherUid === el.dataset.uid);
