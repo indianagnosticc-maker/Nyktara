@@ -1219,7 +1219,16 @@ function renderMessagesNow(chatId, items) {
 
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
   const ids = new Set(items.map(i => i.id));
-  renderedRows.forEach((el, id) => { if (!ids.has(id)) { el.remove(); renderedRows.delete(id); } });
+  const sigFor = m => (m.text || '') + '|' + (m.edited ? 1 : 0) + (m.deleted ? 1 : 0) + (m.forwarded ? 1 : 0) + (m.replyTo ? m.replyTo.id : '');
+  const unclaimed = items.filter(i => i.msg.by === currentUser?.uid && !renderedRows.has(i.id)).map(i => sigFor(i.msg));
+  renderedRows.forEach((el, id) => {
+    if (ids.has(id)) return;
+    if (String(id).startsWith('local_pending_')) {
+      const k = unclaimed.indexOf(el.__sig);
+      if (k !== -1) { unclaimed.splice(k, 1); return; }
+    }
+    el.remove(); renderedRows.delete(id);
+  });
   const oldDividers = new Map();
   box.querySelectorAll('.message-date-divider').forEach(d => oldDividers.set(d.dataset.day, d));
 
@@ -1228,6 +1237,7 @@ function renderMessagesNow(chatId, items) {
   let addedNew = false;
   let addedPeerCount = 0;
   let addedMine = false;
+  let addedHeight = 0;
   let lastDay = null;
 
   items.forEach(({ id, msg }) => {
@@ -1253,8 +1263,19 @@ function renderMessagesNow(chatId, items) {
     }
 
     const timeStr = formatClock(msg.at);
-    const sig = (msg.text || '') + '|' + (msg.edited ? 1 : 0) + (msg.deleted ? 1 : 0) + (msg.forwarded ? 1 : 0) + (msg.replyTo ? msg.replyTo.id : '');
+    const sig = sigFor(msg);
     let row = renderedRows.get(id);
+    if (!row && msg.by === currentUser?.uid) {
+      for (const [_pid, _pel] of renderedRows) {
+        if (String(_pid).startsWith('local_pending_') && _pel.__sig === sig) {
+          renderedRows.delete(_pid);
+          _pel.dataset.id = id;
+          renderedRows.set(id, _pel);
+          row = _pel;
+          break;
+        }
+      }
+    }
     if (!row) {
       row = buildMessageRow(id, msg);
       row.__sig = sig; row.__time = timeStr;
@@ -1262,7 +1283,7 @@ function renderMessagesNow(chatId, items) {
       addedNew = true;
       if (row.classList.contains('is-mine')) addedMine = true;
       else addedPeerCount++;
-      if (initial) frag.appendChild(row); else anchor.after(row);
+      if (initial) frag.appendChild(row); else { anchor.after(row); addedHeight += row.offsetHeight + 8; }
     } else {
       if (row.__sig === sig && row.__time !== timeStr) {
         row.__time = timeStr;
@@ -1293,7 +1314,7 @@ function renderMessagesNow(chatId, items) {
   } else if (addedNew) {
     if (addedMine || nearBottom || forceSend) {
       window.__nyChatJump?.setUnreadCount(0);
-      requestAnimationFrame(() => window.__nyChatJump?.scrollToBottom(true));
+      window.__nyChatJump?.scrollToBottom(true);
     } else if (addedPeerCount > 0) {
       window.__nyChatJump?.addUnread(addedPeerCount);
     }
@@ -2141,16 +2162,23 @@ async function handleSendMessage() {
     return;
   }
 
+  window.__nyCancelResizeAnim?.();
   input.value = '';
   input.style.height = '36px';
   $('btnSendMessage')?.classList.remove('can-send');
   input.focus();
   window.__nyForceScrollAt = Date.now() + 2600;
   window.__nyChatJump?.setUnreadCount(0);
-  window.__nyChatJump?.scrollToBottom(true);
 
   const cId = activeChatId;
   const peer = activePeer;
+
+  if (!LOCAL_MODE) {
+    const _pid = 'local_pending_' + Date.now();
+    const _items = [...(msgCache.get(cId) || []), { id: _pid, msg: { text, by: currentUser.uid, at: new Date(), seen: false, ...(replyRef ? { replyTo: replyRef } : {}) } }];
+    msgCache.set(cId, _items);
+    renderMessages(cId, _items);
+  }
 
   if (LOCAL_MODE && peer.isYuki) {
     yukiLocalAdd(cId, text, currentUser.uid, replyRef ? { replyTo: replyRef } : {});
@@ -2867,17 +2895,39 @@ window.__nyChatJump = (function(){
     followRaf = 0;
     box.style.scrollBehavior = restoreBehavior;
   }
+  // Remember where rows sit on screen, so a slide only covers real movement
+  let seen = new WeakMap();
+  function remember(){
+    seen = new WeakMap();
+    for (const el of box.children) if (el.offsetHeight) seen.set(el, el.offsetTop - box.scrollTop);
+  }
   function followBottom(){
-    const from = box.scrollTop, prev = box.style.scrollBehavior;
+    const prev = box.style.scrollBehavior;
     box.style.scrollBehavior = 'auto';
     box.scrollTop = box.scrollHeight;
     box.style.scrollBehavior = prev;
-    const d = Math.min(box.scrollTop - from, box.clientHeight);
+    let d = 0;
+    for (let i = box.children.length - 1; i >= 0; i--) {
+      const el = box.children[i];
+      if (el.id !== 'typingIndicator' && el.offsetHeight && seen.has(el)) { d = seen.get(el) - (el.offsetTop - box.scrollTop); break; }
+    }
+    remember();
+    d = Math.min(d, box.clientHeight);
+    // nothing moved: leave any running slide alone
     if (d < 1 || document.documentElement.getAttribute('data-p-rm') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const view = box.getBoundingClientRect();
-    [...box.children].filter(el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > view.top - d && r.top < view.bottom; })
-      .forEach(el => el.animate([{ translate: '0 ' + d + 'px' }, { translate: '0 0' }],
-        { duration: 420, easing: 'cubic-bezier(.33,.66,.2,1)', composite: 'add' }));
+    const els = [...box.children].filter(el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > view.top - d && r.top < view.bottom + d; });
+    let carry = 0;
+    els.forEach(el => {
+      const t = getComputedStyle(el).translate;
+      if (t && t !== 'none') { const y = parseFloat(t.split(' ')[1]); if (y > carry) carry = y; }
+    });
+    els.forEach(el => {
+      el.getAnimations().forEach(a => { if (a.id === 'ny-slide') a.cancel(); });
+      const anim = el.animate([{ translate: '0 ' + (d + carry) + 'px' }, { translate: '0 0' }],
+        { duration: 320, easing: 'cubic-bezier(.33,0,.2,1)', fill: 'backwards' });
+      anim.id = 'ny-slide';
+    });
   }
   function scrollToBottom(smooth = true){
     if (!box) return;
@@ -2888,6 +2938,7 @@ window.__nyChatJump = (function(){
       box.style.scrollBehavior = 'auto';
       box.scrollTop = box.scrollHeight;
       box.style.scrollBehavior = prev;
+      remember();
     } else {
       followBottom();
     }
@@ -2907,6 +2958,8 @@ window.__nyChatJump = (function(){
   box?.addEventListener('wheel', clearForce, { passive: true });
   box?.addEventListener('mousedown', clearForce, { passive: true });
   box?.addEventListener('scroll', syncJumpBtn, { passive: true });
+  box?.addEventListener('scroll', remember, { passive: true });
+  if (box && window.ResizeObserver) new ResizeObserver(remember).observe(box);
   btn?.addEventListener('click', () => {
     window.__nyForceScrollAt = Date.now() + 800;
     scrollToBottom(true);

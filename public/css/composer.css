@@ -208,3 +208,29 @@
 :root[data-theme="dark"] #btnToggleTheme .tg-stars .s1 { transition-delay: 0.45s !important; }
 :root[data-theme="dark"] #btnToggleTheme .tg-stars .s2 { transition-delay: 0.58s !important; }
 :root[data-theme="dark"] #btnToggleTheme .tg-stars .s3 { transition-delay: 0.7s !important; }
+
+/* Floating composer: no white bar behind the text box */
+#screenChat > .composer-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#screenChat > .messages-container {
+  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  scroll-padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Text box: no outline, soft shadow */
+html body #screenChat .composer-dock .composer-inner,
+html body #screenChat .composer-dock .composer-inner:focus-within {
+  border: 0 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 6px 22px -4px rgba(15, 23, 42, 0.16) !important;
+}
+:root[data-theme="dark"] body #screenChat .composer-dock .composer-inner,
+:root[data-theme="dark"] body #screenChat .composer-dock .composer-inner:focus-within {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 8px 24px -4px rgba(0, 0, 0, 0.55) !important;
+}
