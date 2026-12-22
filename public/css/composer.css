@@ -274,3 +274,21 @@ html:root[data-theme="dark"] body #screenChat > .chat-top-header {
   background: rgba(24, 26, 32, 0.55) !important;
   box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.55) !important;
 }
+
+/* Chat header glass: light + dark, thin line, very soft shadow */
+html body #screenChat > .chat-top-header {
+  background: rgba(255, 255, 255, 0.55) !important;
+  backdrop-filter: blur(18px) saturate(1.6) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.6) !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06) !important;
+  box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.08) !important;
+}
+html[data-theme="dark"] body #screenChat > .chat-top-header {
+  background: rgba(24, 26, 32, 0.55) !important;
+  backdrop-filter: blur(18px) saturate(1.6) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.6) !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  box-shadow: 0 2px 8px -4px rgba(0, 0, 0, 0.35) !important;
+}
