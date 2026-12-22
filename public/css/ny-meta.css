@@ -1,5 +1,5 @@
 .chat-card-time, .gx-re time { display: inline-flex !important; align-items: center; gap: 6px; white-space: nowrap; }
 .ny-tick { width: 16px; height: 12px; flex: none; fill: none; stroke: #000; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 :root[data-theme="dark"] .ny-tick { stroke: #fff; }
-.ny-pill { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; border-radius: 999px; background: rgba(127,127,127,.14); color: var(--text-muted); font-size: 13px !important; line-height: 1; font-variant-numeric: tabular-nums; }
+.ny-pill { display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px; border-radius: 999px; background: rgba(127,127,127,.14); color: var(--text-muted); font-size: 12px !important; line-height: 1; font-variant-numeric: tabular-nums; }
 .ny-pill .cc-mini { margin: 0 !important; width: 14px !important; height: 14px !important; }
