@@ -396,6 +396,8 @@ const formatClock = ts => {
   return d ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
 };
 const getChatId = (a, b) => [a, b].sort().join('__');
+const flagCode = c => ({ India:'IN', Nepal:'NP', Bangladesh:'BD', Bhutan:'BT', 'Sri Lanka':'LK' })[c] || '';
+const flagImg = c => flagCode(c) ? `<img class="ny-flag${flagCode(c)==='NP' ? ' ny-flag-np' : ''}" src="/flags/${flagCode(c)}.svg" alt="">` : '';
 
 const __yDelMap = u => {
   try { return (currentProfile && currentProfile.uid === u && currentProfile.deletedChats) || {}; } catch (e) { return {}; }
@@ -3516,7 +3518,7 @@ window.__nyChatJump = (function(){
           ${p.username ? `<div class="pc-user">@${esc(p.username)}</div>` : ''}</div></div>
           <div class="pc-scroll${eCls}">${bioT ? `<div class="pc-bio">${esc(bioT.slice(0, 200))}</div>` : ''}
           ${navOrigin ? '' : chipsHTML}
-          <div class="pc-meta">${grp ? `<span${p.own ? ' class="pc-memb" data-a="gmem" role="button" tabindex="0" aria-label="View members"' : ''}>${IC.user}${p.members} Member${p.members > 1 ? 's' : ''}</span><b></b><span>${IC.cal}Created ${esc(new Date(p.createdMs || Date.now()).toLocaleDateString('en', { month: 'short', year: 'numeric' }))}</span>` : ''}${p.country ? `<span>${IC.globe}${esc(p.country)}</span>` : ''}${p.country && joined(p) ? '<b></b>' : ''}${joined(p) ? `<span>${IC.cal}${esc(joined(p))}</span>` : ''}</div>
+          <div class="pc-meta">${grp ? `<span${p.own ? ' class="pc-memb" data-a="gmem" role="button" tabindex="0" aria-label="View members"' : ''}>${IC.user}${p.members} Member${p.members > 1 ? 's' : ''}</span><b></b><span>${IC.cal}Created ${esc(new Date(p.createdMs || Date.now()).toLocaleDateString('en', { month: 'short', year: 'numeric' }))}</span>` : ''}${p.country ? `<span>${flagImg(p.country) || IC.globe}${esc(p.country)}</span>` : ''}${p.country && joined(p) ? '<b></b>' : ''}${joined(p) ? `<span>${IC.cal}${esc(joined(p))}</span>` : ''}</div>
           ${navOrigin ? chipsHTML : ''}
           </div>
           <div class="pc-btns">${grp ? (p.own ? `<button class="pc-main" data-a="gedit" aria-label="Edit group">${IC.pen}<span>Edit</span></button>` : `<button class="pc-main" data-a="gshare" aria-label="Share group">${IC.share}<span>Share</span></button>`) : own ? `<button class="pc-main" data-a="share" aria-label="Share profile">${IC.share}<span>Share profile</span></button>` : `<button class="pc-main" data-a="msg" aria-label="Message">${IC.share}<span>Message</span></button>`}${grp ? `<button class="pc-dots pc-glink" data-a="glinks" aria-label="Links">${IC.link}</button>` : `<button class="pc-dots" data-a="dots" aria-label="More">${IC.dots}</button>`}</div>
@@ -3621,7 +3623,7 @@ window.__nyChatJump = (function(){
           ${f(IC.at, 'Username', `<input data-k="user" maxlength="20" value="${esc(pr.username || '')}" autocomplete="off" autocapitalize="off" spellcheck="false">`)}</div>
           ${f(IC.text, 'Description', `<textarea data-k="bio" maxlength="200" rows="3" placeholder="Add description">${esc(String(pr.bio || '').slice(0, 200))}</textarea>`).replace('class="pc-f"', 'class="pc-f wide"')}
           <div class="pc-g">${f(IC.mail, 'Email', `<input value="${esc(currentUser?.email || pr.email || 'Not added')}" disabled>`)}
-          ${f(IC.globe, 'Country', `<select data-k="country"><option value="">Not shared</option>${pr.country ? `<option selected>${esc(pr.country)}</option>` : ''}</select>${IC.chev}`)}</div>
+          ${f(flagImg(pr.country) || IC.globe, 'Country', `<select data-k="country"><option value="">Not shared</option>${pr.country ? `<option selected>${esc(pr.country)}</option>` : ''}</select>${IC.chev}`)}</div>
           <button class="pc-f wide pc-lk" data-a="lk">${IC.link}<span><em>Links</em><b class="pc-lc">${Object.values(L).filter(Boolean).length ? Object.values(L).filter(Boolean).length + ' added' : 'Add links'}</b></span>${IC.chev}</button>
           <div class="pc-lbox wide">${Object.keys(PLAT).map(k => `<label class="pc-l">${badge(k)}<textarea class="no-af-field" data-l="${k}" name="yk-link-${k}" rows="1" wrap="off" enterkeyhint="done" placeholder="${PLAT[k][0]} link or username" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">${esc(L[k] || '')}</textarea></label>`).join('')}</div>
         </div>
@@ -3653,7 +3655,7 @@ window.__nyChatJump = (function(){
         const cur = sel.value, cp = document.createElement('div'); cp.className = 'pc-cp';
         const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
         cp.innerHTML = '<div class="pc-cp-scrim"></div><div class="pc-cp-sheet"><div class="pc-cp-grab"></div><h4>Country</h4>' +
-          ['', ...PICK].map(c => { const code = { India:'IN', Nepal:'NP', Bangladesh:'BD', Bhutan:'BT', 'Sri Lanka':'LK' }[c]; return `<button type="button" class="pc-cp-o${c === cur ? ' on' : ''}" data-c="${esc(c)}">${code ? `<img class="pc-cp-flag" src="/flags/${code}.svg" alt="">` : '<span class="pc-cp-flag"></span>'}<span>${c ? esc(c) : 'Not shared'}</span>${tick}</button>`; }).join('') + '</div>';
+          ['', ...PICK].map(c => { const code = { India:'IN', Nepal:'NP', Bangladesh:'BD', Bhutan:'BT', 'Sri Lanka':'LK' }[c]; return `<button type="button" class="pc-cp-o${c === cur ? ' on' : ''}" data-c="${esc(c)}">${code ? `<img class="pc-cp-flag${code==='NP' ? ' pc-cp-flag-np' : ''}" src="/flags/${code}.svg" alt="">` : '<span class="pc-cp-flag"></span>'}<span>${c ? esc(c) : 'Not shared'}</span>${tick}</button>`; }).join('') + '</div>';
         sh.appendChild(cp); sh.classList.add('cp-on');
         requestAnimationFrame(() => requestAnimationFrame(() => cp.classList.add('on')));
         const close = () => { cp.classList.remove('on'); sh.classList.remove('cp-on'); setTimeout(() => cp.remove(), 480); };
