@@ -15,3 +15,5 @@
 .ny-pill:has(.cc-mini) { width:90px; }
 .ny-flag { width:20px; height:14px; object-fit:cover; border-radius:2px; vertical-align:-2px; margin-right:6px; display:inline-block; }
 .ny-flag-np, .pc-cp-flag-np { object-fit:contain !important; border-radius:0; }
+.pinned-badge { background:#6b7280 !important; }
+.pinned-badge svg { width:13px !important; height:13px !important; }
