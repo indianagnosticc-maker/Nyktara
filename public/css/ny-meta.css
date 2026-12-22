@@ -38,3 +38,8 @@
   box-shadow:none !important;
 }
 .pinned-badge.unread, :root[data-theme="dark"] .pinned-badge.unread { background:#ff3b30 !important; }
+.pinned-badge, :root[data-theme="dark"] .pinned-badge {
+  border:0 !important; box-shadow:none !important;
+  transition:none !important; animation:none !important;
+}
+.pinned-badge svg { transition:none !important; animation:none !important; }
