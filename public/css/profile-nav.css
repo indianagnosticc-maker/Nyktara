@@ -341,3 +341,16 @@ html:root:root:root:root:root[data-theme] #settingsDrawer#settingsDrawer:not(.dp
 html:root:root:root:root:root[data-theme="dark"] #settingsDrawer#settingsDrawer:not(.dp-ctx) .toggle-switch.on { box-shadow:none !important; }
 #roomGroups .gx-empty::before, #groupsView .gx-empty::before, .gx-grid .gx-empty::before { display:none !important; }
 #roomGroups .gx-empty, #groupsView .gx-empty, .gx-grid .gx-empty { padding-top:90px !important; }
+
+/* Muse-style bubbles: size, text size and colour only */
+:root:root[data-p-bub="1"] body .messages-container .chat-message-row .msg-bubble { font-size: 16px; line-height: 22px; padding: 11px 15px; }
+:root:root[data-p-bub="1"][data-p-fs="0"] body .messages-container .chat-message-row .msg-bubble { font-size: 14px; line-height: 20px; }
+:root:root[data-p-bub="1"][data-p-fs="2"] body .messages-container .chat-message-row .msg-bubble { font-size: 18px; line-height: 25px; }
+@media (max-width: 899px) {
+  :root:root[data-p-bub="1"] body .messages-container .chat-message-row .msg-bubble-wrap { max-width: min(68vw, 460px); }
+}
+:root:root[data-p-bub="1"] body .messages-container .chat-message-row:not(.is-mine) .msg-bubble { background: #e9eaec !important; border-color: #e9eaec !important; color: #0f172a !important; }
+:root:root[data-p-bub="1"] body .messages-container .chat-message-row.is-mine .msg-bubble { background: #b9dbfe !important; border-color: #b9dbfe !important; color: #0f172a !important; }
+:root:root[data-p-bub="1"][data-theme="dark"] body .messages-container .chat-message-row:not(.is-mine) .msg-bubble { background: #1f1f1f !important; border-color: #1f1f1f !important; color: #f3f5f8 !important; }
+:root:root[data-p-bub="1"][data-theme="dark"] body .messages-container .chat-message-row.is-mine .msg-bubble { background: #0174e9 !important; border-color: #0174e9 !important; color: #fff !important; }
+:root:root[data-p-bub="1"] body .messages-container .chat-message-row.is-mine .msg-bubble a { color: inherit; }
