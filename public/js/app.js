@@ -225,7 +225,7 @@ window.__yShareMyProfile = async () => {
     if (!u) return showToast('Profile is still loading');
     const url = location.origin + '/u/' + encodeURIComponent(u);
     if (navigator.share) { await navigator.share({ title: currentProfile.display || u, url }).catch(() => {}); return; }
-    try { await navigator.clipboard.writeText(url); showToast('Link copied'); } catch (e) { prompt('Copy link', url); }
+    try { await navigator.clipboard.writeText(url); showToast('Link copied'); } catch (e) { nyAsk('Copy link', 'Done', false, url); }
   } catch (e) { console.error(e); }
 };
 let activePeer = null;
@@ -799,12 +799,12 @@ function renderDirectsList() {
   try {
     let prow = document.getElementById('pinnedRow');
     const pinChats = _pinned.map(u => visible.find(c => c.otherUid === u)).filter(Boolean);
-    if (!prow) { prow = document.createElement('div'); prow.id = 'pinnedRow'; container.parentNode.insertBefore(prow, container); }
+    if (!prow) { prow = document.createElement('div'); prow.id = 'pinnedRow'; container.parentNode.insertBefore(prow, container); pinnedGlide(prow); }
     prow.style.display = pinChats.length ? 'flex' : 'none';
     prow.innerHTML = pinChats.map(c => {
       const prof = c.profile || {};
       const src = prof.photoURL ? pfpSrc(prof.photoURL) : pfpFallback(prof);
-      return `<button type="button" class="pinned-avatar" data-uid="${esc(c.otherUid)}" aria-label="Pinned chat"><img src="${esc(src)}" alt=""><span class="pinned-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg></span></button>`;
+      return `<button type="button" class="pinned-avatar" data-uid="${esc(c.otherUid)}" aria-label="Pinned chat"><img src="${esc(src)}" alt="">${currentUser && c.data.unread?.[currentUser.uid] > 0 ? '<span class="pinned-badge unread"></span>' : '<span class="pinned-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg></span>'}</button>`;
     }).join('');
     prow.querySelectorAll('.pinned-avatar').forEach(el => el.addEventListener('click', () => {
       const c = pinChats.find(x => x.otherUid === el.dataset.uid);
@@ -3268,7 +3268,7 @@ window.__nyChatJump = (function(){
       if (a === 'cancel') { editing = false; draw(); }
       if (a === 'save') save();
       if (a === 'photo') openPfpPicker();
-      if (a === 'logout' && confirm('Log out?')) { pg.remove(); $('btnLogout').click(); }
+      if (a === 'logout') nyAsk('Log out?', 'Log out', true).then(y => { if (y) { pg.remove(); $('btnLogout').click(); } });
       if (a === 'delete') { pg.remove(); openDeleteAccount(); }
     });
     new MutationObserver((m, o) => { if (!pg.isConnected) return o.disconnect(); if (!editing) draw(); }).observe($('btnHeaderProfile'), { childList: true, subtree: true });
@@ -3459,7 +3459,7 @@ window.__nyChatJump = (function(){
   const joined = p => { const d = p.createdAt?.toDate?.() || (p.createdAt?.seconds ? new Date(p.createdAt.seconds * 1000) : null); return d ? 'Joined ' + d.toLocaleDateString('en', { month: 'short', year: 'numeric' }) : ''; };
   const online = p => (p.lastSeen?.toMillis?.() || 0) > Date.now() - 5 * 60000;
   const shareLink = p => location.origin + '/u/' + encodeURIComponent(p.username || '');
-  const copy = async t => { try { await navigator.clipboard.writeText(t); showToast('Link copied'); } catch (e) { prompt('Copy link', t); } };
+  const copy = async t => { try { await navigator.clipboard.writeText(t); showToast('Link copied'); } catch (e) { nyAsk('Copy link', 'Done', false, t); } };
 
   function open(uid, own, grp){
     const viewState = {
@@ -3697,7 +3697,7 @@ window.__nyChatJump = (function(){
             }, 60);
           }
         }
-        if (a === 'logout' && confirm('Log out?')) { wrap.remove(); if (navOrigin) document.getElementById('botNav')?.classList.remove('profile-dock-open'); $('btnLogout').click(); }
+        if (a === 'logout') nyAsk('Log out?', 'Log out', true).then(y => { if (y) { wrap.remove(); if (navOrigin) document.getElementById('botNav')?.classList.remove('profile-dock-open'); $('btnLogout').click(); } });
         if (a === 'del') { wrap.remove(); if (navOrigin) document.getElementById('botNav')?.classList.remove('profile-dock-open'); openDeleteAccount(); }
         if (a === 'save') {
           const btn = e.target.closest('.pc-save'); if (btn.disabled) return;
@@ -3729,19 +3729,19 @@ window.__nyChatJump = (function(){
         }
       });
     }
-    function gdel(){
+    async function gdel(){
       if ((G.get(grp.id) || {}).public) return;
-      if (!confirm('Delete this group?')) return;
+      if (!await nyAsk('Delete this group?', 'Delete', true)) return;
       wrap.querySelectorAll('.pc-sheet-wrap').forEach(x => x.remove());
       close(); G.remove(grp.id);
     }
-    function gLeave(){
+    async function gLeave(){
       const g = G && G.get(grp.id); if (!g) return;
       const msg = G.isOwner(g) && !g.public && (g.members || []).length > 1
         ? 'Leave this group? Ownership will pass to another member.'
         : G.isOwner(g) && !g.public ? 'You are the only member. Leaving will delete this group. Continue?'
         : 'Leave this group?';
-      if (!confirm(msg)) return;
+      if (!await nyAsk(msg, 'Leave', true)) return;
       wrap.querySelectorAll('.pc-pop').forEach(x => x.remove());
       close(); G.leave(grp.id);
     }
@@ -4555,7 +4555,7 @@ window.__nyChatJump = (function(){
       if (navigator.share) navigator.share({ title: g.name, text: txt }).catch(() => {}); else copyText(txt);
     } else if (act === 'leave') {
       const msg = isOwner(g) && !g.public && (g.members || []).length > 1 ? 'Leave this group? Ownership will pass to another member.' : isOwner(g) && !g.public ? 'You are the only member. Leaving will delete this group. Continue?' : 'Leave this group?';
-      if (confirm(msg)) window.__ygApi.leave(id);
+      nyAsk(msg, 'Leave', true).then(y => { if (y) window.__ygApi.leave(id); });
     }
   });
   let groupLpTimer = 0, groupLpX = 0, groupLpY = 0, groupLpFiredAt = 0, groupLpCard = null;
@@ -4599,11 +4599,11 @@ window.__nyChatJump = (function(){
     };
     new MutationObserver(sync).observe(dr, { attributes: true, attributeFilter: ['class'] });
     $('btnChatSettingsGear')?.addEventListener('click', sync);
-    leaveRow.addEventListener('click', () => {
+    leaveRow.addEventListener('click', async () => {
       if (!activePeer || !activePeer.isGroup) return;
       const g = groups.find(x => x.id === activePeer.grp.id); if (!g) return;
       const msg = isOwner(g) && !g.public && (g.members || []).length > 1 ? 'Leave this group? Ownership will pass to another member.' : isOwner(g) && !g.public ? 'You are the only member. Leaving will delete this group. Continue?' : 'Leave this group?';
-      if (!confirm(msg)) return;
+      if (!await nyAsk(msg, 'Leave', true)) return;
       toggleDrawer(false);
       window.__ygApi.leave(g.id);
     });
@@ -4675,7 +4675,7 @@ const FB_FS_URL = 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore
 
 $('btnContextClearChat')?.addEventListener('click', async () => {
   if (!activePeer) return;
-  if (!confirm('Clear all messages in this chat? The contact will stay in your list.')) return;
+  if (!await nyAsk('Clear all messages in this chat? The contact will stay in your list.', 'Clear', true)) return;
   toggleDrawer(false);
   if (activePeer.isDemo) {
     $('messagesContainer').querySelectorAll('.chat-message-row').forEach(r => r.remove());
@@ -4792,6 +4792,41 @@ $('btnContextDeleteChat')?.addEventListener('click', () => {
   }
 });
 
+function pinnedGlide(row) {
+  let id = null, sx = 0, lx = 0, lt = 0, v = 0, raf = 0, moved = false, block = false;
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  row.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') { block = false; return; }
+    block = !!raf; stop();
+    id = e.pointerId; sx = lx = e.clientX; lt = e.timeStamp; v = 0; moved = false;
+  });
+  row.addEventListener('pointermove', e => {
+    if (e.pointerId !== id) return;
+    if (!moved && Math.abs(e.clientX - sx) < 6) return;
+    if (!moved) { moved = block = true; row.setPointerCapture(id); }
+    const dx = lx - e.clientX, dt = Math.max(1, e.timeStamp - lt);
+    row.scrollLeft += dx;
+    v = .7 * (dx / dt) + .3 * v;
+    lx = e.clientX; lt = e.timeStamp;
+  });
+  const end = e => {
+    if (e.pointerId !== id) return;
+    id = null;
+    if (!moved || e.type === 'pointercancel' || e.timeStamp - lt > 80) return;
+    let prev = performance.now(), pos = row.scrollLeft;
+    const step = now => {
+      const dt = Math.min(32, Math.max(0, now - prev)); prev = now;
+      pos += v * dt; v *= Math.pow(.96, dt / 16.7);
+      const max = row.scrollWidth - row.clientWidth;
+      row.scrollLeft = pos;
+      raf = Math.abs(v) > .02 && pos > 0 && pos < max ? requestAnimationFrame(step) : 0;
+    };
+    raf = requestAnimationFrame(step);
+  };
+  row.addEventListener('pointerup', end);
+  row.addEventListener('pointercancel', end);
+  row.addEventListener('click', e => { if (block) { e.stopPropagation(); e.preventDefault(); block = false; } }, true);
+}
 function getPinnedList() { try { return currentUser ? JSON.parse(localStorage.getItem('yuki_pinned_' + currentUser.uid) || '[]') : []; } catch (e) { return []; } }
 function getMutedList() { try { return currentUser ? JSON.parse(localStorage.getItem('yuki_muted_' + currentUser.uid) || '[]') : []; } catch (e) { return []; } }
 function saveCardList(kind, list) { try { if (currentUser) localStorage.setItem('yuki_' + kind + '_' + currentUser.uid, JSON.stringify(list)); } catch (e) { console.warn(e); } }
@@ -4850,6 +4885,7 @@ function openCardMenu(card, px) {
 function togglePinned(uid) {
   const l = getPinnedList(), was = l.includes(uid);
   saveCardList('pinned', was ? l.filter(x => x !== uid) : [uid, ...l]);
+  if (!was) try { navigator.vibrate?.(35); } catch (e) { console.warn(e); }
   renderDirectsList(); showToast(was ? 'Unpinned' : 'Pinned');
 }
 function toggleMuted(uid) {

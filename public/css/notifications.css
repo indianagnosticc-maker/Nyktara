@@ -59,3 +59,9 @@
 #ynCard.many .yn-row+.yn-row:before{left:48px}
 @keyframes ynIn{from{opacity:0;transform:scale(.3)}}
 @media (prefers-reduced-motion:reduce){#ynBub{animation:none}#ynCard{transition:none!important}}
+
+#ynDim{position:fixed;inset:0;z-index:99997;background:rgba(0,0,0,.78);touch-action:none;animation:ynFade .22s ease}
+#ynX{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 36px);width:64px;height:64px;margin-left:-32px;box-sizing:border-box;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;z-index:99998;pointer-events:none;transition:transform .18s,background .18s,border-color .18s;animation:ynFade .22s ease}
+#ynX svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round}
+#ynX.on{background:#ee2b47;border-color:#ee2b47;transform:scale(1.2)}
+@keyframes ynFade{from{opacity:0}}
