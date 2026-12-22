@@ -3653,7 +3653,7 @@ window.__nyChatJump = (function(){
         const cur = sel.value, cp = document.createElement('div'); cp.className = 'pc-cp';
         const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
         cp.innerHTML = '<div class="pc-cp-scrim"></div><div class="pc-cp-sheet"><div class="pc-cp-grab"></div><h4>Country</h4>' +
-          ['', ...PICK].map(c => `<button type="button" class="pc-cp-o${c === cur ? ' on' : ''}" data-c="${esc(c)}"><span>${c ? esc(c) : 'Not shared'}</span>${tick}</button>`).join('') + '</div>';
+          ['', ...PICK].map(c => { const code = { India:'IN', Nepal:'NP', Bangladesh:'BD', Bhutan:'BT', 'Sri Lanka':'LK' }[c]; return `<button type="button" class="pc-cp-o${c === cur ? ' on' : ''}" data-c="${esc(c)}">${code ? `<img class="pc-cp-flag" src="/flags/${code}.svg" alt="">` : '<span class="pc-cp-flag"></span>'}<span>${c ? esc(c) : 'Not shared'}</span>${tick}</button>`; }).join('') + '</div>';
         sh.appendChild(cp); sh.classList.add('cp-on');
         requestAnimationFrame(() => requestAnimationFrame(() => cp.classList.add('on')));
         const close = () => { cp.classList.remove('on'); sh.classList.remove('cp-on'); setTimeout(() => cp.remove(), 480); };

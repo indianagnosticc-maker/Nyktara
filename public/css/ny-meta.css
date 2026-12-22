@@ -3,3 +3,6 @@
 :root[data-theme="dark"] .ny-tick { stroke: #fff; }
 .ny-pill { display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px; border-radius: 999px; background: rgba(127,127,127,.14); color: var(--text-muted); font-size: 12px !important; line-height: 1; font-variant-numeric: tabular-nums; }
 .ny-pill .cc-mini { margin: 0 !important; width: 14px !important; height: 14px !important; }
+.pc-cp-o { display:flex !important; align-items:center; gap:14px; }
+.pc-cp-flag { width:30px; height:21px; flex:none; object-fit:cover; border-radius:3px; display:block; }
+.pc-cp-o > span { flex:1; text-align:left; }
