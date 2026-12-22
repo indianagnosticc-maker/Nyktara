@@ -21,3 +21,6 @@
 .pinned-badge { background:#000 !important; color:#fff !important; }
 :root[data-theme="dark"] .pinned-badge { background:#fff !important; color:#000 !important; }
 .pinned-badge.unread, :root[data-theme="dark"] .pinned-badge.unread { background:#ff3b30 !important; color:#fff !important; }
+.pinned-badge, :root[data-theme="dark"] .pinned-badge { background:#3a3a3c !important; color:#fff !important; }
+.pinned-badge.unread, :root[data-theme="dark"] .pinned-badge.unread { background:#ff3b30 !important; }
+.ny-tick { stroke:#1d9bf0 !important; }
