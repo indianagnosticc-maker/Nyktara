@@ -408,18 +408,3 @@ html[data-theme="dark"][data-p-amoled="1"] body #screenChat > .chat-top-header {
 .pinned-badge svg { width:9px; height:9px; }
 .pinned-badge.unread { background:#ff3b30; }
 
-/* Pin pill with time, telegram style */
-.pin-time-pill { display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; background:rgba(127,127,127,.16); font-size:12px; }
-.pin-time-pill svg { width:12px; height:12px; opacity:.75; }
-.pinned-badge svg { fill:currentColor; stroke:none; }
-
-/* Tap grey effect clears on finger lift */
-* { -webkit-tap-highlight-color: transparent !important; }
-@media (hover:none) {
-  .chat-card, .msg-menu-row, .inbox-tab, button, a { transition: background-color .01s linear, transform .12s ease-out !important; }
-}
-
-/* Pinned row: no bottom line, light ambient colour */
-#pinnedRow { border-bottom:0 !important; }
-.pinned-avatar::before { content:""; position:absolute; inset:-14px; border-radius:50%; background:radial-gradient(circle, var(--amb, #888) 0%, transparent 68%); opacity:.28; filter:blur(14px); pointer-events:none; z-index:-1; }
-.pinned-avatar { isolation:isolate; }
