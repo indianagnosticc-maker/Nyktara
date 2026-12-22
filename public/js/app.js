@@ -244,6 +244,17 @@ let searchDebounce = null;
 let typingTimeout = null;
 let lastTypingTime = 0;
 const botPending = new Set();
+const botTimers = new Map();
+/* Dots start a moment later, so your own message settles first */
+function botStart(cId) {
+  botStop(cId);
+  botTimers.set(cId, setTimeout(() => { botPending.add(cId); applyTyping(); }, 600));
+}
+function botStop(cId) {
+  clearTimeout(botTimers.get(cId));
+  botTimers.delete(cId);
+  if (botPending.delete(cId)) applyTyping();
+}
 let peerTypingChat = null;
 let unsubscribeTyping = null;
 
@@ -1352,6 +1363,13 @@ function renderMessagesNow(chatId, items) {
   oldDividers.forEach(d => d.remove());
   try { window.__rg_bubbleGroupJs && window.__rg_bubbleGroupJs(); window.__rg_dcGroupJs && window.__rg_dcGroupJs(); } catch (e) { console.warn(e); }
 
+  if (!initial && addedPeerCount > 0) {
+    clearTimeout(botTimers.get(chatId));
+    botPending.delete(chatId);
+    if (peerTypingChat === chatId) peerTypingChat = null;
+    typing.classList.remove('active');
+  }
+
   const forceSend = addedMine || (Date.now() < (window.__nyForceScrollAt || 0) && addedPeerCount === 0);
   if (initial) {
     window.__nyChatJump?.scrollToBottom(false);
@@ -2231,9 +2249,9 @@ async function handleSendMessage() {
   if (LOCAL_MODE && peer.isYuki) {
     yukiLocalAdd(cId, text, currentUser.uid, replyRef ? { replyTo: replyRef } : {});
     refreshYukiLocal(cId);
-    botPending.add(cId); applyTyping();
+    botStart(cId);
     setTimeout(() => {
-      botPending.delete(cId); applyTyping();
+      botStop(cId);
       yukiLocalAdd(cId, nextLocalReply(), peer.uid);
       refreshYukiLocal(cId);
     }, 650);
@@ -2241,7 +2259,7 @@ async function handleSendMessage() {
   }
 
   lastTypingTime = 0;
-  if (peer.isYuki) { botPending.add(cId); applyTyping(); }
+  if (peer.isYuki) botStart(cId);
 
   try {
     if (peer.isYuki) {
@@ -2331,8 +2349,6 @@ async function handleSendMessage() {
           chatId: cId, name: BOTS[peer.uid].name, photo: BOTS[peer.uid].pfp(), text: reply, open: BOTS[peer.uid].open
         });
 
-        botPending.delete(cId); applyTyping();
-
         try {
           await addDoc(collection(db, 'chats', cId, 'messages'), {
             text: reply,
@@ -2340,6 +2356,7 @@ async function handleSendMessage() {
             at: serverTimestamp(),
             seen: true
           });
+          botStop(cId);
 
           await setDoc(doc(db, 'chats', cId), {
             lastMsg: reply.slice(0, 80),
@@ -2349,6 +2366,7 @@ async function handleSendMessage() {
           }, { merge: true });
         } catch(e) {
           console.error('Yuki reply save error:', e);
+          botStop(cId);
           yukiLocalAdd(cId, reply, peer.uid);
           if (activeChatId === cId) {
             const base = (msgCache.get(cId) || []).filter(i => !String(i.id).startsWith('local_'));
@@ -2359,7 +2377,7 @@ async function handleSendMessage() {
       }, 650);
     }
   } catch(err) {
-    botPending.delete(cId); applyTyping();
+    botStop(cId);
     console.error('Send error:', err);
     showToast('Failed to send message' + (err && err.code ? ' (' + err.code + ')' : ''));
   }
