@@ -655,7 +655,16 @@ function initRosterListener() {
       const data = d.data({ serverTimestamps: 'estimate' }) || {};
       if (data.isGroup) return;
       const other = (Array.isArray(data.users) ? data.users : []).find(u => u !== currentUser.uid);
-      if (!other || isBot(other) || delList.includes(other)) return;
+      if (!other || isBot(other)) return;
+      if (delList.includes(other)) {
+        const cut = Number((__yDelMap(currentUser.uid) || {})[other]) || 0;
+        const t = data.lastMsgAt || data.touchAt;
+        const tm = t && t.toMillis ? t.toMillis() : (t ? +new Date(t) : 0);
+        const unreadMe = (data.unread && data.unread[currentUser.uid]) || 0;
+        if (!(tm > cut && data.lastMsgBy && data.lastMsgBy !== currentUser.uid)) return;
+        restoreChat(currentUser.uid, other);
+        if (!unreadMe) data.unread = { ...(data.unread || {}), [currentUser.uid]: 1 };
+      }
       list.push({ chatId: d.id, data, otherUid: other });
     });
 
