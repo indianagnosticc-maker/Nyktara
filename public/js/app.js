@@ -796,6 +796,21 @@ function renderDirectsList() {
         ${unread > 0 ? `<span class="tab-badge${_isMute ? ' badge-muted' : ''}">${unread > 9 ? '9+' : unread}</span>` : ''}
       </div>` };
   });
+  try {
+    let prow = document.getElementById('pinnedRow');
+    const pinChats = _pinned.map(u => visible.find(c => c.otherUid === u)).filter(Boolean);
+    if (!prow) { prow = document.createElement('div'); prow.id = 'pinnedRow'; container.parentNode.insertBefore(prow, container); }
+    prow.style.display = pinChats.length ? 'flex' : 'none';
+    prow.innerHTML = pinChats.map(c => {
+      const prof = c.profile || {};
+      const src = prof.photoURL ? pfpSrc(prof.photoURL) : pfpFallback(prof);
+      return `<button type="button" class="pinned-avatar" data-uid="${esc(c.otherUid)}" aria-label="Pinned chat"><img src="${esc(src)}" alt=""><span class="pinned-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3z"/></svg></span></button>`;
+    }).join('');
+    prow.querySelectorAll('.pinned-avatar').forEach(el => el.addEventListener('click', () => {
+      const c = pinChats.find(x => x.otherUid === el.dataset.uid);
+      if (c) openChatView(c.otherUid, c.profile);
+    }));
+  } catch(e) { console.warn(e); }
   try { patchList(container, entries); }
   catch(e) { console.error(e); container.innerHTML = entries.map(x => x.html).join(''); }
   try {
