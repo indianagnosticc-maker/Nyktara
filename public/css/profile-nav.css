@@ -385,3 +385,16 @@ html[data-theme="dark"] body #screenChat > .chat-top-header,
 html[data-theme="dark"][data-p-amoled="1"] body #screenChat > .chat-top-header {
   border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
 }
+
+/* Desktop gate: Nyktara is mobile only */
+@media (min-width: 769px) {
+  body::before {
+    content: "Nyktara sirf mobile ke liye hai 📱\A\A Ye website phone par best chalti hai. Apne phone par kholo aur wahi se chat karo.";
+    white-space: pre-line;
+    position: fixed; inset: 0; z-index: 999999;
+    display: grid; place-items: center; text-align: center;
+    padding: 24px; font-size: 20px; line-height: 1.6; font-weight: 600;
+    background: #ffffff; color: #111111;
+  }
+  html[data-theme="dark"] body::before { background: #000000; color: #ffffff; }
+}
