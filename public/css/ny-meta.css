@@ -17,3 +17,4 @@
 .ny-flag-np, .pc-cp-flag-np { object-fit:contain !important; border-radius:0; }
 .pinned-badge { background:#6b7280 !important; }
 .pinned-badge svg { width:13px !important; height:13px !important; }
+.pinned-badge.unread { background:#ff3b30 !important; }
