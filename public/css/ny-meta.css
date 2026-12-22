@@ -11,3 +11,5 @@
 .ny-tick-slot { width:16px; flex:none; display:inline-block; }
 .ny-tick { width:22px; }
 .ny-tick-slot { width:22px; }
+.ny-pill { width:70px; height:20px; padding:0 5px; }
+.ny-pill:has(.cc-mini) { width:90px; }
