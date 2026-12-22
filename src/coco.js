@@ -1,6 +1,7 @@
 import { json } from "./yuki.js";
 
 const DEFAULT_MODEL = "gemini-3.8-flash";
+const BACKUP_MODELS = ["gemini-3.7-flash", "gemini-3.6-flash"];
 
 const SYSTEM_PROMPT = `You are Coco, a friendly AI bot inside the Nyktara chat app.
 Never claim to be a human.
@@ -27,26 +28,33 @@ export async function handleCoco(request, env) {
       .map((m) => ({ role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.content }] }));
     contents.push({ role: "user", parts: [{ text: message }] });
 
-    const model = env.GEMINI_MODEL || DEFAULT_MODEL;
-    const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": env.GEMINI_API_KEY
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents
-        })
-      }
-    );
+    const models = [...new Set([env.GEMINI_MODEL || DEFAULT_MODEL, ...BACKUP_MODELS])];
+    const body = JSON.stringify({
+      systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+      contents
+    });
 
-    const data = await response.json();
+    let response;
+    let data;
+    for (const model of models) {
+      response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": env.GEMINI_API_KEY
+          },
+          body
+        }
+      );
+      data = await response.json().catch(() => ({}));
+      if (response.ok) break;
+      console.error("Gemini error:", model, response.status, data?.error?.message);
+      if (![404, 429, 500, 503].includes(response.status)) break;
+    }
 
     if (!response.ok) {
-      console.error("Gemini error:", data);
       return json(response.status, { error: data?.error?.message || "Gemini API request failed" });
     }
 
