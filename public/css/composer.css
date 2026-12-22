@@ -292,3 +292,11 @@ html[data-theme="dark"] body #screenChat > .chat-top-header {
   border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
   box-shadow: 0 2px 8px -4px rgba(0, 0, 0, 0.35) !important;
 }
+html[data-theme="dark"][data-p-amoled="1"] body #screenChat > .chat-top-header {
+  background: rgba(10, 10, 12, 0.55) !important;
+  backdrop-filter: blur(18px) saturate(1.6) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.6) !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07) !important;
+  box-shadow: 0 2px 8px -4px rgba(0, 0, 0, 0.35) !important;
+}
