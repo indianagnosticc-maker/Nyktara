@@ -43,3 +43,9 @@
   transition:none !important; animation:none !important;
 }
 .pinned-badge svg { transition:none !important; animation:none !important; }
+.pinned-badge, :root[data-theme="dark"] .pinned-badge {
+  transition:none !important; animation:none !important;
+  backdrop-filter:blur(10px) !important; -webkit-backdrop-filter:blur(10px) !important;
+  transform:translateZ(0); will-change:backdrop-filter;
+}
+html.theme-switching .pinned-badge, html[data-theme] .pinned-badge { transition:none !important; }
