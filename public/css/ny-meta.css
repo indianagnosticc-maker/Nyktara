@@ -9,3 +9,5 @@
 .ny-pill { width:76px; justify-content:center; box-sizing:border-box; }
 .ny-pill:has(.cc-mini) { width:96px; }
 .ny-tick-slot { width:16px; flex:none; display:inline-block; }
+.ny-tick { width:22px; }
+.ny-tick-slot { width:22px; }

@@ -788,7 +788,7 @@ function renderDirectsList() {
         <div class="chat-card-body">
           <div class="chat-card-header">
             <span class="chat-card-name">${name}</span>
-            <span class="chat-card-time">${_isMute ? miniIcon('mute') : ''}${nyMeta(__lm && c.data.lastMsgBy === currentUser?.uid, _isPin, c.data.lastMsgAt || c.data.touchAt)}</span>
+            <span class="chat-card-time">${_isMute ? miniIcon('mute') : ''}${nyMeta(__lm && c.data.lastMsgBy === currentUser?.uid, _isPin, c.data.lastMsgAt || c.data.touchAt, (()=>{ const sa=c.data.seenAt && c.data.seenAt[c.otherUid]; const sm=sa && sa.toMillis ? sa.toMillis() : (sa ? +new Date(sa) : 0); const lm=c.data.lastMsgAt && c.data.lastMsgAt.toMillis ? c.data.lastMsgAt.toMillis() : 0; return (sm && lm && sm>=lm) || (c.data.unread && c.data.unread[c.otherUid]===0); })())}</span>
           </div>
           <div class="chat-card-preview">${preview}</div>
         </div>
@@ -4840,10 +4840,10 @@ function cardIcon(kind) {
   };
   return '<svg viewBox="0 0 24 24">' + (m[kind] || '') + '</svg>';
 }
-function nyMeta(mine, pinned, t) {
+function nyMeta(mine, pinned, t, seen) {
   const d = t && (t.toDate ? t.toDate() : new Date(t));
   const time = d && !isNaN(d) ? d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
-  const tick = mine ? '<svg class="ny-tick" viewBox="0 0 24 18" aria-label="Sent"><path d="M2 9.5l6.5 6.5L22 2"/></svg>' : '<span class="ny-tick-slot"></span>';
+  const tick = mine ? '<svg class="ny-tick" viewBox="0 0 32 18" aria-label="Sent"><path d="M2 9.5l6.5 6.5L22 2"/>${seen ? '<path d="M9 9.5l6.5 6.5L29 2"/>' : ''}</svg>' : '<span class="ny-tick-slot"></span>';
   const pin = pinned ? miniIcon('pin') : '';
   return tick + (pin || time ? '<span class="ny-pill">' + pin + time + '</span>' : '');
 }
