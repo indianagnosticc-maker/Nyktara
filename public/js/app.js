@@ -4842,8 +4842,8 @@ function cardIcon(kind) {
 }
 function nyMeta(mine, pinned, t) {
   const d = t && (t.toDate ? t.toDate() : new Date(t));
-  const time = d && !isNaN(d) ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : '';
-  const tick = mine ? '<svg class="ny-tick" viewBox="0 0 24 18" aria-label="Sent"><path d="M2 9.5l6.5 6.5L22 2"/></svg>' : '';
+  const time = d && !isNaN(d) ? d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
+  const tick = mine ? '<svg class="ny-tick" viewBox="0 0 24 18" aria-label="Sent"><path d="M2 9.5l6.5 6.5L22 2"/></svg>' : '<span class="ny-tick-slot"></span>';
   const pin = pinned ? miniIcon('pin') : '';
   return tick + (pin || time ? '<span class="ny-pill">' + pin + time + '</span>' : '');
 }

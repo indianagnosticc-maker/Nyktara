@@ -6,3 +6,6 @@
 .pc-cp-o { display:flex !important; align-items:center; gap:14px; }
 .pc-cp-flag { width:24px; height:17px; flex:none; object-fit:cover; border-radius:3px; display:block; }
 .pc-cp-o > span { flex:1; text-align:left; }
+.ny-pill { width:76px; justify-content:center; box-sizing:border-box; }
+.ny-pill:has(.cc-mini) { width:96px; }
+.ny-tick-slot { width:16px; flex:none; display:inline-block; }
