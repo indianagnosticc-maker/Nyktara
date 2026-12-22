@@ -354,3 +354,24 @@ html:root:root:root:root:root[data-theme="dark"] #settingsDrawer#settingsDrawer:
 :root:root[data-p-bub="1"][data-theme="dark"] body .messages-container .chat-message-row:not(.is-mine) .msg-bubble { background: #1f1f1f !important; border-color: #1f1f1f !important; color: #f3f5f8 !important; }
 :root:root[data-p-bub="1"][data-theme="dark"] body .messages-container .chat-message-row.is-mine .msg-bubble { background: #0174e9 !important; border-color: #0174e9 !important; color: #fff !important; }
 :root:root[data-p-bub="1"] body .messages-container .chat-message-row.is-mine .msg-bubble a { color: inherit; }
+
+/* Dark chat header: same frosted glass as light mode */
+html:root[data-theme="dark"][data-theme] body #screenChat > .chat-top-header {
+  background: rgba(30, 32, 38, 0.55) !important;
+  backdrop-filter: blur(18px) saturate(1.6) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.6) !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 2px 8px -4px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Typing: only three moving dots, no bubble */
+.messages-container .typing-bar { padding: 10px 14px; background: none; border: 0; box-shadow: none; }
+.typing-bar .typing-dots { gap: 6px; }
+.typing-bar .typing-dots span { width: 9px; height: 9px; background: var(--text-muted); animation: nyDots 1.2s ease-in-out infinite; }
+.typing-bar .typing-dots span:nth-child(2) { animation-delay: .18s; }
+.typing-bar .typing-dots span:nth-child(3) { animation-delay: .36s; }
+@keyframes nyDots {
+  0%, 60%, 100% { opacity: .35; transform: translateY(0) scale(.85); }
+  30% { opacity: 1; transform: translateY(-4px) scale(1.1); }
+}

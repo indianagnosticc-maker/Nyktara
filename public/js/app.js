@@ -243,6 +243,52 @@ let isSignUpMode = false;
 let searchDebounce = null;
 let typingTimeout = null;
 let lastTypingTime = 0;
+const botPending = new Set();
+let peerTypingChat = null;
+let unsubscribeTyping = null;
+
+/* Three-dot indicator: only personal and AI chats, never groups */
+function applyTyping() {
+  const el = $('typingIndicator');
+  if (!el) return;
+  const on = !activePeer?.isGroup && (botPending.has(activeChatId) || (!!activeChatId && peerTypingChat === activeChatId));
+  if (el.classList.contains('active') === on) return;
+  const box = $('messagesContainer');
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+  el.classList.toggle('active', on);
+  if (on && nearBottom) window.__nyChatJump?.scrollToBottom(true);
+}
+
+function watchPeerTyping(chatId) {
+  unsubscribeTyping && unsubscribeTyping();
+  unsubscribeTyping = null;
+  peerTypingChat = null;
+  clearTimeout(typingTimeout);
+  const peer = activePeer;
+  if (LOCAL_MODE || !peer || peer.isGroup || peer.isYuki || peer.isDemo || peer.isChannel) return;
+  let last;
+  unsubscribeTyping = onSnapshot(doc(db, 'chats', chatId), snap => {
+    const v = (snap.data()?.typing || {})[peer.uid] || 0;
+    const first = last === undefined;
+    if (v === last) return;
+    last = v;
+    if (first && Date.now() - v > 4000) return;
+    clearTimeout(typingTimeout);
+    peerTypingChat = v ? chatId : null;
+    if (v) typingTimeout = setTimeout(() => { peerTypingChat = null; applyTyping(); }, 5000);
+    applyTyping();
+  }, err => console.warn('typing sync', err));
+}
+
+function sendTyping(isTyping) {
+  const peer = activePeer;
+  if (LOCAL_MODE || !currentUser || !activeChatId || !peer || peer.isGroup || peer.isYuki || peer.isDemo || peer.isChannel) return;
+  if ((currentProfile?.blockedUids || []).includes(peer.uid)) return;
+  if (isTyping && Date.now() - lastTypingTime < 2500) return;
+  if (!isTyping && !lastTypingTime) return;
+  lastTypingTime = isTyping ? Date.now() : 0;
+  updateDoc(doc(db, 'chats', activeChatId), { ['typing.' + currentUser.uid]: isTyping ? Date.now() : 0 }).catch(() => {});
+}
 const botHistory = {};
 const YUKI_API_URL = window.YUKI_API_URL || '/api/yuki';
 const LOCAL_REPLIES = [
@@ -1076,8 +1122,8 @@ function scaffoldMessages(chatId) {
   box.innerHTML = chatSkelHtml() + `
     <div class="typing-bar" id="typingIndicator">
       <div class="typing-dots"><span></span><span></span><span></span></div>
-      <span id="typingLabel">${esc(activePeer?.display || 'Someone')} is typing...</span>
     </div>`;
+  applyTyping();
   clearTimeout(window.__skelT);
   window.__skelT = setTimeout(() => { const k = document.getElementById('chatSkel'); if (k) k.remove(); }, 1000);
   return true;
@@ -1386,6 +1432,8 @@ function subscribeToMessages(chatId) {
   const box = $('messagesContainer');
 
   const fresh = scaffoldMessages(chatId);
+  watchPeerTyping(chatId);
+  applyTyping();
   const cached = msgCache.get(chatId);
   if (cached) renderMessages(chatId, cached);
   else if (!fresh) box.scrollTop = box.scrollHeight;
@@ -2183,12 +2231,17 @@ async function handleSendMessage() {
   if (LOCAL_MODE && peer.isYuki) {
     yukiLocalAdd(cId, text, currentUser.uid, replyRef ? { replyTo: replyRef } : {});
     refreshYukiLocal(cId);
+    botPending.add(cId); applyTyping();
     setTimeout(() => {
+      botPending.delete(cId); applyTyping();
       yukiLocalAdd(cId, nextLocalReply(), peer.uid);
       refreshYukiLocal(cId);
     }, 650);
     return;
   }
+
+  lastTypingTime = 0;
+  if (peer.isYuki) { botPending.add(cId); applyTyping(); }
 
   try {
     if (peer.isYuki) {
@@ -2278,6 +2331,8 @@ async function handleSendMessage() {
           chatId: cId, name: BOTS[peer.uid].name, photo: BOTS[peer.uid].pfp(), text: reply, open: BOTS[peer.uid].open
         });
 
+        botPending.delete(cId); applyTyping();
+
         try {
           await addDoc(collection(db, 'chats', cId, 'messages'), {
             text: reply,
@@ -2304,12 +2359,15 @@ async function handleSendMessage() {
       }, 650);
     }
   } catch(err) {
+    botPending.delete(cId); applyTyping();
     console.error('Send error:', err);
     showToast('Failed to send message' + (err && err.code ? ' (' + err.code + ')' : ''));
   }
 }
 
 $('btnSendMessage')?.addEventListener('click', handleSendMessage);
+$('chatInputText')?.addEventListener('input', e => sendTyping(!!e.target.value.trim()));
+$('chatInputText')?.addEventListener('blur', () => sendTyping(false));
 const TOUCH_KB = !(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
 if (!TOUCH_KB) $('chatInputText')?.setAttribute('enterkeyhint', 'send');
 $('chatInputText')?.addEventListener('keydown', e => {
