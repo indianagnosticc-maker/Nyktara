@@ -1,0 +1,9 @@
+#screenInbox #appHeader {
+  position: relative; z-index: 30;
+  margin-bottom: calc(-1 * var(--hdr-h, 60px));
+  background: rgba(255,255,255,.62) !important;
+  -webkit-backdrop-filter: blur(22px) !important; backdrop-filter: blur(22px) !important;
+  border: 0 !important; box-shadow: none !important;
+}
+:root[data-theme="dark"] #screenInbox #appHeader { background: rgba(0,0,0,.6) !important; }
+#screenInbox .inbox-scroll-body { padding-top: var(--hdr-h, 60px) !important; scroll-padding-top: var(--hdr-h, 60px); }
