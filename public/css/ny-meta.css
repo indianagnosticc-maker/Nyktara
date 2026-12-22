@@ -18,3 +18,6 @@
 .pinned-badge { background:#6b7280 !important; }
 .pinned-badge svg { width:13px !important; height:13px !important; }
 .pinned-badge.unread { background:#ff3b30 !important; }
+.pinned-badge { background:#000 !important; color:#fff !important; }
+:root[data-theme="dark"] .pinned-badge { background:#fff !important; color:#000 !important; }
+.pinned-badge.unread, :root[data-theme="dark"] .pinned-badge.unread { background:#ff3b30 !important; color:#fff !important; }
