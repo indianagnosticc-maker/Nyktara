@@ -49,9 +49,3 @@
   transform:translateZ(0); will-change:backdrop-filter;
 }
 html.theme-switching .pinned-badge, html[data-theme] .pinned-badge { transition:none !important; }
-:root:root:root:root:root:root .pc-wrap .pc-sheet .pc-sx {
-  position:sticky !important; top:38px !important; float:right; margin-right:14px;
-  color:var(--et, var(--text-main)) !important; z-index:7;
-}
-.pc-country-flag { display:inline-grid; place-items:center; }
-.pc-country-flag .ny-flag { margin:0; width:24px; height:17px; }

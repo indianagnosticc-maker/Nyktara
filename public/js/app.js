@@ -3623,7 +3623,7 @@ window.__nyChatJump = (function(){
           ${f(IC.at, 'Username', `<input data-k="user" maxlength="20" value="${esc(pr.username || '')}" autocomplete="off" autocapitalize="off" spellcheck="false">`)}</div>
           ${f(IC.text, 'Description', `<textarea data-k="bio" maxlength="200" rows="3" placeholder="Add description">${esc(String(pr.bio || '').slice(0, 200))}</textarea>`).replace('class="pc-f"', 'class="pc-f wide"')}
           <div class="pc-g">${f(IC.mail, 'Email', `<input value="${esc(currentUser?.email || pr.email || 'Not added')}" disabled>`)}
-          ${f(`<span class="pc-country-flag">${flagImg(pr.country) || IC.globe}</span>`, 'Country', `<select data-k="country"><option value="">Not shared</option>${pr.country ? `<option selected>${esc(pr.country)}</option>` : ''}</select>${IC.chev}`)}</div>
+          ${f(flagImg(pr.country) || IC.globe, 'Country', `<select data-k="country"><option value="">Not shared</option>${pr.country ? `<option selected>${esc(pr.country)}</option>` : ''}</select>${IC.chev}`)}</div>
           <button class="pc-f wide pc-lk" data-a="lk">${IC.link}<span><em>Links</em><b class="pc-lc">${Object.values(L).filter(Boolean).length ? Object.values(L).filter(Boolean).length + ' added' : 'Add links'}</b></span>${IC.chev}</button>
           <div class="pc-lbox wide">${Object.keys(PLAT).map(k => `<label class="pc-l">${badge(k)}<textarea class="no-af-field" data-l="${k}" name="yk-link-${k}" rows="1" wrap="off" enterkeyhint="done" placeholder="${PLAT[k][0]} link or username" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">${esc(L[k] || '')}</textarea></label>`).join('')}</div>
         </div>
@@ -3663,7 +3663,7 @@ window.__nyChatJump = (function(){
           if (ev.target.classList.contains('pc-cp-scrim')) return close();
           const b = ev.target.closest('[data-c]'); if (!b) return;
           const v = b.dataset.c; if (![...sel.options].some(o => o.value === v)) sel.add(new Option(v, v));
-          sel.value = v; sel.dispatchEvent(new Event('input', { bubbles: true })); const cf = sh.querySelector('.pc-country-flag'); if (cf) cf.innerHTML = flagImg(v) || IC.globe; close();
+          sel.value = v; sel.dispatchEvent(new Event('input', { bubbles: true })); close();
         });
       };
       let pendingPhoto = null;
