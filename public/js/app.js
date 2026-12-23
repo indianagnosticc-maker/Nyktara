@@ -268,7 +268,7 @@ function applyTyping() {
   const box = $('messagesContainer');
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
   el.classList.toggle('active', on);
-  if (on && nearBottom) window.__nyChatJump?.scrollToBottom(true);
+  if (on && nearBottom) window.__nyChatJump?.scrollToBottom(true, 'typing');
 }
 
 function watchPeerTyping(chatId) {
@@ -286,7 +286,8 @@ function watchPeerTyping(chatId) {
     last = v;
     if (first && Date.now() - v > 4000) return;
     clearTimeout(typingTimeout);
-    peerTypingChat = v ? chatId : null;
+    if (!v) { typingTimeout = setTimeout(() => { peerTypingChat = null; applyTyping(); }, 700); return; }
+    peerTypingChat = chatId;
     if (v) typingTimeout = setTimeout(() => { peerTypingChat = null; applyTyping(); }, 5000);
     applyTyping();
   }, err => console.warn('typing sync', err));
@@ -1389,6 +1390,7 @@ function renderMessagesNow(chatId, items) {
   let addedNew = false;
   let addedPeerCount = 0;
   let addedMine = false;
+  let firstPeerRow = null;
   let lastDay = null;
 
   items.forEach(({ id, msg }) => {
@@ -1435,7 +1437,7 @@ function renderMessagesNow(chatId, items) {
       if (!isOld) {
         addedNew = true;
         if (row.classList.contains('is-mine')) addedMine = true;
-        else addedPeerCount++;
+        else { addedPeerCount++; firstPeerRow = firstPeerRow || row; }
       }
       if (initial) frag.appendChild(row); else anchor.after(row);
     } else {
@@ -1463,7 +1465,12 @@ function renderMessagesNow(chatId, items) {
     clearTimeout(botTimers.get(chatId));
     botPending.delete(chatId);
     if (peerTypingChat === chatId) peerTypingChat = null;
+    const dotsW = typing.classList.contains('active') ? typing.offsetWidth : 0;
     typing.classList.remove('active');
+    const bubble = dotsW && document.documentElement.dataset.pBub === '1' && document.documentElement.dataset.pRm !== '1' && firstPeerRow?.querySelector('.msg-bubble:not(.emo):not(.ph)');
+    if (bubble && bubble.offsetWidth > dotsW) {
+      bubble.animate([{ clipPath: `inset(0 ${bubble.offsetWidth - dotsW}px 0 0 round 18px)` }, { clipPath: 'inset(0 0 0 0 round 18px)' }], { duration: 140, easing: 'ease-out' });
+    }
   }
 
   const forceSend = addedMine || (Date.now() < (window.__nyForceScrollAt || 0) && addedPeerCount === 0);
@@ -1474,7 +1481,7 @@ function renderMessagesNow(chatId, items) {
   } else if (addedNew) {
     if (addedMine || nearBottom || forceSend) {
       window.__nyChatJump?.setUnreadCount(0);
-      window.__nyChatJump?.scrollToBottom(true);
+      window.__nyChatJump?.scrollToBottom(true, addedMine ? undefined : 'incoming');
     } else if (addedPeerCount > 0) {
       window.__nyChatJump?.addUnread(addedPeerCount);
     }
@@ -2280,8 +2287,8 @@ function askBot(cId, peer, text) {
           chatId: cId, name: BOTS[peer.uid].name, photo: BOTS[peer.uid].pfp(), text: reply, open: BOTS[peer.uid].open
         });
 
-        botStop(cId);
         saveBotMessage(cId, { text: reply, seen: true }, peer.uid);
+        setTimeout(() => { if (botPending.has(cId)) botStop(cId); }, 300);
         setDoc(doc(db, 'chats', cId), {
           lastMsg: reply.slice(0, 80),
           lastMsgAt: serverTimestamp(),
@@ -3103,7 +3110,7 @@ window.__nyChatJump = (function(){
     seen = new WeakMap();
     for (const el of box.children) if (el.offsetHeight) seen.set(el, el.offsetTop - box.scrollTop);
   }
-  function followBottom(){
+  function followBottom(mode){
     const prev = box.style.scrollBehavior;
     box.style.scrollBehavior = 'auto';
     box.scrollTop = box.scrollHeight;
@@ -3115,10 +3122,15 @@ window.__nyChatJump = (function(){
     }
     remember();
     d = Math.min(d, box.clientHeight);
+    // an incoming message is placed at once: nothing rises from below, nothing overlaps
+    if (mode === 'incoming') {
+      for (const el of box.children) el.getAnimations().forEach(a => { if (a.id === 'ny-slide') a.cancel(); });
+      return;
+    }
     // nothing moved: leave any running slide alone
     if (d < 1 || document.documentElement.getAttribute('data-p-rm') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const view = box.getBoundingClientRect();
-    const els = [...box.children].slice(-10).filter(el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > view.top - d && r.top < view.bottom + d; });
+    const els = [...box.children].slice(-30).filter(el => !(mode === 'typing' && el.id === 'typingIndicator')).filter(el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > view.top - d && r.top < view.bottom + d; });
     let carry = 0;
     els.forEach(el => {
       const t = getComputedStyle(el).translate;
@@ -3130,8 +3142,10 @@ window.__nyChatJump = (function(){
         { duration: 260, easing: 'cubic-bezier(.33,0,.2,1)', fill: 'backwards' });
       anim.id = 'ny-slide';
     });
+    // the dots fade in once the rows above have made room
+    if (mode === 'typing') $('typingIndicator')?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: 180, fill: 'backwards' });
   }
-  function scrollToBottom(smooth = true){
+  function scrollToBottom(smooth = true, mode){
     if (!box) return;
     window.__nyCancelResizeAnim?.();
     stopFollow();
@@ -3142,7 +3156,7 @@ window.__nyChatJump = (function(){
       box.style.scrollBehavior = prev;
       remember();
     } else {
-      followBottom();
+      followBottom(mode);
     }
     setUnreadCount(0);
   }
