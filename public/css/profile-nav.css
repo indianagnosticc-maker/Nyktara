@@ -459,3 +459,8 @@ html:root:root:root:root:root body #screenChat > .chat-top-header.chat-top-heade
 /* quoted (tagged) message: very light blue for both sides */
 :root:root:root:root .ig-q.q-mine, :root:root:root:root .ig-q.q-peer { background:#e8f3ff !important; opacity:1; }
 :root:root:root:root[data-theme="dark"] .ig-q.q-mine, :root:root:root:root[data-theme="dark"] .ig-q.q-peer { background:#0d1d30 !important; }
+
+/* no line or shadow under the headers */
+html:root:root:root:root:root body #screenChat > .chat-top-header.chat-top-header,
+:root:root:root:root #screenInbox #appHeader#appHeader { border-bottom:0 !important; box-shadow:none !important; }
+:root:root #pinnedRow { border-bottom:0; }

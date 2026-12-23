@@ -1437,7 +1437,14 @@ function renderMessagesNow(chatId, items) {
       if (!isOld) {
         addedNew = true;
         if (row.classList.contains('is-mine')) addedMine = true;
-        else { addedPeerCount++; firstPeerRow = firstPeerRow || row; }
+        else {
+          addedPeerCount++; firstPeerRow = firstPeerRow || row;
+          if (!initial && Date.now() - (window.__nyChatOpenedAt || 0) > 900) {
+            const pop = row;
+            pop.classList.add('ny-pop');
+            setTimeout(() => pop.classList.remove('ny-pop'), 600);
+          }
+        }
       }
       if (initial) frag.appendChild(row); else anchor.after(row);
     } else {
@@ -1547,6 +1554,7 @@ function subscribeToMessages(chatId) {
   if (!chatId) return;
   const box = $('messagesContainer');
 
+  window.__nyChatOpenedAt = Date.now();
   const fresh = scaffoldMessages(chatId);
   watchPeerTyping(chatId);
   applyTyping();
@@ -3123,15 +3131,10 @@ window.__nyChatJump = (function(){
     }
     remember();
     d = Math.min(d, box.clientHeight);
-    // an incoming message is placed at once: nothing rises from below, nothing overlaps
-    if (mode === 'incoming') {
-      for (const el of box.children) el.getAnimations().forEach(a => { if (a.id === 'ny-slide') a.cancel(); });
-      return;
-    }
     // nothing moved: leave any running slide alone
     if (d < 1 || document.documentElement.getAttribute('data-p-rm') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const view = box.getBoundingClientRect();
-    const els = [...box.children].slice(-30).filter(el => !(mode === 'typing' && el.id === 'typingIndicator')).filter(el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > view.top - d && r.top < view.bottom + d; });
+    const els = [...box.children].slice(-30).filter(el => !(mode === 'typing' && el.id === 'typingIndicator') && !el.classList.contains('ny-pop')).filter(el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > view.top - d && r.top < view.bottom + d; });
     let carry = 0;
     els.forEach(el => {
       const t = getComputedStyle(el).translate;

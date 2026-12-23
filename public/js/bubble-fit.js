@@ -21,6 +21,18 @@
 
   function fit() {
     raf = 0;
+    var top = box.scrollTop, atBottom = box.scrollHeight - top - box.clientHeight < 2;
+    measure();
+    var want = atBottom ? box.scrollHeight - box.clientHeight : top;
+    if (Math.abs(box.scrollTop - want) >= 1) {
+      var prev = box.style.scrollBehavior;
+      box.style.scrollBehavior = 'auto';
+      box.scrollTop = want;
+      box.style.scrollBehavior = prev;
+    }
+  }
+
+  function measure() {
     var all = box.querySelectorAll('.msg-bubble:not(.emo):not(.ph)');
     all.forEach(function (b) { b.style.removeProperty('width'); b.classList.remove('tm-below'); });
     if (root.dataset.pBub !== '1') return;
