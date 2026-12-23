@@ -143,3 +143,8 @@ svg { shape-rendering:geometricPrecision; }
 .ny-loading{display:flex;align-items:center;justify-content:center;padding:60px 0}
 .ny-loading span{width:34px;height:34px;border-radius:50%;border:3px solid rgba(128,128,128,.25);border-top-color:currentColor;animation:nySpin .8s linear infinite}
 @keyframes nySpin{to{transform:rotate(360deg)}}
+:root[data-p-bub="1"] .msg-bubble:not(.emo):not(.ph){width:fit-content;max-width:100%}
+:root[data-p-bub="1"] .msg-bubble:not(.emo):not(.ph)>.msg-text{text-wrap:pretty}
+.typing-bar{transition:all .18s ease;transform-origin:left bottom}
+.chat-message-row:not(.is-mine) .msg-bubble{animation:nyMorph .18s ease}
+@keyframes nyMorph{from{opacity:.6;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
