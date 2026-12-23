@@ -164,3 +164,5 @@ svg { shape-rendering:geometricPrecision; }
 :root[data-p-bub="1"] .messages-container .chat-message-row.is-mine .msg-bubble.emo>.msg-text{text-align:right!important}
 #screenChat{transition:opacity .2s ease,transform .2s ease}
 .messages-container{overflow-anchor:none}
+.chat-message-row .msg-bubble{animation:nyPop .2s ease-out!important;transform:none}
+@keyframes nyPop{from{opacity:0}to{opacity:1}}
