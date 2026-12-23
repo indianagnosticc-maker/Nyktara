@@ -132,7 +132,7 @@ svg { shape-rendering:geometricPrecision; }
 :root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph) > .msg-time .mt-tick { width:16px; height:11px; }
 :root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph) > .msg-time {
   float:right; display:inline-flex !important; align-items:center; gap:3px;
-  margin:10px 0 0 12px !important; padding:0 !important; height:auto; line-height:1 !important;
+  margin:10px 0 -4px 12px !important; padding:0 !important; height:auto; line-height:1 !important;
 }
 
 :root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble.tm-below:not(.emo):not(.ph) > .msg-time { float:none; display:flex !important; width:max-content; margin:1px 0 0 auto !important; }

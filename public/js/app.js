@@ -1,4 +1,4 @@
-let initializeApp, getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence, sendEmailVerification, GoogleAuthProvider, signInWithPopup, signInWithCredential, signInAnonymously, getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp, getDocs, increment, runTransaction;
+let initializeApp, getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence, sendEmailVerification, GoogleAuthProvider, signInWithPopup, signInWithCredential, signInAnonymously, getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, orderBy, limit, startAfter, onSnapshot, serverTimestamp, getDocs, increment, runTransaction;
 const LOCAL_MODE = location.protocol === 'file:';
 const localUser = { uid: 'local_user', email: 'you@local.app', emailVerified: true, isAnonymous: false, getIdToken: async () => '' };
 const emptySnap = { docs: [], empty: true, size: 0, forEach() {}, docChanges: () => [], exists: () => false, data: () => undefined };
@@ -28,6 +28,7 @@ const offlineFirebase = {
   where: () => ({}),
   orderBy: () => ({}),
   limit: () => ({}),
+  startAfter: () => ({}),
   onSnapshot: (ref, next) => { setTimeout(() => next(emptySnap), 0); return () => {}; },
   serverTimestamp: () => undefined,
   getDocs: async () => emptySnap,
@@ -41,7 +42,7 @@ try {
     initializeApp, getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged,
     setPersistence, browserLocalPersistence, sendEmailVerification, GoogleAuthProvider, signInWithPopup, signInWithCredential,
     signInAnonymously, getFirestore, doc, getDoc, setDoc, updateDoc,
-    addDoc, collection, query, where, orderBy, limit,
+    addDoc, collection, query, where, orderBy, limit, startAfter,
     onSnapshot, serverTimestamp, getDocs, increment, runTransaction
     } = offlineFirebase);
   } else {
@@ -52,7 +53,7 @@ try {
     ]);
     ({ initializeApp } = __A);
     ({ getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence, sendEmailVerification, GoogleAuthProvider, signInWithPopup, signInWithCredential, signInAnonymously } = __Au);
-    ({ getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, orderBy, limit, onSnapshot, serverTimestamp, getDocs, increment, runTransaction } = __F);
+    ({ getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, orderBy, limit, startAfter, onSnapshot, serverTimestamp, getDocs, increment, runTransaction } = __F);
   }
 } catch (err) {
   window.__fbLoadError = (err && (err.name + ': ' + err.message)) || String(err);
@@ -473,6 +474,7 @@ async function __handleAuthState(user) {
     stopAllListeners();
     unwatchProfiles();
     msgCache.clear();
+    olderStore.clear();
     renderedChatId = null;
     appShell.classList.remove('in-chat');
     toggleDrawer(false);
@@ -1157,13 +1159,11 @@ function scaffoldMessages(chatId) {
   renderedRows = new Map();
   chatLoaded = false;
   box.classList.toggle('no-av', !(activePeer && (activePeer.isGroup || activePeer.isChannel)));
-  box.innerHTML = chatSkelHtml() + `
+  box.innerHTML = `<div class="ny-loading" id="chatSkel"><span></span></div>
     <div class="typing-bar" id="typingIndicator">
       <div class="typing-dots"><span></span><span></span><span></span></div>
     </div>`;
   applyTyping();
-  clearTimeout(window.__skelT);
-  window.__skelT = setTimeout(() => { const k = document.getElementById('chatSkel'); if (k) k.remove(); }, 1000);
   return true;
 }
 function chatSkelHtml() {
@@ -1261,9 +1261,87 @@ function buildMessageRow(id, msg) {
 }
 
 function renderMessages(chatId, items) {
+  if (activeChatId !== chatId) return;
+  const box = $('messagesContainer');
+  let keep = null, keepTop = 0;
+  if (renderedChatId === chatId && chatLoaded && box.scrollHeight - box.scrollTop - box.clientHeight >= 140) {
+    for (const el of box.children) {
+      if (el.classList.contains('chat-message-row') && el.offsetTop + el.offsetHeight > box.scrollTop) { keep = el.dataset.id; keepTop = el.offsetTop - box.scrollTop; break; }
+    }
+  }
   renderMessagesNow(chatId, items);
   window.__rg_bubbleGroupJs?.();
+  const row = keep && renderedRows.get(keep);
+  if (row && row.isConnected) {
+    const d = row.offsetTop - box.scrollTop - keepTop;
+    if (Math.abs(d) >= 1) {
+      const prev = box.style.scrollBehavior;
+      box.style.scrollBehavior = 'auto';
+      box.scrollTop += d;
+      box.style.scrollBehavior = prev;
+    }
+  }
 }
+
+/* Many snapshots in one frame draw once */
+let renderRaf = 0;
+function scheduleRender(chatId) {
+  if (renderRaf) return;
+  renderRaf = requestAnimationFrame(() => {
+    renderRaf = 0;
+    const id = activeChatId;
+    if (id && msgCache.has(id)) renderMessages(id, msgCache.get(id));
+  });
+}
+
+const LIVE_LIMIT = 200;
+const OLDER_PAGE = 50;
+const olderStore = new Map();
+const msgMs = i => { const d = toDate(i.msg.at); return d ? d.getTime() : Date.now(); };
+const toItem = d => ({ id: d.id, msg: d.data({ serverTimestamps: 'estimate' }) });
+
+function composeMessages(chatId) {
+  const st = olderStore.get(chatId);
+  if (!st) return;
+  const live = st.live;
+  const ids = new Set(live.map(i => i.id));
+  const old = [...st.items.values()].filter(i => !ids.has(i.id)).sort((a, b) => msgMs(a) - msgMs(b));
+  msgCache.set(chatId, yukiMergeLocal(chatId, yukiAfterCleared(chatId, old.concat(live))));
+}
+
+function patchOlder(chatId, id, patch) {
+  const it = olderStore.get(chatId)?.items.get(id);
+  if (!it) return;
+  it.msg = { ...it.msg, ...patch };
+  composeMessages(chatId);
+  scheduleRender(chatId);
+}
+
+async function loadOlderMessages() {
+  const chatId = activeChatId;
+  const st = chatId && olderStore.get(chatId);
+  if (!st || st.busy || st.done || !chatLoaded || !st.cursor) return;
+  st.busy = true;
+  try {
+    const snap = await getDocs(query(collection(db, 'chats', chatId, 'messages'), orderBy('at', 'desc'), startAfter(st.cursor), limit(OLDER_PAGE)));
+    if (olderStore.get(chatId) !== st) return;
+    snap.docs.forEach(d => st.items.set(d.id, toItem(d)));
+    if (snap.docs.length) st.cursor = snap.docs[snap.docs.length - 1];
+    if (snap.docs.length < OLDER_PAGE && !snap.metadata?.fromCache) st.done = true;
+    if (snap.docs.length) {
+      st.paged = true;
+      composeMessages(chatId);
+      if (activeChatId === chatId) renderMessages(chatId, msgCache.get(chatId));
+    }
+  } catch (e) {
+    console.warn('Older messages load failed', e);
+  } finally {
+    st.busy = false;
+  }
+}
+$('messagesContainer')?.addEventListener('scroll', () => {
+  if ($('messagesContainer').scrollTop < 400) loadOlderMessages();
+}, { passive: true });
 function renderMessagesNow(chatId, items) {
   if (activeChatId !== chatId) return;
   $('messagesContainer').classList.toggle('no-av', !(activePeer && (activePeer.isGroup || activePeer.isChannel)));
@@ -1291,17 +1369,6 @@ function renderMessagesNow(chatId, items) {
     return;
   }
   if (hint) hint.remove();
-  if (!initial) {
-    const _pos = new Map(); let _n = 0;
-    for (const _r of box.children) { if (_r.classList && _r.classList.contains('chat-message-row') && _r.dataset.id) _pos.set(_r.dataset.id, _n++); }
-    if (_pos.size) {
-      const _known = [], _fresh = [];
-      items.forEach(it => (_pos.has(it.id) ? _known : _fresh).push(it));
-      _known.sort((x, y) => _pos.get(x.id) - _pos.get(y.id));
-      items = _known.concat(_fresh);
-    }
-  }
-
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 140;
   const ids = new Set(items.map(i => i.id));
   const sigFor = m => (m.text || '') + '|' + (m.edited ? 1 : 0) + (m.deleted ? 1 : 0) + (m.forwarded ? 1 : 0) + (m.replyTo ? m.replyTo.id : '');
@@ -1322,7 +1389,6 @@ function renderMessagesNow(chatId, items) {
   let addedNew = false;
   let addedPeerCount = 0;
   let addedMine = false;
-  let addedHeight = 0;
   let lastDay = null;
 
   items.forEach(({ id, msg }) => {
@@ -1350,6 +1416,7 @@ function renderMessagesNow(chatId, items) {
     const timeStr = formatClock(msg.at);
     const sig = sigFor(msg);
     let row = renderedRows.get(id);
+    const isOld = !!olderStore.get(chatId)?.items.has(id);
     if (!row && msg.by === currentUser?.uid) {
       for (const [_pid, _pel] of renderedRows) {
         if (String(_pid).startsWith('local_pending_') && _pel.__sig === sig) {
@@ -1365,10 +1432,12 @@ function renderMessagesNow(chatId, items) {
       row = buildMessageRow(id, msg);
       row.__sig = sig; row.__time = timeStr;
       renderedRows.set(id, row);
-      addedNew = true;
-      if (row.classList.contains('is-mine')) addedMine = true;
-      else addedPeerCount++;
-      if (initial) frag.appendChild(row); else { anchor.after(row); addedHeight += row.offsetHeight + 8; }
+      if (!isOld) {
+        addedNew = true;
+        if (row.classList.contains('is-mine')) addedMine = true;
+        else addedPeerCount++;
+      }
+      if (initial) frag.appendChild(row); else anchor.after(row);
     } else {
       if (row.__sig === sig && row.__time !== timeStr) {
         row.__time = timeStr;
@@ -1479,19 +1548,31 @@ function subscribeToMessages(chatId) {
   const fresh = scaffoldMessages(chatId);
   watchPeerTyping(chatId);
   applyTyping();
-  const cached = msgCache.get(chatId);
-  if (!cached && box) { box.innerHTML = '<div class="ny-loading"><span></span></div>'; }
+  let cached = msgCache.get(chatId);
+  if (cached && cached.length > LIVE_LIMIT) { cached = cached.slice(-LIVE_LIMIT); msgCache.set(chatId, cached); }
+  const store = { items: new Map(), live: [], cursor: null, paged: false, busy: false, done: false };
+  olderStore.set(chatId, store);
   if (cached) renderMessages(chatId, cached);
   else if (!fresh) box.scrollTop = box.scrollHeight;
 
   unsubscribeMessages = onSnapshot(query(
     collection(db, 'chats', chatId, 'messages'),
     orderBy('at', 'desc'),
-    limit(200)
+    limit(LIVE_LIMIT)
   ), snap => {
     if (activeChatId !== chatId) return;
     window.__msgSubOk = chatId; window.__msgSubRetry = 0;
-    msgCache.set(chatId, yukiMergeLocal(chatId, yukiAfterCleared(chatId, snap.docs.slice().reverse().map(d => ({ id: d.id, msg: d.data({ serverTimestamps: 'estimate' }) })))));
+    const live = snap.docs.slice().reverse().map(toItem);
+    /* messages pushed out of the live window stay on screen once history was opened */
+    if ((store.paged || store.busy) && live.length >= LIVE_LIMIT) {
+      const ids = new Set(live.map(i => i.id)), first = msgMs(live[0]);
+      store.live.forEach(i => { if (!ids.has(i.id) && msgMs(i) <= first) store.items.set(i.id, i); });
+    }
+    store.live = live;
+    if (!store.paged && !store.busy) {
+      store.cursor = snap.docs.length >= LIVE_LIMIT ? snap.docs[snap.docs.length - 1] : null;
+    }
+    composeMessages(chatId);
 
     const lastMsgDoc = snap.docs[0];
     if (lastMsgDoc && activePeer && !activePeer.isYuki) {
@@ -1499,11 +1580,11 @@ function subscribeToMessages(chatId) {
       const localEntry = conversationList.find(c => c.otherUid === activePeer.uid);
       if (localEntry && lastData) {
         localEntry.data = { ...localEntry.data, lastMsg: plainText(lastData.deleted ? 'This message was deleted' : (lastData.text || '')).slice(0, 80), lastMsgAt: lastData.at || new Date(), touchAt: lastData.at || new Date(), lastMsgBy: lastData.by || localEntry.data.lastMsgBy };
-        renderDirectsList();
+        scheduleRenderDirects();
       }
     }
 
-    const run = () => { if (activeChatId === chatId) renderMessages(chatId, msgCache.get(chatId) || []); };
+    const run = () => { if (activeChatId === chatId) scheduleRender(chatId); };
     const wait = chatSettleAt - Date.now();
     if (wait > 0 && !chatLoaded) setTimeout(run, wait); else run();
     markChatSeen();
@@ -1520,8 +1601,9 @@ function subscribeToMessages(chatId) {
   }, err => {
     console.error('Messages sync error:', err);
     window.__msgSubOk = null;
+    if (activeChatId === chatId) document.getElementById('chatSkel')?.remove();
     if (activePeer && activePeer.isGroup && activeChatId === chatId) { msgCache.set(chatId, yukiMergeLocal(chatId, [])); renderMessages(chatId, msgCache.get(chatId)); }
-    if (activePeer && activePeer.isYuki && activeChatId === chatId && (window.__msgSubRetry || 0) < 4) {
+    if (activeChatId === chatId && (window.__msgSubRetry || 0) < 4) {
       window.__msgSubRetry = (window.__msgSubRetry || 0) + 1;
       setTimeout(() => {
         if (activeChatId === chatId && window.__msgSubOk !== chatId) {
@@ -1557,7 +1639,8 @@ function yukiMergeLocal(chatId, items) {
   const local = yukiLocalLoad(chatId);
   if (!local.length) return items;
   const have = new Set(items.filter(i => i.msg && i.msg.by === activePeer.uid).map(i => i.msg.text));
-  const extra = local.filter(l => !have.has(l.text)).map(l => ({ id: l.id, msg: { ...l, seen: true } }));
+  const ids = new Set(items.map(i => i.id));
+  const extra = local.filter(l => l.docId ? !ids.has(l.docId) : !have.has(l.text)).map(l => ({ id: l.id, msg: { ...l, seen: true } }));
   if (!extra.length) return items;
   const ms = i => { const d = toDate(i.msg.at); return d ? d.getTime() : Date.now(); };
   return items.concat(extra).sort((a, b) => ms(a) - ms(b));
@@ -1752,6 +1835,7 @@ async function submitEdit(text) {
       refreshYukiLocal(cId);
     } else {
       await updateDoc(doc(db, 'chats', cId, 'messages', t.id), { text, edited: true, editedAt: serverTimestamp() });
+      patchOlder(cId, t.id, { text, edited: true });
       syncLastMsg(cId, t.id, text);
     }
     showToast('Message edited');
@@ -1781,6 +1865,7 @@ async function deleteForEveryone(id) {
       refreshYukiLocal(cId);
     } else {
       await updateDoc(doc(db, 'chats', cId, 'messages', id), patch);
+      patchOlder(cId, id, patch);
       syncLastMsg(cId, id, 'This message was deleted');
     }
     showToast('Message deleted');
@@ -2132,6 +2217,80 @@ msgsBox.addEventListener('click', e => {
   box.addEventListener('pointercancel', () => reset(true));
 })();
 
+const within = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+
+/* A copy stays on this phone until the server confirms the write */
+function saveBotMessage(cId, msg, by = msg.by) {
+  const ref = doc(collection(db, 'chats', cId, 'messages'));
+  const localId = 'local_bk_' + ref.id;
+  yukiLocalAdd(cId, msg.text, by, { ...msg, id: localId, docId: ref.id });
+  setDoc(ref, { ...msg, by, at: serverTimestamp() }).then(() => {
+    try { localStorage.setItem(yukiLocalKey(cId), JSON.stringify(yukiLocalLoad(cId).filter(x => x.id !== localId))); } catch (e) { console.warn(e); }
+  }).catch(e => {
+    console.warn('Bot message save failed, keeping local copy', e);
+    refreshYukiLocal(cId);
+  });
+  if (window.__msgSubOk !== cId) refreshYukiLocal(cId);
+}
+
+function askBot(cId, peer, text) {
+  setTimeout(async () => {
+        let reply = '...';
+        try {
+          if (!(botHistory[peer.uid] || []).length) {
+            try {
+              const __snap = await within(getDocs(query(collection(db, 'chats', cId, 'messages'), orderBy('at', 'desc'), limit(41))), 4000);
+              botHistory[peer.uid] = __snap.docs.reverse()
+                .map(d => d.data())
+                .filter(m => m && typeof m.text === 'string' && m.text)
+                .map(m => ({ role: isBot(m.by) ? 'assistant' : 'user', content: m.text }));
+              const __last = botHistory[peer.uid][botHistory[peer.uid].length - 1];
+              if (__last && __last.role === 'user' && __last.content === text) botHistory[peer.uid].pop();
+              botHistory[peer.uid] = botHistory[peer.uid].slice(-40);
+            } catch (e) { console.warn('Bot history load failed', e); }
+          }
+          let __tk = ''; try { __tk = await within(auth.currentUser.getIdToken(), 5000); } catch (e) { console.warn(e); }
+          const ctrl = new AbortController();
+          setTimeout(() => ctrl.abort(), 30000);
+          const res = await fetch(BOTS[peer.uid].api(), {
+            signal: ctrl.signal,
+            method: 'POST',
+            headers: Object.assign({ 'Content-Type': 'application/json' }, __tk ? { Authorization: 'Bearer ' + __tk } : {}),
+            body: JSON.stringify({ message: text, history: botHistory[peer.uid] || [] })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            reply = data.reply || data.response || data.message || data.text || data.answer || data.output ||
+              (data.choices && data.choices[0] && ((data.choices[0].message && data.choices[0].message.content) || data.choices[0].text)) ||
+              (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) ||
+              '...';
+            if (typeof reply !== 'string') reply = JSON.stringify(reply);
+          } else {
+            console.warn('Yuki API HTTP', res.status);
+            reply = "Could not connect to " + BOTS[peer.uid].name + " (server error " + res.status + "). Please try again later.";
+          }
+        } catch(e) {
+          console.warn('Yuki API call failed:', e);
+          reply = "Could not connect to " + BOTS[peer.uid].name + ". Check your internet connection or API URL and try again.";
+        }
+
+        botHistory[peer.uid] = [...(botHistory[peer.uid] || []), { role: 'user', content: text }, { role: 'assistant', content: reply }].slice(-40);
+
+        window.yukiPop && window.yukiPop.push({
+          chatId: cId, name: BOTS[peer.uid].name, photo: BOTS[peer.uid].pfp(), text: reply, open: BOTS[peer.uid].open
+        });
+
+        botStop(cId);
+        saveBotMessage(cId, { text: reply, seen: true }, peer.uid);
+        setDoc(doc(db, 'chats', cId), {
+          lastMsg: reply.slice(0, 80),
+          lastMsgAt: serverTimestamp(),
+          lastMsgBy: peer.uid,
+          touchAt: serverTimestamp()
+        }, { merge: true }).catch(e => console.warn('Bot chat meta save failed', e));
+  }, 650);
+}
+
 async function handleSendMessage() {
   const input = $('chatInputText');
   const text = input.value.replace(/^(?:[ \t]*\n)+|\s+$/g, '');
@@ -2234,14 +2393,15 @@ async function handleSendMessage() {
     const meName = currentProfile?.display || currentProfile?.username || 'You';
     const parts = {}; (gr.members || [me]).forEach(u => { parts['participants.' + u] = true; });
     try {
-      await setDoc(doc(db, 'chats', gId), {
+      const metaWrite = setDoc(doc(db, 'chats', gId), {
         grp: true, ...parts,
         lastMsg: plainText(text).slice(0, 80), lastMsgAt: serverTimestamp(), lastMsgBy: me, lastMsgByName: meName, touchAt: serverTimestamp()
       }, { merge: true });
-      await addDoc(collection(db, 'chats', gId, 'messages'), {
+      const msgWrite = addDoc(collection(db, 'chats', gId, 'messages'), {
         text, by: me, byName: meName, at: serverTimestamp(), seen: false,
         ...(replyRef ? { replyTo: replyRef } : {})
       });
+      await Promise.all([metaWrite, msgWrite]);
     } catch (e) {
       console.warn('Group send failed, saved on this device:', e);
       grpLocalAdd(gId, { text, by: me, byName: meName, ...(replyRef ? { replyTo: replyRef } : {}) });
@@ -2292,17 +2452,28 @@ async function handleSendMessage() {
   lastTypingTime = 0;
   if (peer.isYuki) botStart(cId);
 
-  try {
-    try {
-    if (peer.isYuki) {
-      await setDoc(doc(db, 'chats', cId), {
-        users: [currentUser.uid, peer.uid],
-        [`participants.${currentUser.uid}`]: true,
-        [`participants.${peer.uid}`]: true,
-        touchAt: serverTimestamp()
-      }, { merge: true });
-      if (activeChatId === cId && !unsubscribeMessages) subscribeToMessages(cId);
+  if (peer.isYuki) {
+    saveBotMessage(cId, { text, by: currentUser.uid, seen: false, ...(replyRef ? { replyTo: replyRef } : {}) });
+    setDoc(doc(db, 'chats', cId), {
+      users: [currentUser.uid, peer.uid],
+      [`participants.${currentUser.uid}`]: true,
+      [`participants.${peer.uid}`]: true,
+      lastMsg: plainText(text).slice(0, 80),
+      lastMsgAt: serverTimestamp(),
+      lastMsgBy: currentUser.uid,
+      touchAt: serverTimestamp()
+    }, { merge: true }).catch(e => console.warn('Bot chat meta save failed', e));
+    const entry = conversationList.find(c => c.otherUid === peer.uid);
+    if (entry) {
+      const now = new Date();
+      entry.data = { ...entry.data, lastMsg: plainText(text).slice(0, 80), lastMsgAt: now, touchAt: now, lastMsgBy: currentUser.uid };
+      renderDirectsList();
     }
+    askBot(cId, peer, text);
+    return;
+  }
+
+  try {
     await addDoc(collection(db, 'chats', cId, 'messages'), {
       text,
       by: currentUser.uid,
@@ -2310,11 +2481,6 @@ async function handleSendMessage() {
       seen: false,
       ...(replyRef ? { replyTo: replyRef } : {})
     });
-    if (peer.isYuki && activeChatId === cId && window.__msgSubOk !== cId) {
-      unsubscribeMessages && unsubscribeMessages();
-      unsubscribeMessages = null;
-      subscribeToMessages(cId);
-    }
 
     await setDoc(doc(db, 'chats', cId), {
       users: [currentUser.uid, peer.uid],
@@ -2336,88 +2502,6 @@ async function handleSendMessage() {
       conversationList.push({ chatId: cId, data: { users: [currentUser.uid, peer.uid], lastMsg: plainText(text).slice(0, 80), lastMsgAt: localNow, touchAt: localNow, lastMsgBy: currentUser.uid, unread: { [currentUser.uid]: 0, [peer.uid]: 0 } }, otherUid: peer.uid, profile: { username: peer.username, display: peer.display, photoURL: peer.photoURL || '' } });
     }
     renderDirectsList();
-    } catch (saveErr) {
-      if (!peer.isYuki) throw saveErr;
-      console.warn('Bot chat save failed, keeping local copy', saveErr);
-      yukiLocalAdd(cId, text, currentUser.uid, replyRef ? { replyTo: replyRef } : {});
-      if (activeChatId === cId) {
-        const base = (msgCache.get(cId) || []).filter(i => !String(i.id).startsWith('local_'));
-        msgCache.set(cId, yukiMergeLocal(cId, base));
-        renderMessages(cId, msgCache.get(cId));
-      }
-    }
-
-    if (peer.isYuki) {
-      setTimeout(async () => {
-        let reply = '...';
-        try {
-          if (!(botHistory[peer.uid] || []).length) {
-            try {
-              const __snap = await getDocs(query(collection(db, 'chats', cId, 'messages'), orderBy('at', 'desc'), limit(41)));
-              botHistory[peer.uid] = __snap.docs.reverse()
-                .map(d => d.data())
-                .filter(m => m && typeof m.text === 'string' && m.text)
-                .map(m => ({ role: isBot(m.by) ? 'assistant' : 'user', content: m.text }));
-              const __last = botHistory[peer.uid][botHistory[peer.uid].length - 1];
-              if (__last && __last.role === 'user' && __last.content === text) botHistory[peer.uid].pop();
-              botHistory[peer.uid] = botHistory[peer.uid].slice(-40);
-            } catch (e) { console.warn('Bot history load failed', e); }
-          }
-          let __tk = ''; try { __tk = await auth.currentUser.getIdToken(); } catch (e) { console.warn(e); }
-          const res = await fetch(BOTS[peer.uid].api(), {
-            method: 'POST',
-            headers: Object.assign({ 'Content-Type': 'application/json' }, __tk ? { Authorization: 'Bearer ' + __tk } : {}),
-            body: JSON.stringify({ message: text, history: botHistory[peer.uid] || [] })
-          });
-          if (res.ok) {
-            const data = await res.json();
-            reply = data.reply || data.response || data.message || data.text || data.answer || data.output ||
-              (data.choices && data.choices[0] && ((data.choices[0].message && data.choices[0].message.content) || data.choices[0].text)) ||
-              (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) ||
-              '...';
-            if (typeof reply !== 'string') reply = JSON.stringify(reply);
-          } else {
-            console.warn('Yuki API HTTP', res.status);
-            reply = "Could not connect to " + BOTS[peer.uid].name + " (server error " + res.status + "). Please try again later.";
-          }
-        } catch(e) {
-          console.warn('Yuki API call failed:', e);
-          reply = "Could not connect to " + BOTS[peer.uid].name + ". Check your internet connection or API URL and try again.";
-        }
-
-        botHistory[peer.uid] = [...(botHistory[peer.uid] || []), { role: 'user', content: text }, { role: 'assistant', content: reply }].slice(-40);
-
-        window.yukiPop && window.yukiPop.push({
-          chatId: cId, name: BOTS[peer.uid].name, photo: BOTS[peer.uid].pfp(), text: reply, open: BOTS[peer.uid].open
-        });
-
-        try {
-          await addDoc(collection(db, 'chats', cId, 'messages'), {
-            text: reply,
-            by: peer.uid,
-            at: serverTimestamp(),
-            seen: true
-          });
-          botStop(cId);
-
-          await setDoc(doc(db, 'chats', cId), {
-            lastMsg: reply.slice(0, 80),
-            lastMsgAt: serverTimestamp(),
-            lastMsgBy: peer.uid,
-            touchAt: serverTimestamp()
-          }, { merge: true });
-        } catch(e) {
-          console.error('Yuki reply save error:', e);
-          botStop(cId);
-          yukiLocalAdd(cId, reply, peer.uid);
-          if (activeChatId === cId) {
-            const base = (msgCache.get(cId) || []).filter(i => !String(i.id).startsWith('local_'));
-            msgCache.set(cId, yukiMergeLocal(cId, base));
-            renderMessages(cId, msgCache.get(cId));
-          }
-        }
-      }, 650);
-    }
   } catch(err) {
     botStop(cId);
     console.error('Send error:', err);
@@ -3034,7 +3118,7 @@ window.__nyChatJump = (function(){
     // nothing moved: leave any running slide alone
     if (d < 1 || document.documentElement.getAttribute('data-p-rm') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const view = box.getBoundingClientRect();
-    const els = [...box.children].slice(-18).filter(el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > view.top - d && r.top < view.bottom + d; });
+    const els = [...box.children].slice(-10).filter(el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > view.top - d && r.top < view.bottom + d; });
     let carry = 0;
     els.forEach(el => {
       const t = getComputedStyle(el).translate;
@@ -3043,7 +3127,7 @@ window.__nyChatJump = (function(){
     els.forEach(el => {
       el.getAnimations().forEach(a => { if (a.id === 'ny-slide') a.cancel(); });
       const anim = el.animate([{ translate: '0 ' + (d + carry) + 'px' }, { translate: '0 0' }],
-        { duration: 320, easing: 'cubic-bezier(.33,0,.2,1)', fill: 'backwards' });
+        { duration: 260, easing: 'cubic-bezier(.33,0,.2,1)', fill: 'backwards' });
       anim.id = 'ny-slide';
     });
   }
@@ -4683,10 +4767,20 @@ async function syncDeviceInfo(uid) {
     const data = { device };
     if (!currentProfile?.country) {
       const country = await detectCountry();
-      if (country) data.country = country;
+      if (country) {
+        const ref = doc(db, 'users', uid);
+        const saved = await runTransaction(db, async tx => {
+          const snap = await tx.get(ref);
+          if (!snap.exists()) return '';
+          if (snap.data().country) return snap.data().country;
+          tx.update(ref, { country });
+          return country;
+        });
+        if (saved && currentProfile && !currentProfile.country) currentProfile.country = saved;
+      }
     }
     await updateDoc(doc(db, 'users', uid), data);
-    if (currentProfile) { currentProfile.device = device; if (data.country) currentProfile.country = data.country; }
+    if (currentProfile) currentProfile.device = device;
   } catch(e) { console.warn(e); }
 }
 
@@ -4715,6 +4809,7 @@ $('btnContextClearChat')?.addEventListener('click', async () => {
       await batch.commit();
       if (snap.size < 400) break;
     }
+    { const st = olderStore.get(cId); if (st) { st.items.clear(); st.live = []; st.cursor = null; st.paged = false; } }
     const meta = { lastMsg: '' };
     if (!peer.isYuki) meta.unread = { [currentUser.uid]: 0, [peer.uid]: 0 };
     await setDoc(doc(db, 'chats', cId), meta, { merge: true });

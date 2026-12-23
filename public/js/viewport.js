@@ -135,67 +135,6 @@ try {
 
 try {
 (function(){
-  var box=document.getElementById('messagesContainer');
-  if(!box) return;
-  var root=document.documentElement, raf=0, lastW=0;
-  function sigOf(b){ return b.textContent+'|'+box.clientWidth+'|'+(root.dataset.pFs||'')+'|'+(root.dataset.pCb||'')+'|'+(root.dataset.pTs||'')+'|'+(root.dataset.pBub||''); }
-  function run(){
-    raf=0;
-    if(!box.clientWidth) return;
-    var all=[].slice.call(box.querySelectorAll('.msg-bubble')); var list=all.slice(-40).filter(function(b){ return b.__fit!==sigOf(b); }); all.slice(0,-40).forEach(function(b){ if(!b.__fit) b.__fit=sigOf(b); });
-    if(!list.length) return;
-    list.forEach(function(b){ b.style.width=''; b.classList.remove('tm-below'); });
-    var bub=root.dataset.pBub==='1';
-    var timed=[], other=[];
-    list.forEach(function(b){
-      var tm=bub ? b.querySelector(':scope > .msg-time') : null;
-      if(tm && !b.classList.contains('emo') && !b.classList.contains('ph') && !b.querySelector(':scope > .msg-photo, :scope > .msg-quote, :scope > .msg-fwd')) timed.push({b:b,tm:tm});
-      else other.push(b);
-    });
-    /* 1) open every bubble to its widest, so the result never depends on its current wrapping */
-    timed.forEach(function(x){ x.b.style.visibility='hidden'; x.b.style.width='2000px'; });
-    /* 2) measure text lines; divide by scale because entrance animations can shrink rects */
-    var info=timed.map(function(x){
-      var b=x.b, cs=getComputedStyle(b), r=b.getBoundingClientRect(), k=b.offsetWidth ? r.width/b.offsetWidth : 1;
-      var padL=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.borderLeftWidth)||0);
-      var padR=(parseFloat(cs.paddingRight)||0)+(parseFloat(cs.borderRightWidth)||0);
-      var max=b.offsetWidth-padL-padR, left=r.left+padL*k, rects=[], rg=document.createRange();
-      var text=b.querySelector(':scope > .msg-text');
-      if(!text || !k || max<=0) return {b:b, w:0};
-      rg.selectNodeContents(text);
-      [].forEach.call(rg.getClientRects(),function(q){ if(q.width>0) rects.push(q); });
-      var bottom=0, longest=0, last=0;
-      rects.forEach(function(q){ bottom=Math.max(bottom,q.bottom); longest=Math.max(longest,(q.right-left)/k); });
-      rects.forEach(function(q){ if(q.bottom>=bottom-2*k) last=Math.max(last,(q.right-left)/k); });
-      var time=x.tm.offsetWidth+(parseFloat(getComputedStyle(x.tm).marginLeft)||0)+1;
-      var inline=last+time<=max;
-      var content=Math.max(longest, inline ? last+time : time);
-      return {b:b, below:!inline, w:Math.ceil(Math.min(content,max)+padL+padR)+1};
-    });
-    /* 3) apply: hug the text, time on the last line when it fits */
-    info.forEach(function(x){
-      x.b.style.width=x.w ? x.w+'px' : ''; x.b.style.visibility='';
-      if(x.below) x.b.classList.add('tm-below');
-      x.b.__fit=x.w ? sigOf(x.b) : null;
-    });
-    other.forEach(function(b){ b.__fit=sigOf(b); });
-  }
-  var settleT=0;
-  function sched(){ if(!raf) raf=requestAnimationFrame(run); clearTimeout(settleT); settleT=setTimeout(function(){ [].slice.call(box.querySelectorAll('.msg-bubble')).slice(-40).forEach(function(b){ b.__fit=null; }); if(!raf) raf=requestAnimationFrame(run); },700); }
-  new MutationObserver(sched).observe(box,{childList:true,subtree:true,characterData:true});
-  new MutationObserver(sched).observe(root,{attributes:true,attributeFilter:['data-p-fs','data-p-cb','data-p-ts','data-p-bub']});
-  if(window.ResizeObserver) new ResizeObserver(function(){ var w=box.clientWidth; if(w!==lastW){ lastW=w; sched(); } }).observe(box);
-  if(document.fonts){
-    var refit=function(){ box.querySelectorAll('.msg-bubble').forEach(function(b){ b.__fit=null; }); sched(); };
-    if(document.fonts.ready) document.fonts.ready.then(refit);
-    if(document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',refit);
-  }
-  sched();
-})();
-} catch (e) { console.error(e); }
-
-try {
-(function(){
   var $=function(i){return document.getElementById(i);};
   var hdr=$('appHeader'), wrap=$('searchBoxWrap'), input=$('searchInput');
   var lS=$('hdrSearchLayer'), lL=$('hdrSlideLayer'), badge=$('directsUnreadBadge'), bL=$('btnToggleSlide');
