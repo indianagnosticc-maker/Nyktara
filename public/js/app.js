@@ -1480,6 +1480,7 @@ function subscribeToMessages(chatId) {
   watchPeerTyping(chatId);
   applyTyping();
   const cached = msgCache.get(chatId);
+  if (!cached && box) { box.innerHTML = '<div class="ny-loading"><span></span></div>'; }
   if (cached) renderMessages(chatId, cached);
   else if (!fresh) box.scrollTop = box.scrollHeight;
 

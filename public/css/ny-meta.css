@@ -139,3 +139,7 @@ svg { shape-rendering:geometricPrecision; }
 :root:root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] body .messages-container .chat-message-row .msg-bubble-wrap { max-width:min(73vw,430px) !important; }
 :root:root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] body .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph) { padding-left:13px !important; padding-right:12px !important; }
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] body .messages-container .chat-message-row.is-mine .msg-bubble:not(.emo):not(.ph) { padding-left:17px !important; padding-right:8px !important; }
+
+.ny-loading{display:flex;align-items:center;justify-content:center;padding:60px 0}
+.ny-loading span{width:34px;height:34px;border-radius:50%;border:3px solid rgba(128,128,128,.25);border-top-color:currentColor;animation:nySpin .8s linear infinite}
+@keyframes nySpin{to{transform:rotate(360deg)}}
