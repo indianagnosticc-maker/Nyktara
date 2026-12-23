@@ -1360,8 +1360,6 @@ function renderMessagesNow(chatId, items) {
   const box = $('messagesContainer');
   scaffoldMessages(chatId);
   const typing = $('typingIndicator');
-  /* size of the dots bubble, so a reply can grow out of it */
-  const dots = typing.classList.contains('active') ? { w: typing.offsetWidth, h: typing.offsetHeight } : null;
   const initial = !chatLoaded;
   chatLoaded = true;
   { const _sk = document.getElementById('chatSkel'); if (_sk) _sk.remove(); }
@@ -1489,40 +1487,13 @@ function renderMessagesNow(chatId, items) {
   } else if (addedNew) {
     if (addedMine || nearBottom || forceSend) {
       window.__nyChatJump?.setUnreadCount(0);
-      if (addedMine) window.__nyChatJump?.scrollToBottom(true);
-      else {
-        window.__nyChatJump?.scrollToBottom(false);
-        if (dots && firstPeerRow) morphFromDots(firstPeerRow, dots);
-      }
+      /* same slide for sent and received; a reply starts where the dots were */
+      window.__nyChatJump?.scrollToBottom(true);
     } else if (addedPeerCount > 0) {
       window.__nyChatJump?.addUnread(addedPeerCount);
     }
   }
   updateSeenIndicator();
-}
-
-/* Typing bubble turns into the message. Real margin + clip move in step, so rows never overlap. */
-function morphFromDots(row, dots) {
-  const bubble = row.querySelector('.msg-bubble'), box = $('messagesContainer');
-  if (!bubble?.animate || document.documentElement.getAttribute('data-p-rm') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  window.__nyFit?.();
-  box.scrollTop = box.scrollHeight;
-  const w = bubble.offsetWidth, h = bubble.offsetHeight;
-  const cutX = Math.max(0, w - dots.w), cutY = Math.max(0, h - dots.h);
-  if (!cutX && !cutY) return;
-  const mb = parseFloat(getComputedStyle(row).marginBottom) || 0;
-  const radius = getComputedStyle(bubble).borderRadius || '18px';
-  const t = { duration: 240, easing: 'cubic-bezier(.33,0,.2,1)' };
-  bubble.animate([{ clipPath: `inset(0 ${cutX}px ${cutY}px 0 round 18px)` }, { clipPath: `inset(0 0 0 0 round ${radius})` }], t);
-  const grow = row.animate([{ marginBottom: (mb - cutY) + 'px' }, { marginBottom: mb + 'px' }], t);
-  let touched = false;
-  box.addEventListener('touchstart', () => { touched = true; }, { once: true, passive: true });
-  const pin = () => {
-    if (touched || !row.isConnected) return;
-    box.scrollTop = box.scrollHeight;
-    if (grow.playState === 'running') requestAnimationFrame(pin);
-  };
-  pin();
 }
 
 let _seenMarkKey = '';
