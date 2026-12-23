@@ -1,4 +1,4 @@
-let initializeApp, getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence, sendEmailVerification, GoogleAuthProvider, signInWithPopup, signInWithCredential, signInAnonymously, getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, orderBy, limit, startAfter, onSnapshot, serverTimestamp, getDocs, increment, runTransaction;
+let initializeApp, getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence, sendEmailVerification, GoogleAuthProvider, signInWithPopup, signInWithCredential, signInAnonymously, getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, orderBy, limit, startAfter, onSnapshot, serverTimestamp, getDocs, increment, runTransaction, initializeFirestore, persistentLocalCache, persistentMultipleTabManager;
 const LOCAL_MODE = location.protocol === 'file:';
 const localUser = { uid: 'local_user', email: 'you@local.app', emailVerified: true, isAnonymous: false, getIdToken: async () => '' };
 const emptySnap = { docs: [], empty: true, size: 0, forEach() {}, docChanges: () => [], exists: () => false, data: () => undefined };
@@ -53,7 +53,7 @@ try {
     ]);
     ({ initializeApp } = __A);
     ({ getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence, sendEmailVerification, GoogleAuthProvider, signInWithPopup, signInWithCredential, signInAnonymously } = __Au);
-    ({ getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, orderBy, limit, startAfter, onSnapshot, serverTimestamp, getDocs, increment, runTransaction } = __F);
+    ({ getFirestore, doc, getDoc, setDoc, updateDoc, addDoc, collection, query, where, orderBy, limit, startAfter, onSnapshot, serverTimestamp, getDocs, increment, runTransaction, initializeFirestore, persistentLocalCache, persistentMultipleTabManager } = __F);
   }
 } catch (err) {
   window.__fbLoadError = (err && (err.name + ': ' + err.message)) || String(err);
@@ -72,7 +72,11 @@ const firebaseConfig = {
 
 const fb = initializeApp(firebaseConfig);
 const auth = getAuth(fb);
-const db = getFirestore(fb);
+/* offline cache: data already on the phone is not billed again on a quick reload */
+let db;
+try {
+  db = LOCAL_MODE ? getFirestore(fb) : initializeFirestore(fb, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+} catch (e) { console.warn('offline cache off', e); db = getFirestore(fb); }
 setPersistence(auth, browserLocalPersistence).catch(()=>{});
 
 const $ = id => document.getElementById(id);
@@ -159,25 +163,34 @@ function cacheProfile(uid, p) {
   return norm;
 }
 const profileUnsubs = new Map();
+const profileReady = new Map();
 let rdRaf = 0;
 const scheduleRenderDirects = () => {
   if (rdRaf) return;
   rdRaf = requestAnimationFrame(() => { rdRaf = 0; renderDirectsList(); });
 };
+/* resolves once the first profile arrives, so no separate getDoc is needed */
 function watchProfile(uid) {
-  if (!uid || isBot(uid) || profileUnsubs.has(uid)) return;
+  if (!uid || isBot(uid)) return Promise.resolve();
+  if (profileUnsubs.has(uid)) return profileReady.get(uid);
+  let done;
+  const ready = new Promise(res => { done = res; setTimeout(res, 4000); });
+  profileReady.set(uid, ready);
   const unsub = onSnapshot(doc(db, 'users', uid), snap => {
-    if (!snap.exists()) return;
+    if (!snap.exists()) { if (!snap.metadata?.fromCache) done(); return; }
     const p = cacheProfile(uid, snap.data());
+    done();
     conversationList.forEach(it => { if (it.otherUid === uid) it.profile = p; });
     if (activePeer && activePeer.uid === uid) applyPeerProfile(p);
     scheduleRenderDirects();
-  }, () => {});
+  }, () => done());
   profileUnsubs.set(uid, unsub);
+  return ready;
 }
 function unwatchProfiles() {
   profileUnsubs.forEach(u => { try { u(); } catch(e) { console.warn(e); } });
   profileUnsubs.clear();
+  profileReady.clear();
   profileCache.clear();
 }
 
@@ -284,11 +297,11 @@ function watchPeerTyping(chatId) {
     const first = last === undefined;
     if (v === last) return;
     last = v;
-    if (first && Date.now() - v > 4000) return;
+    if (first && Date.now() - v > 5500) return;
     clearTimeout(typingTimeout);
     if (!v) { typingTimeout = setTimeout(() => { peerTypingChat = null; applyTyping(); }, 700); return; }
     peerTypingChat = chatId;
-    if (v) typingTimeout = setTimeout(() => { peerTypingChat = null; applyTyping(); }, 5000);
+    if (v) typingTimeout = setTimeout(() => { peerTypingChat = null; applyTyping(); }, 6500);
     applyTyping();
   }, err => console.warn('typing sync', err));
 }
@@ -297,7 +310,7 @@ function sendTyping(isTyping) {
   const peer = activePeer;
   if (LOCAL_MODE || !currentUser || !activeChatId || !peer || peer.isGroup || peer.isYuki || peer.isDemo || peer.isChannel) return;
   if ((currentProfile?.blockedUids || []).includes(peer.uid)) return;
-  if (isTyping && Date.now() - lastTypingTime < 2500) return;
+  if (isTyping && Date.now() - lastTypingTime < 4000) return;
   if (!isTyping && !lastTypingTime) return;
   lastTypingTime = isTyping ? Date.now() : 0;
   updateDoc(doc(db, 'chats', activeChatId), { ['typing.' + currentUser.uid]: isTyping ? Date.now() : 0 }).catch(() => {});
@@ -678,12 +691,8 @@ function initRosterListener() {
     await Promise.all(list.map(async item => {
       const cached = profileCache.get(item.otherUid);
       if (cached) { item.profile = cached; return; }
-      try {
-        const u = await getDoc(doc(db, 'users', item.otherUid));
-        item.profile = u.exists() ? cacheProfile(item.otherUid, u.data()) : { uid: item.otherUid, username: 'operator', display: 'Operator' };
-      } catch(e) {
-        item.profile = { uid: item.otherUid, username: 'operator', display: 'Operator' };
-      }
+      await watchProfile(item.otherUid);
+      item.profile = profileCache.get(item.otherUid) || { uid: item.otherUid, username: 'operator', display: 'Operator' };
     }));
 
     if (mySeq !== rosterSeq) return;
@@ -1295,7 +1304,7 @@ function scheduleRender(chatId) {
   });
 }
 
-const LIVE_LIMIT = 50;
+const LIVE_LIMIT = 30;
 const OLDER_PAGE = 50;
 const olderStore = new Map();
 const msgMs = i => { const d = toDate(i.msg.at); return d ? d.getTime() : Date.now(); };
@@ -1351,6 +1360,8 @@ function renderMessagesNow(chatId, items) {
   const box = $('messagesContainer');
   scaffoldMessages(chatId);
   const typing = $('typingIndicator');
+  /* size of the dots bubble, so a reply can grow out of it */
+  const dots = typing.classList.contains('active') ? { w: typing.offsetWidth, h: typing.offsetHeight } : null;
   const initial = !chatLoaded;
   chatLoaded = true;
   { const _sk = document.getElementById('chatSkel'); if (_sk) _sk.remove(); }
@@ -1439,11 +1450,6 @@ function renderMessagesNow(chatId, items) {
         if (row.classList.contains('is-mine')) addedMine = true;
         else {
           addedPeerCount++; firstPeerRow = firstPeerRow || row;
-          if (!initial && Date.now() - (window.__nyChatOpenedAt || 0) > 900) {
-            const pop = row;
-            pop.classList.add('ny-pop');
-            setTimeout(() => pop.classList.remove('ny-pop'), 600);
-          }
         }
       }
       if (initial) frag.appendChild(row); else anchor.after(row);
@@ -1483,12 +1489,40 @@ function renderMessagesNow(chatId, items) {
   } else if (addedNew) {
     if (addedMine || nearBottom || forceSend) {
       window.__nyChatJump?.setUnreadCount(0);
-      window.__nyChatJump?.scrollToBottom(true, addedMine ? undefined : 'incoming');
+      if (addedMine) window.__nyChatJump?.scrollToBottom(true);
+      else {
+        window.__nyChatJump?.scrollToBottom(false);
+        if (dots && firstPeerRow) morphFromDots(firstPeerRow, dots);
+      }
     } else if (addedPeerCount > 0) {
       window.__nyChatJump?.addUnread(addedPeerCount);
     }
   }
   updateSeenIndicator();
+}
+
+/* Typing bubble turns into the message. Real margin + clip move in step, so rows never overlap. */
+function morphFromDots(row, dots) {
+  const bubble = row.querySelector('.msg-bubble'), box = $('messagesContainer');
+  if (!bubble?.animate || document.documentElement.getAttribute('data-p-rm') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  window.__nyFit?.();
+  box.scrollTop = box.scrollHeight;
+  const w = bubble.offsetWidth, h = bubble.offsetHeight;
+  const cutX = Math.max(0, w - dots.w), cutY = Math.max(0, h - dots.h);
+  if (!cutX && !cutY) return;
+  const mb = parseFloat(getComputedStyle(row).marginBottom) || 0;
+  const radius = getComputedStyle(bubble).borderRadius || '18px';
+  const t = { duration: 240, easing: 'cubic-bezier(.33,0,.2,1)' };
+  bubble.animate([{ clipPath: `inset(0 ${cutX}px ${cutY}px 0 round 18px)` }, { clipPath: `inset(0 0 0 0 round ${radius})` }], t);
+  const grow = row.animate([{ marginBottom: (mb - cutY) + 'px' }, { marginBottom: mb + 'px' }], t);
+  let touched = false;
+  box.addEventListener('touchstart', () => { touched = true; }, { once: true, passive: true });
+  const pin = () => {
+    if (touched || !row.isConnected) return;
+    box.scrollTop = box.scrollHeight;
+    if (grow.playState === 'running') requestAnimationFrame(pin);
+  };
+  pin();
 }
 
 let _seenMarkKey = '';
@@ -3134,7 +3168,7 @@ window.__nyChatJump = (function(){
     // nothing moved: leave any running slide alone
     if (d < 1 || document.documentElement.getAttribute('data-p-rm') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const view = box.getBoundingClientRect();
-    const els = [...box.children].slice(-30).filter(el=>seen.has(el)&&el.id!=='typingIndicator').filter(el => !(mode === 'typing' && el.id === 'typingIndicator') && !el.classList.contains('ny-pop')).filter(el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > view.top - d && r.top < view.bottom + d; });
+    const els = [...box.children].slice(-30).filter(el => el.id !== 'typingIndicator').filter(el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > view.top - d && r.top < view.bottom + d; });
     let carry = 0;
     els.forEach(el => {
       const t = getComputedStyle(el).translate;

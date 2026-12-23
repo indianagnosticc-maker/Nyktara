@@ -63,6 +63,7 @@
       j[0].style.setProperty('width', j[1] + 'px', 'important');
     });
   }
+  window.__nyFit = measure;
   function sched() { if (!raf) raf = requestAnimationFrame(fit); }
 
   new MutationObserver(sched).observe(box, { childList: true, subtree: true, characterData: true });

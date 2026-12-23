@@ -464,3 +464,9 @@ html:root:root:root:root:root body #screenChat > .chat-top-header.chat-top-heade
 html:root:root:root:root:root body #screenChat > .chat-top-header.chat-top-header,
 :root:root:root:root #screenInbox #appHeader#appHeader { border-bottom:0 !important; box-shadow:none !important; }
 :root:root #pinnedRow { border-bottom:0; }
+
+/* thin separators: under the header and under the pinned row */
+:root:root:root:root:root #screenInbox #appHeader#appHeader { border-bottom:1px solid rgba(0,0,0,.12) !important; }
+:root:root:root:root:root #pinnedRow#pinnedRow { border-bottom:1px solid rgba(0,0,0,.12) !important; }
+:root:root:root:root:root[data-theme="dark"] #screenInbox #appHeader#appHeader,
+:root:root:root:root:root[data-theme="dark"] #pinnedRow#pinnedRow { border-bottom-color:rgba(255,255,255,.14) !important; }

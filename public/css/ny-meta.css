@@ -149,7 +149,7 @@ svg { shape-rendering:geometricPrecision; }
 :root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] body .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph){width:fit-content!important;max-width:min(73vw,430px)!important;padding:5px 12px 6px!important}
 :root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] body .messages-container .chat-message-row.is-mine .msg-bubble:not(.emo):not(.ph){padding-left:14px!important;padding-right:9px!important}
 /* jelly pop: only a message that arrives while the chat is open */
-.chat-message-row.ny-pop .msg-bubble{transform-origin:left bottom;animation:nyJelly .46s linear both}
+
 @keyframes nyJelly{
   0%{opacity:0;scale:.6 .6}
   18%{opacity:1}
@@ -158,12 +158,11 @@ svg { shape-rendering:geometricPrecision; }
   80%{scale:1.01 1.005}
   100%{opacity:1;scale:1 1}
 }
-:root[data-p-rm="1"] .chat-message-row.ny-pop .msg-bubble{animation:none}
-@media (prefers-reduced-motion:reduce){.chat-message-row.ny-pop .msg-bubble{animation:none}}
+
+
 /* my emoji-only messages sit flush right, above the time */
 :root[data-p-bub="1"] .messages-container .chat-message-row.is-mine .msg-bubble.emo>.msg-text{text-align:right!important}
 #screenChat{transition:opacity .2s ease,transform .2s ease}
 .messages-container{overflow-anchor:none}
-.chat-message-row .msg-bubble{animation:nyPop .2s ease-out!important;transform:none}
-@keyframes nyPop{from{opacity:0}to{opacity:1}}
+.chat-message-row .msg-bubble{animation:none!important;transform:none}
 #screenInbox #appHeader{border-bottom:1px solid rgba(128,128,128,.18)!important}
