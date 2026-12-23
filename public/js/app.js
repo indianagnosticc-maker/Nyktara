@@ -396,7 +396,8 @@ const formatClock = ts => {
   return d ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
 };
 const getChatId = (a, b) => [a, b].sort().join('__');
-const flagCode = c => ({ India:'IN', Nepal:'NP', Bangladesh:'BD', Bhutan:'BT', 'Sri Lanka':'LK' })[c] || '';
+const COUNTRIES = {"Afghanistan":"AF","Åland Islands":"AX","Albania":"AL","Algeria":"DZ","American Samoa":"AS","Andorra":"AD","Angola":"AO","Anguilla":"AI","Antarctica":"AQ","Antigua & Barbuda":"AG","Argentina":"AR","Armenia":"AM","Aruba":"AW","Australia":"AU","Austria":"AT","Azerbaijan":"AZ","Bahamas":"BS","Bahrain":"BH","Bangladesh":"BD","Barbados":"BB","Belarus":"BY","Belgium":"BE","Belize":"BZ","Benin":"BJ","Bermuda":"BM","Bhutan":"BT","Bolivia":"BO","Bosnia & Herzegovina":"BA","Botswana":"BW","Bouvet Island":"BV","Brazil":"BR","British Indian Ocean Territory":"IO","British Virgin Islands":"VG","Brunei":"BN","Bulgaria":"BG","Burkina Faso":"BF","Burundi":"BI","Cambodia":"KH","Cameroon":"CM","Canada":"CA","Cape Verde":"CV","Caribbean Netherlands":"BQ","Cayman Islands":"KY","Central African Republic":"CF","Chad":"TD","Chile":"CL","China":"CN","Christmas Island":"CX","Cocos (Keeling) Islands":"CC","Colombia":"CO","Comoros":"KM","Congo - Brazzaville":"CG","Congo - Kinshasa":"CD","Cook Islands":"CK","Costa Rica":"CR","Côte d’Ivoire":"CI","Croatia":"HR","Cuba":"CU","Curaçao":"CW","Cyprus":"CY","Czechia":"CZ","Denmark":"DK","Djibouti":"DJ","Dominica":"DM","Dominican Republic":"DO","Ecuador":"EC","Egypt":"EG","El Salvador":"SV","England":"GB-ENG","Equatorial Guinea":"GQ","Eritrea":"ER","Estonia":"EE","Eswatini":"SZ","Ethiopia":"ET","Falkland Islands":"FK","Faroe Islands":"FO","Fiji":"FJ","Finland":"FI","France":"FR","French Guiana":"GF","French Polynesia":"PF","French Southern Territories":"TF","Gabon":"GA","Gambia":"GM","Georgia":"GE","Germany":"DE","Ghana":"GH","Gibraltar":"GI","Greece":"GR","Greenland":"GL","Grenada":"GD","Guadeloupe":"GP","Guam":"GU","Guatemala":"GT","Guernsey":"GG","Guinea-Bissau":"GW","Guyana":"GY","Haiti":"HT","Heard & McDonald Islands":"HM","Honduras":"HN","Hong Kong":"HK","Hungary":"HU","Iceland":"IS","India":"IN","Indonesia":"ID","Iran":"IR","Iraq":"IQ","Ireland":"IE","Isle of Man":"IM","Israel":"IL","Italy":"IT","Jamaica":"JM","Japan":"JP","Jersey":"JE","Jordan":"JO","Kazakhstan":"KZ","Kenya":"KE","Kiribati":"KI","Kosovo":"XK","Kuwait":"KW","Kyrgyzstan":"KG","Laos":"LA","Latvia":"LV","Lebanon":"LB","Lesotho":"LS","Liberia":"LR","Libya":"LY","Liechtenstein":"LI","Lithuania":"LT","Luxembourg":"LU","Macao":"MO","Madagascar":"MG","Malawi":"MW","Malaysia":"MY","Maldives":"MV","Mali":"ML","Malta":"MT","Marshall Islands":"MH","Martinique":"MQ","Mauritania":"MR","Mauritius":"MU","Mayotte":"YT","Mexico":"MX","Micronesia":"FM","Moldova":"MD","Monaco":"MC","Mongolia":"MN","Montenegro":"ME","Montserrat":"MS","Morocco":"MA","Mozambique":"MZ","Myanmar":"MM","Namibia":"NA","Nauru":"NR","Nepal":"NP","Netherlands":"NL","New Caledonia":"NC","New Zealand":"NZ","Nicaragua":"NI","Niger":"NE","Nigeria":"NG","Niue":"NU","Norfolk Island":"NF","North Korea":"KP","North Macedonia":"MK","Northern Ireland":"GB-NIR","Northern Mariana Islands":"MP","Norway":"NO","Oman":"OM","Palau":"PW","Palestine":"PS","Panama":"PA","Papua New Guinea":"PG","Paraguay":"PY","Peru":"PE","Philippines":"PH","Pitcairn Islands":"PN","Poland":"PL","Portugal":"PT","Puerto Rico":"PR","Qatar":"QA","Réunion":"RE","Romania":"RO","Russia":"RU","Rwanda":"RW","Samoa":"WS","San Marino":"SM","São Tomé & Príncipe":"ST","Saudi Arabia":"SA","Scotland":"GB-SCT","Senegal":"SN","Serbia":"RS","Seychelles":"SC","Sierra Leone":"SL","Singapore":"SG","Sint Maarten":"SX","Slovakia":"SK","Slovenia":"SI","Solomon Islands":"SB","Somalia":"SO","South Africa":"ZA","South Georgia & South Sandwich Islands":"GS","South Korea":"KR","South Sudan":"SS","Spain":"ES","Sri Lanka":"LK","St. Barthélemy":"BL","St. Helena":"SH","St. Kitts & Nevis":"KN","St. Lucia":"LC","St. Martin":"MF","St. Pierre & Miquelon":"PM","St. Vincent & Grenadines":"VC","Sudan":"SD","Suriname":"SR","Svalbard & Jan Mayen":"SJ","Sweden":"SE","Switzerland":"CH","Syria":"SY","Taiwan":"TW","Tajikistan":"TJ","Tanzania":"TZ","Thailand":"TH","Timor-Leste":"TL","Togo":"TG","Tokelau":"TK","Tonga":"TO","Trinidad & Tobago":"TT","Tunisia":"TN","Türkiye":"TR","Turkmenistan":"TM","Turks & Caicos Islands":"TC","Tuvalu":"TV","U.S. Outlying Islands":"UM","U.S. Virgin Islands":"VI","Uganda":"UG","Ukraine":"UA","United Arab Emirates":"AE","United Kingdom":"GB","United States":"US","Uruguay":"UY","Uzbekistan":"UZ","Vanuatu":"VU","Vatican City":"VA","Venezuela":"VE","Vietnam":"VN","Wales":"GB-WLS","Wallis & Futuna":"WF","Western Sahara":"EH","Yemen":"YE","Zambia":"ZM","Zimbabwe":"ZW"};
+const flagCode = c => Object.hasOwn(COUNTRIES, c) ? COUNTRIES[c] : '';
 const flagImg = c => flagCode(c) ? `<img class="ny-flag${flagCode(c)==='NP' ? ' ny-flag-np' : ''}" src="/flags/${flagCode(c)}.svg" alt="">` : '';
 
 const __yDelMap = u => {
@@ -790,11 +791,10 @@ function renderDirectsList() {
         <div class="chat-card-body">
           <div class="chat-card-header">
             <span class="chat-card-name">${name}</span>
-            <span class="chat-card-time">${_isMute ? miniIcon('mute') : ''}${nyMeta(__lm && c.data.lastMsgBy === currentUser?.uid, _isPin, c.data.lastMsgAt || c.data.touchAt, (()=>{ const sa=c.data.seenAt && c.data.seenAt[c.otherUid]; const sm=sa && sa.toMillis ? sa.toMillis() : (sa ? +new Date(sa) : 0); const lm=c.data.lastMsgAt && c.data.lastMsgAt.toMillis ? c.data.lastMsgAt.toMillis() : 0; return (sm && lm && sm>=lm) || (c.data.unread && c.data.unread[c.otherUid]===0); })())}</span>
+            <span class="chat-card-time">${_isMute ? miniIcon('mute') : ''}${nyMeta(__lm && c.data.lastMsgBy === currentUser?.uid, _isPin, c.data.lastMsgAt || c.data.touchAt, (()=>{ const sa=c.data.seenAt && c.data.seenAt[c.otherUid]; const sm=sa && sa.toMillis ? sa.toMillis() : (sa ? +new Date(sa) : 0); const lm=c.data.lastMsgAt && c.data.lastMsgAt.toMillis ? c.data.lastMsgAt.toMillis() : 0; return (sm && lm && sm>=lm) || (c.data.unread && c.data.unread[c.otherUid]===0); })(), unread > 0 ? `<span class="tab-badge${_isMute ? ' badge-muted' : ''}">${unread > 9 ? '9+' : unread}</span>` : '')}</span>
           </div>
           <div class="chat-card-preview">${preview}</div>
         </div>
-        ${unread > 0 ? `<span class="tab-badge${_isMute ? ' badge-muted' : ''}">${unread > 9 ? '9+' : unread}</span>` : ''}
       </div>` };
   });
   try {
@@ -1155,6 +1155,7 @@ function scaffoldMessages(chatId) {
   renderedChatId = chatId;
   renderedRows = new Map();
   chatLoaded = false;
+  box.classList.toggle('no-av', !(activePeer && (activePeer.isGroup || activePeer.isChannel)));
   box.innerHTML = chatSkelHtml() + `
     <div class="typing-bar" id="typingIndicator">
       <div class="typing-dots"><span></span><span></span><span></span></div>
@@ -1252,7 +1253,7 @@ function buildMessageRow(id, msg) {
       ${dcReplyHtml(msg)}
       ${igReplyHtml(msg)}
       <div class="msg-avatar dc-av" style="background:${hdrBg}">${hdrAv}</div>
-      <div class="dc-name"><span class="msg-sender-name dc-name-t">${esc(senderName)}</span><span class="dc-time">${esc(timeStr)}</span></div>
+      <div class="dc-name"><span class="msg-sender-name dc-name-t">${esc(senderName)}</span><span class="dc-time"><span class="mt-t">${esc(timeStr)}</span>${MSG_TICK}</span></div>
       ${msgBubbleHtml(msg, timeStr)}
     </div>`;
   return row;
@@ -1264,6 +1265,7 @@ function renderMessages(chatId, items) {
 }
 function renderMessagesNow(chatId, items) {
   if (activeChatId !== chatId) return;
+  $('messagesContainer').classList.toggle('no-av', !(activePeer && (activePeer.isGroup || activePeer.isChannel)));
   { const _hid = hiddenSet(chatId); if (_hid.size) items = items.filter(i => !_hid.has(i.id)); }
   items = items.filter(i => !(i.msg && i.msg.deleted));
   const box = $('messagesContainer');
@@ -1369,9 +1371,8 @@ function renderMessagesNow(chatId, items) {
     } else {
       if (row.__sig === sig && row.__time !== timeStr) {
         row.__time = timeStr;
-        const dt = row.querySelector('.dc-time'); if (dt) dt.textContent = timeStr;
-        const mt = row.querySelector('.msg-time');
-        if (mt) { if (mt.querySelector('.msg-ed')) mt.lastChild.textContent = timeStr; else mt.textContent = timeStr; }
+        const dt = row.querySelector('.dc-time .mt-t'); if (dt) dt.textContent = timeStr;
+        const mt = row.querySelector('.msg-time .mt-t'); if (mt) mt.textContent = timeStr;
       }
       if (row.__sig !== sig) {
         const nr = buildMessageRow(id, msg);
@@ -1437,36 +1438,36 @@ function markChatSeen() {
   } catch (e) { console.warn('markChatSeen', e); }
 }
 function updateSeenIndicator() {
-  try { document.querySelectorAll('.seen-tag').forEach(t => t.remove()); } catch (e) { console.warn(e); }
-  return;
+  requestAnimationFrame(paintTicks);
+}
+function paintTicks() {
   try {
     const box = $('messagesContainer');
-    if (!box) return;
-    let target = null, show = false;
-    if (currentUser && activePeer && !activePeer.isYuki && !activePeer.isDemo && !activePeer.isChannel && activeChatId) {
-      let items = msgCache.get(activeChatId) || [];
-      const hid = hiddenSet(activeChatId);
-      if (hid.size) items = items.filter(i => !hid.has(i.id));
-      items = items.filter(i => !i.msg.deleted);
-      const last = items[items.length - 1];
-      if (last && last.msg.by === currentUser.uid && !String(last.id).startsWith('local_')) {
-        const conv = conversationList.find(c => c.chatId === activeChatId || c.otherUid === activePeer.uid);
-        const pSeen = conv && conv.data && conv.data.seenAt ? toDate(conv.data.seenAt[activePeer.uid]) : null;
-        const mAt = toDate(last.msg.at);
-        const bySeenAt = !!(pSeen && mAt && pSeen.getTime() >= mAt.getTime());
-        show = last.msg.seen === true || bySeenAt;
-        target = renderedRows.get(last.id) || null;
+    if (!box || !currentUser || !activeChatId) return;
+    const items = new Map((msgCache.get(activeChatId) || []).map(i => [String(i.id), i.msg]));
+    const peer = activePeer && activePeer.uid;
+    const conv = conversationList.find(c => c.chatId === activeChatId || c.otherUid === peer);
+    const peerSeen = conv?.data?.seenAt ? toDate(conv.data.seenAt[peer]) : null;
+    let unread = conv?.data?.unread?.[peer];
+    const rows = [...box.querySelectorAll('.chat-message-row')];
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const r = rows[i]; if (!r.classList.contains('is-mine')) continue;
+      const id = String(r.dataset.id), m = items.get(id);
+      let seen = false;
+      if (m && !id.startsWith('local_pending_')) {
+        const at = toDate(m.at);
+        seen = m.seen === true || !!(peerSeen && at && peerSeen >= at);
+        if (!seen && typeof unread === 'number') { if (unread > 0) unread--; else seen = true; }
       }
+      r.classList.toggle('seen', seen);
     }
-    const wrap = show && target ? target.querySelector('.msg-bubble-wrap') : null;
-    box.querySelectorAll('.seen-tag').forEach(t => { if (!wrap || t.parentNode !== wrap) t.remove(); });
-    if (wrap && !wrap.querySelector('.seen-tag')) {
-      const t = document.createElement('div');
-      t.className = 'seen-tag';
-      t.textContent = 'Seen';
-      wrap.appendChild(t);
+    let last = false;
+    for (let i = rows.length - 1, end = true; i >= 0; i--) {
+      const r = rows[i];
+      if (end) { last = r.classList.contains('seen'); end = false; }
+      if (r.classList.contains('grp-start')) { r.classList.toggle('gseen', last); end = true; }
     }
-  } catch (e) { console.warn('updateSeenIndicator', e); }
+  } catch (e) { console.warn('paintTicks', e); }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { _seenMarkKey = ''; markChatSeen(); } });
 
@@ -1627,15 +1628,18 @@ function senderLabel(by) {
   if (activePeer && activePeer.isGroup) { const p = profileCache.get(by); return (p && (p.display || p.username)) || 'Member'; }
   return (activePeer && activePeer.display) || 'Operator';
 }
+const MSG_TICK = '<svg class="mt-tick" viewBox="0 0 26 18" aria-hidden="true"><path d="M2 9.5l5 5L18 3.5"/><path class="t2" d="M11.8 13.2l1.3 1.3L24 3.5"/></svg>';
+const isEmojiOnly = t => { const v = String(t || '').trim(); return /[\p{Extended_Pictographic}\p{Regional_Indicator}]/u.test(v) && !/[\u00a9\u00ae\u2122]/.test(v) && /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|[\u200d\ufe0f\u{e0020}-\u{e007f}]|\s)+$/u.test(v); };
 function msgBubbleHtml(msg, timeStr) {
   if (msg.deleted) {
     return `<div class="msg-bubble is-deleted"><span class="msg-text">This message was deleted</span><span class="msg-time">${esc(timeStr)}</span></div>`;
   }
-  let h = '<div class="msg-bubble">';
+  const emo = !msg.forwarded && !msg.replyTo && !msg.img && isEmojiOnly(msg.text);
+  let h = `<div class="msg-bubble${emo ? ' emo' : ''}${msg.img && !String(msg.text || '').trim() ? ' ph' : ''}">`;
   if (msg.forwarded) h += `<div class="msg-fwd">${ICON_FWD}<span>Forwarded</span></div>`;
   if (msg.replyTo) h += `<div class="msg-quote" data-reply-id="${esc(msg.replyTo.id)}"><span class="msg-quote-content"><b>${esc(senderLabel(msg.replyTo.by))}</b> <span>${esc(replyFullText(msg.replyTo))}</span></span></div>`;
   if (msg.img && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(msg.img)) h += `<img class="msg-photo" src="${msg.img}" alt="Photo">`;
-  h += `<span class="msg-text">${fmtMsg(msg.text)}</span><span class="msg-time">${msg.edited ? '<span class="msg-ed">edited \u00b7 </span>' : ''}${esc(timeStr)}</span></div>`;
+  h += `<span class="msg-text">${fmtMsg(msg.text)}</span><span class="msg-time">${msg.edited ? '<span class="msg-ed">edited \u00b7 </span>' : ''}<span class="mt-t">${esc(timeStr)}</span>${MSG_TICK}</span></div>`;
   return h;
 }
 
@@ -3654,11 +3658,11 @@ window.__nyChatJump = (function(){
         const sel = sh.querySelector('[data-k=country]'); try { document.activeElement && document.activeElement.blur(); } catch (e) { console.warn(e); }
         const cur = sel.value, cp = document.createElement('div'); cp.className = 'pc-cp';
         const tick = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-        cp.innerHTML = '<div class="pc-cp-scrim"></div><div class="pc-cp-sheet"><div class="pc-cp-grab"></div><h4>Country</h4>' +
-          ['', ...PICK].map(c => { const code = { India:'IN', Nepal:'NP', Bangladesh:'BD', Bhutan:'BT', 'Sri Lanka':'LK' }[c]; return `<button type="button" class="pc-cp-o${c === cur ? ' on' : ''}" data-c="${esc(c)}">${code ? `<img class="pc-cp-flag${code==='NP' ? ' pc-cp-flag-np' : ''}" src="/flags/${code}.svg" alt="">` : '<span class="pc-cp-flag"></span>'}<span>${c ? esc(c) : 'Not shared'}</span>${tick}</button>`; }).join('') + '</div>';
-        sh.appendChild(cp); sh.classList.add('cp-on');
+        cp.innerHTML = '<div class="pc-cp-scrim"></div><div class="pc-cp-sheet"><h4>Country</h4><div class="pc-cp-list">' +
+          Object.keys(COUNTRIES).map(c => { const code = COUNTRIES[c]; return `<button type="button" class="pc-cp-o${c === cur ? ' on' : ''}" data-c="${esc(c)}">${code ? `<img class="pc-cp-flag${code==='NP' ? ' pc-cp-flag-np' : ''}" src="/flags/${code}.svg" alt="" loading="lazy">` : '<span class="pc-cp-flag"></span>'}<span>${c ? esc(c) : 'Not shared'}</span>${tick}</button>`; }).join('') + '</div></div>';
+        sh.appendChild(cp);
         requestAnimationFrame(() => requestAnimationFrame(() => cp.classList.add('on')));
-        const close = () => { cp.classList.remove('on'); sh.classList.remove('cp-on'); setTimeout(() => cp.remove(), 480); };
+        const close = () => { cp.classList.remove('on'); setTimeout(() => cp.remove(), 200); };
         cp.addEventListener('click', ev => {
           if (ev.target.classList.contains('pc-cp-scrim')) return close();
           const b = ev.target.closest('[data-c]'); if (!b) return;
@@ -4842,12 +4846,12 @@ function cardIcon(kind) {
   };
   return '<svg viewBox="0 0 24 24">' + (m[kind] || '') + '</svg>';
 }
-function nyMeta(mine, pinned, t, seen) {
+function nyMeta(mine, pinned, t, seen, badge) {
   const d = t && (t.toDate ? t.toDate() : new Date(t));
   const time = d && !isNaN(d) ? d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
   const tick = mine ? `<svg class="ny-tick" viewBox="0 0 32 18" aria-label="Sent"><path d="M2 9.5l6.5 6.5L22 2"/>${seen ? '<path d="M9 9.5l6.5 6.5L29 2"/>' : ''}</svg>` : '<span class="ny-tick-slot"></span>';
   const pin = pinned ? miniIcon('pin') : '';
-  return tick + (pin || time ? '<span class="ny-pill">' + pin + time + '</span>' : '');
+  return (badge || tick) + (pin || time ? '<span class="ny-pill">' + pin + time + '</span>' : '');
 }
 function miniIcon(kind) { return cardIcon(kind).replace('<svg ', '<svg class="cc-mini" '); }
 
@@ -5589,8 +5593,7 @@ ${R} #appShell .pc-wrap.tall .pc-card .pc-av>img{opacity:0;transition-delay:0s!i
     const gap = top.offsetTop;
     let band = null;
     let lockW = 0, lockH = 0;
-    const shade = shadeFor(cover), x = sh.querySelector('.pc-sx');
-    const xTop = x ? parseFloat(getComputedStyle(x).top) || 0 : 0;
+    const shade = shadeFor(cover);
     const draw = () => {
       if (!sh.isConnected) return;
       const cs = getComputedStyle(sh), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0, pt = parseFloat(cs.paddingTop) || 0;
@@ -5603,8 +5606,6 @@ ${R} #appShell .pc-wrap.tall .pc-card .pc-av>img{opacity:0;transition-delay:0s!i
       css(cover, { filter: 'none' });
       const onPhoto = e < .5;
       title?.querySelectorAll('h3, p').forEach(t => { if (onPhoto) css(t, { color: '#fff' }); else t.style.removeProperty('color'); });
-      if (x) { css(x, { 'z-index': '9' });
-        if (onPhoto) css(x, { color: '#fff', filter: 'drop-shadow(0 1px 4px rgba(0,0,0,.6))' }); else { x.style.removeProperty('color'); x.style.removeProperty('filter'); } }
       cover.querySelectorAll(':scope > span:not(.hx-shade)').forEach(x => { fill(x); css(x, { display: 'grid', 'place-items': 'center' }); x.querySelectorAll('img').forEach(fill); });
       if (pen) css(pen, { right: '10px', bottom: '10px', left: 'auto', top: 'auto', 'z-index': '3', opacity: String(1 - clamp(p - 1, 0, 1)), 'pointer-events': (1 - clamp(p - 1, 0, 1)) > .3 ? 'auto' : 'none', transform: 'scale(' + lerp(1, .75, clamp(p, 0, 1)) + ')' });
     };
@@ -5664,12 +5665,7 @@ ${R} #appShell .pc-wrap.tall .pc-card .pc-av>img{opacity:0;transition-delay:0s!i
     }
     sh.addEventListener('focusin', e => { if (e.target.matches('textarea, input')) sh.style.scrollPaddingTop = '64px'; });
     const handle = sh.querySelector('.pc-handle');
-    if (handle) { const hTop = handle.offsetTop; css(handle, { position: 'sticky', top: hTop + 'px', 'z-index': '9' }); }
-    if (x) {
-      const padR = parseFloat(getComputedStyle(sh).paddingRight) || 0;
-      css(x, { position: 'sticky', top: xTop + 'px', right: 'auto', left: 'auto', display: 'block', 'margin-left': 'auto', 'margin-right': (14 - padR) + 'px',
-        'margin-bottom': '-28px', 'z-index': '9', 'will-change': 'transform' });
-    }
+    if (handle) css(handle, { position: 'relative', 'z-index': '9' });
     new MutationObserver(() => draw()).observe(cover, { childList: true, subtree: true });
     if ('IntersectionObserver' in window && !reduced()) {
       const items = [...sh.querySelectorAll('.pc-grid > *, .pc-save, .pc-foot')];
@@ -5690,3 +5686,7 @@ ${R} #appShell .pc-wrap.tall .pc-card .pc-av>img{opacity:0;transition-delay:0s!i
 })();
 
 (function(){ const b = document.getElementById('btnHeaderProfile'); b?.addEventListener('click', e => { e.preventDefault(); e.stopImmediatePropagation(); window.__yDpCard?.(); }, true); })();
+
+new MutationObserver(() => {
+  setTimeout(() => document.querySelectorAll('.pinned-badge').forEach(b => b.replaceWith(b.cloneNode(true))), 600);
+}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

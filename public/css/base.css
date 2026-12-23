@@ -1727,12 +1727,13 @@ body, .device-wrapper { height: var(--app-h, 100dvh); }
 :root:root:root:root:root:root:root .pc-wrap .pc-sheet .pc-grid button.pc-lk.open>svg:last-child{transform:rotate(0deg)!important}
 .pc-sheet [data-k=country]{pointer-events:none}
 .pc-cp{position:absolute;inset:0;z-index:12;pointer-events:none}.pc-cp.on{pointer-events:auto}
-.pc-cp-scrim{position:absolute;inset:0;background:rgba(0,0,0,.42);opacity:0;transition:opacity .5s ease}.pc-cp.on .pc-cp-scrim{opacity:1}
-.pc-cp-sheet{position:absolute;left:0;right:0;bottom:0;padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:26px 26px 0 0;background:var(--card-bg,#fff);color:var(--text-main,#111);
-  transform:translateY(104%);transition:transform .6s cubic-bezier(.22,1,.36,1);box-shadow:0 -12px 44px rgba(0,0,0,.22)}
-.pc-cp.on .pc-cp-sheet{transform:none}
-.pc-cp-grab{width:43px;height:5px;border-radius:9px;background:#8886;margin:0 auto 12px}
-.pc-cp-sheet h4{margin:0 6px 6px;font-size:20px;font-weight:600}
+.pc-cp-scrim{position:absolute;inset:0;background:transparent}
+.pc-cp-sheet{position:absolute;left:50%;top:50%;width:min(76%,320px);max-height:62%;display:flex;flex-direction:column;padding:12px 8px 8px;border:0;border-radius:12px;background:var(--card-bg,#fff);color:var(--text-main,#111);
+  transform:translate(-50%,-50%);opacity:0;transition:opacity .18s ease;box-shadow:0 18px 50px rgba(0,0,0,.22),0 4px 14px rgba(0,0,0,.12)}
+.pc-cp.on .pc-cp-sheet{opacity:1}
+.pc-cp-list{overflow-y:auto;overscroll-behavior:contain;min-height:0}
+.pc-cp-list .pc-cp-o{flex-shrink:0}
+.pc-cp-sheet h4{margin:0 8px 6px;font-size:18px;font-weight:600}
 .pc-cp-o{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:54px;padding:0 8px;border:0;background:none;color:inherit;font:inherit;font-size:16.5px;border-radius:14px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s}
 .pc-cp-o:active{background:rgba(128,128,128,.16)}
 .pc-cp-o svg{width:21px;height:21px;opacity:0;transform:scale(.6);transition:opacity .3s,transform .4s cubic-bezier(.22,1,.36,1)}

@@ -49,3 +49,49 @@
   transform:translateZ(0); will-change:backdrop-filter;
 }
 html.theme-switching .pinned-badge, html[data-theme] .pinned-badge { transition:none !important; }
+
+.chat-card-time .tab-badge { position:static !important; transform:none !important; min-width:20px !important; width:auto !important; height:20px !important; margin:0 1px !important; padding:0 6px !important; box-sizing:border-box; display:inline-flex !important; align-items:center; justify-content:center; flex:none; border-radius:999px !important; }
+.pinned-badge { will-change:auto !important; }
+
+.mt-tick { width:18px; height:11px; flex:none; fill:none; stroke:currentColor; stroke-width:2.6; stroke-linecap:round; stroke-linejoin:round; }
+.chat-message-row:not(.is-mine) .mt-tick, .chat-message-row:not(.seen) .msg-time .t2, .chat-message-row:not(.gseen) .dc-time .t2 { display:none; }
+
+:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble > .msg-time,
+:root:root:root:root:root:root:root:not([data-p-bub="1"]) .messages-container .chat-message-row .dc-name .dc-time {
+  display:inline-flex !important; align-items:center; gap:4px; height:auto; padding:0 !important; border-radius:0;
+  background:none !important; color:#000 !important; -webkit-text-fill-color:currentColor; font-size:11.5px !important; line-height:14px !important; opacity:.5 !important; white-space:nowrap; }
+:root:root:root:root:root:root:root:root[data-theme="dark"] .messages-container .chat-message-row .msg-bubble > .msg-time,
+:root:root:root:root:root:root:root:root[data-theme="dark"] .messages-container .chat-message-row .dc-name .dc-time { color:#fff !important; opacity:.6 !important; }
+:root:root:root:root:root:root:root:root[data-p-ts="0"] .messages-container .chat-message-row .msg-bubble > .msg-time,
+:root:root:root:root:root:root:root:root[data-p-ts="0"] .messages-container .chat-message-row .dc-name .dc-time { display:none !important; }
+:root:not([data-p-bub="1"]) .msg-time .mt-tick, :root:not([data-p-bub="1"]) .msg-time .mt-t { display:none; }
+.dc-name .dc-time { align-self:center; }
+
+:root:root:root:root:root:root:root:root .messages-container .chat-message-row .msg-bubble.emo { background:transparent !important; box-shadow:none !important; border:0 !important; padding:0 !important; }
+:root:root:root:root:root:root:root:root .messages-container .chat-message-row .msg-bubble.emo > .msg-text { display:block; font-size:44px !important; line-height:1.2 !important; }
+:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble.emo > .msg-time { float:none; display:flex !important; width:max-content; margin:4px 0 0 auto !important; }
+:root:root:root:root:root:root:root:root[data-p-bub="1"][data-p-ts="0"] .messages-container .chat-message-row .msg-bubble.emo > .msg-time { display:none !important; }
+
+/* message avatars only in groups and channels */
+:root:root:root:root:root:root:root:root .messages-container.no-av .msg-avatar,
+:root:root:root:root:root:root:root:root .messages-container.no-av .dc-qav,
+:root:root:root:root:root:root:root:root .messages-container.no-av .dc-conn { display:none !important; }
+:root:root:root:root:root:root:root:root:not([data-p-bub="1"]) .messages-container.no-av .chat-message-row.dc-row .msg-bubble-wrap { grid-template-columns:0 minmax(0,1fr) !important; }
+:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container.no-av .chat-message-row.dc-row .msg-bubble-wrap { padding-left:0 !important; }
+
+/* translucent grey pill only under emoji-only messages and on photos */
+.mt-tick { width:19px; height:13px; stroke-width:2; }
+:root:root:root:root:root:root:root:root:root .messages-container .chat-message-row .msg-bubble:is(.emo,.ph) > .msg-time {
+  display:flex !important; float:none; align-items:center; gap:5px; width:max-content; height:22px; padding:0 9px !important; border-radius:999px; box-sizing:border-box;
+  background:rgba(0,0,0,.3) !important; color:#fff !important; -webkit-text-fill-color:currentColor; font-size:12px !important; line-height:1 !important; opacity:1 !important; margin:4px 0 0 auto !important; }
+:root:root:root:root:root:root:root:root:root .messages-container .chat-message-row:not(.is-mine) .msg-bubble.emo > .msg-time { margin-left:0 !important; }
+:root:root:root:root:root:root:root:root:root .messages-container .chat-message-row .msg-bubble.ph { position:relative; }
+:root:root:root:root:root:root:root:root:root .messages-container .chat-message-row .msg-bubble.ph > .msg-text { display:none; }
+:root:root:root:root:root:root:root:root:root .messages-container .chat-message-row .msg-bubble.ph > .msg-time { position:absolute; right:8px; bottom:12px; margin:0 !important; }
+:root:not([data-p-bub="1"]) .msg-bubble:is(.emo,.ph) > .msg-time .mt-t { display:inline; }
+:root:not([data-p-bub="1"]) .chat-message-row.is-mine .msg-bubble:is(.emo,.ph) > .msg-time .mt-tick { display:block; }
+:root:not([data-p-bub="1"]) .chat-message-row.is-mine:not(.seen) .msg-bubble:is(.emo,.ph) > .msg-time .t2 { display:none; }
+:root:not([data-p-bub="1"]) .msg-bubble:is(.emo,.ph) > .msg-time { margin-left:0 !important; }
+:root:root:root:root:root:root:root:root:root:not([data-p-bub="1"]) .messages-container .chat-message-row .msg-bubble-wrap:has(> .msg-bubble:is(.emo,.ph)) .dc-name .dc-time { display:none !important; }
+:root:root:root:root:root:root:root:root:root[data-p-ts="0"] .messages-container .chat-message-row .msg-bubble:is(.emo,.ph) > .msg-time { display:none !important; }
+:root:root:root:root:root:root:root:root:root:root:not([data-p-bub="1"]) .messages-container .chat-message-row .msg-bubble.emo > .msg-time { margin-left:0 !important; }
