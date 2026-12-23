@@ -459,3 +459,35 @@ html:root:root:root:root:root body #screenChat > .chat-top-header.chat-top-heade
 /* quoted (tagged) message: very light blue for both sides */
 :root:root:root:root .ig-q.q-mine, :root:root:root:root .ig-q.q-peer { background:#e8f3ff !important; opacity:1; }
 :root:root:root:root[data-theme="dark"] .ig-q.q-mine, :root:root:root:root[data-theme="dark"] .ig-q.q-peer { background:#0d1d30 !important; }
+
+
+/* Chat bubble sizing: let text and timestamp share normal inline flow. */
+:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble,
+:root:root[data-p-bub="1"] .messages-container .chat-message-row.is-mine .msg-bubble,
+:root:root[data-p-bub="1"] .messages-container .chat-message-row:not(.is-mine) .msg-bubble {
+  display: inline-block !important;
+  width: fit-content !important;
+  max-width: 100% !important;
+  padding: 4px 9px 5px !important;
+  box-sizing: border-box !important;
+  vertical-align: top;
+}
+:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble > .msg-text {
+  display: inline !important;
+  white-space: pre-wrap !important;
+  overflow-wrap: anywhere;
+}
+:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble > .msg-time {
+  display: inline !important;
+  float: none !important;
+  margin: 0 0 0 6px !important;
+  padding: 0 !important;
+  line-height: inherit !important;
+  vertical-align: baseline !important;
+  white-space: nowrap;
+}
+
+/* Keep the timestamp inline even for emoji-only message text. */
+:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble > .msg-text {
+  display: inline !important;
+}
