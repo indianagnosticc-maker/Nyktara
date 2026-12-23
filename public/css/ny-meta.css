@@ -108,3 +108,7 @@ body, .msg-text, .msg-time, .chat-card-name, .chat-card-msg { -webkit-font-smoot
 .msg-bubble { box-shadow:none; }
 .chat-message-row .msg-bubble, .chat-card-avatar img, .msg-avatar img, #chatHeaderAvatar img { image-rendering:auto; }
 svg { shape-rendering:geometricPrecision; }
+:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble:not(.emo) {
+  padding-top:4px !important; padding-bottom:5px !important;
+  box-shadow:0 1px 2px rgba(15,23,42,.12) !important;
+}
