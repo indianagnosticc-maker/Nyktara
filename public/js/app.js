@@ -1265,7 +1265,7 @@ function renderMessages(chatId, items) {
   if (activeChatId !== chatId) return;
   const box = $('messagesContainer');
   let keep = null, keepTop = 0;
-  if (renderedChatId === chatId && chatLoaded && box.scrollHeight - box.scrollTop - box.clientHeight >= 140) {
+  if (renderedChatId === chatId && chatLoaded && Date.now() >= (window.__nyForceScrollAt || 0) && box.scrollHeight - box.scrollTop - box.clientHeight >= 140) {
     for (const el of box.children) {
       if (el.classList.contains('chat-message-row') && el.offsetTop + el.offsetHeight > box.scrollTop) { keep = el.dataset.id; keepTop = el.offsetTop - box.scrollTop; break; }
     }
@@ -1465,12 +1465,7 @@ function renderMessagesNow(chatId, items) {
     clearTimeout(botTimers.get(chatId));
     botPending.delete(chatId);
     if (peerTypingChat === chatId) peerTypingChat = null;
-    const dotsW = typing.classList.contains('active') ? typing.offsetWidth : 0;
     typing.classList.remove('active');
-    const bubble = dotsW && document.documentElement.dataset.pBub === '1' && document.documentElement.dataset.pRm !== '1' && firstPeerRow?.querySelector('.msg-bubble:not(.emo):not(.ph)');
-    if (bubble && bubble.offsetWidth > dotsW) {
-      bubble.animate([{ clipPath: `inset(0 ${bubble.offsetWidth - dotsW}px 0 0 round 18px)` }, { clipPath: 'inset(0 0 0 0 round 18px)' }], { duration: 140, easing: 'ease-out' });
-    }
   }
 
   const forceSend = addedMine || (Date.now() < (window.__nyForceScrollAt || 0) && addedPeerCount === 0);
@@ -2304,6 +2299,12 @@ async function handleSendMessage() {
   if (!text) return;
   if (plainText(text).length > 1000) { showToast('Max 1000 characters allowed'); return; }
   if (editTarget) { await submitEdit(text); return; }
+  // My own send always jumps to the latest message (incoming ones don't).
+  if (currentUser && activeChatId && activePeer) {
+    window.__nyForceScrollAt = Date.now() + 2600;
+    window.__nyChatJump?.setUnreadCount(0);
+    window.__nyChatJump?.scrollToBottom(false);
+  }
   const replyRef = replyTarget ? { id: replyTarget.id, by: replyTarget.by, text: replyTarget.text } : null;
   clearComposerMode();
 

@@ -151,7 +151,10 @@ svg { shape-rendering:geometricPrecision; }
 :root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] body .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph){width:fit-content!important;max-width:min(73vw,430px)!important;padding:5px 12px 6px!important}
 :root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] body .messages-container .chat-message-row.is-mine .msg-bubble:not(.emo):not(.ph){padding-left:14px!important;padding-right:9px!important}
 .chat-message-row:not(.is-mine) .msg-bubble{animation:none!important}
-.chat-message-row:not(.is-mine) .msg-bubble{animation:nyIn .22s ease-out}
-@keyframes nyIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.chat-message-row:not(.is-mine) .msg-bubble{animation:nyIn .28s cubic-bezier(.22,1,.36,1)!important}
+@keyframes nyIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+:root[data-p-rm="1"] .chat-message-row:not(.is-mine) .msg-bubble{animation:none!important}
+/* my emoji-only messages sit flush right, above the time */
+:root[data-p-bub="1"] .messages-container .chat-message-row.is-mine .msg-bubble.emo>.msg-text{text-align:right!important}
 #screenChat{transition:opacity .2s ease,transform .2s ease}
 .messages-container{overflow-anchor:none}

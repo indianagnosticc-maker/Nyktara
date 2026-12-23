@@ -201,5 +201,25 @@ try {
 })();
 } catch (e) { console.error(e); }
 // Preserve visible message across bubble/normal mode switch
-(function(){let anchor=null;document.addEventListener('click',e=>{if(!e.target.closest('[data-pref]'))return;const box=document.querySelector('.messages-container');if(!box)return;const rows=[...box.querySelectorAll('.chat-message-row')];const r=rows.find(x=>x.getBoundingClientRect().bottom>box.getBoundingClientRect().top);if(r)anchor={id:r.dataset.id,off:r.getBoundingClientRect().top-box.getBoundingClientRect().top};requestAnimationFrame(()=>{if(!anchor)return;const el=box.querySelector(`[data-id="${anchor.id}"]`);if(el)box.scrollTop+=el.getBoundingClientRect().top-box.getBoundingClientRect().top-anchor.off;anchor=null;});},true);})();
-(function(){let a=null;document.addEventListener('click',e=>{if(!e.target.closest('[data-pref]'))return;const box=document.querySelector('.messages-container');if(!box)return;const rows=[...box.querySelectorAll('.chat-message-row')];const r=rows.find(x=>x.offsetTop+x.offsetHeight>box.scrollTop);if(r)a={id:r.dataset.id,top:r.offsetTop-box.scrollTop};let n=0;const fix=()=>{if(!a)return;const el=[...box.querySelectorAll('.chat-message-row')].find(x=>x.dataset.id===a.id);if(el)box.scrollTop=el.offsetTop-a.top;if(++n<5)requestAnimationFrame(fix);else a=null;};requestAnimationFrame(fix);},true);})();
+(function(){
+  /* Keep the reading position when a view preference (bubbles, avatars, font) changes. */
+  let raf=0;
+  const stop=()=>{cancelAnimationFrame(raf);raf=0;};
+  document.addEventListener('touchstart',e=>{if(e.target.closest('.messages-container'))stop();},{capture:true,passive:true});
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('[data-pref]'))return;
+    const box=document.querySelector('.messages-container');if(!box||!box.clientHeight)return;
+    stop();
+    const bottom=box.scrollHeight-box.scrollTop-box.clientHeight<90;
+    const mid=box.scrollTop+box.clientHeight/2;
+    const row=bottom?null:[...box.querySelectorAll('.chat-message-row')].find(r=>r.offsetTop+r.offsetHeight>mid);
+    const off=row?row.offsetTop-box.scrollTop:0,end=performance.now()+600;
+    const fix=()=>{
+      const prev=box.style.scrollBehavior;box.style.scrollBehavior='auto';
+      if(bottom)box.scrollTop=box.scrollHeight;else if(row&&row.isConnected)box.scrollTop=row.offsetTop-off;
+      box.style.scrollBehavior=prev;
+      raf=performance.now()<end?requestAnimationFrame(fix):0;
+    };
+    raf=requestAnimationFrame(fix);
+  },true);
+})();
