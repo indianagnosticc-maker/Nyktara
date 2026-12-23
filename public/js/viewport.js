@@ -200,3 +200,5 @@ try {
   });
 })();
 } catch (e) { console.error(e); }
+// Preserve visible message across bubble/normal mode switch
+(function(){let anchor=null;document.addEventListener('click',e=>{if(!e.target.closest('[data-pref]'))return;const box=document.querySelector('.messages-container');if(!box)return;const rows=[...box.querySelectorAll('.chat-message-row')];const r=rows.find(x=>x.getBoundingClientRect().bottom>box.getBoundingClientRect().top);if(r)anchor={id:r.dataset.id,off:r.getBoundingClientRect().top-box.getBoundingClientRect().top};requestAnimationFrame(()=>{if(!anchor)return;const el=box.querySelector(`[data-id="${anchor.id}"]`);if(el)box.scrollTop+=el.getBoundingClientRect().top-box.getBoundingClientRect().top-anchor.off;anchor=null;});},true);})();
