@@ -72,13 +72,11 @@ html.theme-switching .pinned-badge, html[data-theme] .pinned-badge { transition:
 :root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble.emo > .msg-time { float:none; display:flex !important; width:max-content; margin:4px 0 0 auto !important; }
 :root:root:root:root:root:root:root:root[data-p-bub="1"][data-p-ts="0"] .messages-container .chat-message-row .msg-bubble.emo > .msg-time { display:none !important; }
 
-/* message avatars only in groups and channels */
-:root:root:root:root:root:root:root:root .messages-container.no-av .msg-avatar,
-:root:root:root:root:root:root:root:root .messages-container.no-av .dc-qav,
-:root:root:root:root:root:root:root:root .messages-container.no-av .dc-conn { display:none !important; }
-:root:root:root:root:root:root:root:root:not([data-p-bub="1"]) .messages-container.no-av .chat-message-row.dc-row .msg-bubble-wrap { grid-template-columns:0 minmax(0,1fr) !important; }
+/* bubble mode: message avatars only in groups and channels; normal mode always shows them */
+:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container.no-av .msg-avatar,
+:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container.no-av .dc-qav,
+:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container.no-av .dc-conn { display:none !important; }
 :root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container.no-av .chat-message-row.dc-row .msg-bubble-wrap { padding-left:0 !important; }
-
 /* translucent grey pill only under emoji-only messages and on photos */
 .mt-tick { width:19px; height:13px; stroke-width:2; }
 :root:root:root:root:root:root:root:root:root .messages-container .chat-message-row .msg-bubble:is(.emo,.ph) > .msg-time {
