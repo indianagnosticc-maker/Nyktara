@@ -393,7 +393,7 @@ const formatRelTime = ts => {
 };
 const formatClock = ts => {
   const d = toDate(ts);
-  return d ? d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+  return d ? d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }) : '';
 };
 const getChatId = (a, b) => [a, b].sort().join('__');
 const formatClock12 = ts => { const d = toDate(ts); return d ? d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }) : ''; };
