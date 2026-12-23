@@ -425,7 +425,6 @@ html[data-theme="dark"][data-p-amoled="1"] body #screenChat > .chat-top-header {
 /* crisp text: no layout or UI change */
 body { text-rendering:geometricPrecision !important; }
 .msg-bubble, .msg-text, .msg-time, .chat-card-name, .chat-card-preview, .ny-pill { text-rendering:geometricPrecision !important; font-synthesis:none; }
-.app-shell, .panes-track, .chat-card, .chat-message-row { will-change:auto !important; backface-visibility:visible !important; }
 :root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph) { color:#05080f !important; }
 :root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph) > .msg-time { color:#4d5766 !important; opacity:1 !important; }
 :root:root:root:root:root:root:root:root:root:root[data-p-bub="1"][data-theme="dark"] .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph) { color:#fff !important; }
@@ -449,3 +448,14 @@ html:root:root:root:root[data-theme="dark"] body #screenChat > .chat-top-header.
   background: rgba(0,0,0,.6) !important;
   -webkit-backdrop-filter: blur(22px) !important; backdrop-filter: blur(22px) !important;
 }
+/* stable line breaks, so the measured width matches what is drawn */
+:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble { text-wrap:wrap; }
+
+/* smoother on 60Hz: lighter blur, nothing animated is removed */
+:root:root:root:root .ny-pill { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+html:root:root:root:root:root body #screenChat > .chat-top-header.chat-top-header,
+:root:root:root:root #screenInbox #appHeader#appHeader { -webkit-backdrop-filter:blur(12px) !important; backdrop-filter:blur(12px) !important; }
+
+/* quoted (tagged) message: very light blue for both sides */
+:root:root:root:root .ig-q.q-mine, :root:root:root:root .ig-q.q-peer { background:#e8f3ff !important; opacity:1; }
+:root:root:root:root[data-theme="dark"] .ig-q.q-mine, :root:root:root:root[data-theme="dark"] .ig-q.q-peer { background:#0d1d30 !important; }

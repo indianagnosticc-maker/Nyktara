@@ -145,39 +145,40 @@ try {
     var list=[].slice.call(box.querySelectorAll('.msg-bubble')).filter(function(b){ return b.__fit!==sigOf(b); });
     if(!list.length) return;
     list.forEach(function(b){ b.style.width=''; b.classList.remove('tm-below'); });
-    var info=list.map(function(b){
-      var cs=getComputedStyle(b), r=b.getBoundingClientRect(), rg=document.createRange(), maxR=0, i;
-      var tm = root.dataset.pBub==='1' ? b.querySelector(':scope > .msg-time') : null;
-      var pad=(parseFloat(cs.paddingRight)||0)+(parseFloat(cs.borderRightWidth)||0);
-      if(tm){
-        var all=[], maxB=-1, lastR=0;
-        [].slice.call(b.childNodes).forEach(function(n){
-          if(n===tm) return;
-          rg.selectNode(n);
-          var rs=rg.getClientRects();
-          for(var k=0;k<rs.length;k++){ if(rs[k].width>0) all.push(rs[k]); }
-        });
-        all.forEach(function(q){ if(q.right>maxR) maxR=q.right; if(q.bottom>maxB) maxB=q.bottom; });
-        all.forEach(function(q){ if(q.bottom>=maxB-2 && q.right>lastR) lastR=q.right; });
-        /* time wrapped below the text: hug the text, so no empty space is left on the right */
-        if(maxR && tm.getBoundingClientRect().top>=maxB-3) return { b:b, below:true, h:r.height, w:r.width, need: Math.ceil(maxR-r.left+pad)+1 };
-        /* single line: CSS fit-content is already exact, so don't force a width */
-        if(all.length && all.every(function(q){ return q.bottom>=maxB-2; })) return { b:b, h:r.height, w:r.width, need:0 };
-        var tmW = tm.getBoundingClientRect().width + (parseFloat(getComputedStyle(tm).marginLeft)||0);
-        if(lastR && lastR+tmW>maxR) maxR=lastR+tmW;
-        return { b:b, h:r.height, w:r.width, need: maxR ? Math.ceil(maxR-r.left+pad)+1 : 0 };
-      }
-      rg.selectNodeContents(b);
-      var rects=rg.getClientRects();
-      for(i=0;i<rects.length;i++){ if(rects[i].width>0 && rects[i].right>maxR) maxR=rects[i].right; }
-      return { b:b, h:r.height, w:r.width, need: maxR ? Math.ceil(maxR-r.left+pad)+1 : 0 };
+    var bub=root.dataset.pBub==='1';
+    var timed=[], other=[];
+    list.forEach(function(b){
+      var tm=bub ? b.querySelector(':scope > .msg-time') : null;
+      if(tm && !b.classList.contains('emo') && !b.classList.contains('ph') && !b.querySelector(':scope > .msg-photo, :scope > .msg-quote, :scope > .msg-fwd')) timed.push({b:b,tm:tm});
+      else other.push(b);
     });
-    info.forEach(function(x){ if(x.need>0 && x.need<x.w-1) x.b.style.width=x.need+'px'; });
+    /* 1) open every bubble to its widest, so the result never depends on its current wrapping */
+    timed.forEach(function(x){ x.b.style.width='2000px'; });
+    /* 2) measure text lines; divide by scale because entrance animations can shrink rects */
+    var info=timed.map(function(x){
+      var b=x.b, cs=getComputedStyle(b), r=b.getBoundingClientRect(), k=b.offsetWidth ? r.width/b.offsetWidth : 1;
+      var padL=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.borderLeftWidth)||0);
+      var padR=(parseFloat(cs.paddingRight)||0)+(parseFloat(cs.borderRightWidth)||0);
+      var max=b.offsetWidth-padL-padR, left=r.left+padL*k, rects=[], rg=document.createRange();
+      var text=b.querySelector(':scope > .msg-text');
+      if(!text || !k || max<=0) return {b:b, w:0};
+      rg.selectNodeContents(text);
+      [].forEach.call(rg.getClientRects(),function(q){ if(q.width>0) rects.push(q); });
+      var bottom=0, longest=0, last=0;
+      rects.forEach(function(q){ bottom=Math.max(bottom,q.bottom); longest=Math.max(longest,(q.right-left)/k); });
+      rects.forEach(function(q){ if(q.bottom>=bottom-2*k) last=Math.max(last,(q.right-left)/k); });
+      var time=x.tm.offsetWidth+(parseFloat(getComputedStyle(x.tm).marginLeft)||0)+1;
+      var inline=last+time<=max;
+      var content=Math.max(longest, inline ? last+time : time);
+      return {b:b, below:!inline, w:Math.ceil(Math.min(content,max)+padL+padR)+1};
+    });
+    /* 3) apply: hug the text, time on the last line when it fits */
     info.forEach(function(x){
-      if(x.b.style.width && x.b.getBoundingClientRect().height>x.h+1) x.b.style.width='';
+      x.b.style.width=x.w ? x.w+'px' : '';
       if(x.below) x.b.classList.add('tm-below');
-      x.b.__fit=sigOf(x.b);
+      x.b.__fit=x.w ? sigOf(x.b) : null;
     });
+    other.forEach(function(b){ b.__fit=sigOf(b); });
   }
   function sched(){ if(!raf) raf=requestAnimationFrame(run); }
   new MutationObserver(sched).observe(box,{childList:true,subtree:true,characterData:true});
