@@ -180,7 +180,8 @@ try {
     });
     other.forEach(function(b){ b.__fit=sigOf(b); });
   }
-  function sched(){ if(!raf) raf=requestAnimationFrame(run); }
+  var settleT=0;
+  function sched(){ if(!raf) raf=requestAnimationFrame(run); clearTimeout(settleT); settleT=setTimeout(function(){ box.querySelectorAll('.msg-bubble').forEach(function(b){ b.__fit=null; }); if(!raf) raf=requestAnimationFrame(run); },700); }
   new MutationObserver(sched).observe(box,{childList:true,subtree:true,characterData:true});
   new MutationObserver(sched).observe(root,{attributes:true,attributeFilter:['data-p-fs','data-p-cb','data-p-ts','data-p-bub']});
   if(window.ResizeObserver) new ResizeObserver(function(){ var w=box.clientWidth; if(w!==lastW){ lastW=w; sched(); } }).observe(box);
