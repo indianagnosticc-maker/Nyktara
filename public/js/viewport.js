@@ -142,7 +142,7 @@ try {
   function run(){
     raf=0;
     if(!box.clientWidth) return;
-    var list=[].slice.call(box.querySelectorAll('.msg-bubble')).filter(function(b){ return b.__fit!==sigOf(b); });
+    var all=[].slice.call(box.querySelectorAll('.msg-bubble')); var list=all.slice(-40).filter(function(b){ return b.__fit!==sigOf(b); }); all.slice(0,-40).forEach(function(b){ if(!b.__fit) b.__fit=sigOf(b); });
     if(!list.length) return;
     list.forEach(function(b){ b.style.width=''; b.classList.remove('tm-below'); });
     var bub=root.dataset.pBub==='1';
@@ -153,7 +153,7 @@ try {
       else other.push(b);
     });
     /* 1) open every bubble to its widest, so the result never depends on its current wrapping */
-    timed.forEach(function(x){ x.b.style.width='2000px'; });
+    timed.forEach(function(x){ x.b.style.visibility='hidden'; x.b.style.width='2000px'; });
     /* 2) measure text lines; divide by scale because entrance animations can shrink rects */
     var info=timed.map(function(x){
       var b=x.b, cs=getComputedStyle(b), r=b.getBoundingClientRect(), k=b.offsetWidth ? r.width/b.offsetWidth : 1;
@@ -174,14 +174,14 @@ try {
     });
     /* 3) apply: hug the text, time on the last line when it fits */
     info.forEach(function(x){
-      x.b.style.width=x.w ? x.w+'px' : '';
+      x.b.style.width=x.w ? x.w+'px' : ''; x.b.style.visibility='';
       if(x.below) x.b.classList.add('tm-below');
       x.b.__fit=x.w ? sigOf(x.b) : null;
     });
     other.forEach(function(b){ b.__fit=sigOf(b); });
   }
   var settleT=0;
-  function sched(){ if(!raf) raf=requestAnimationFrame(run); clearTimeout(settleT); settleT=setTimeout(function(){ box.querySelectorAll('.msg-bubble').forEach(function(b){ b.__fit=null; }); if(!raf) raf=requestAnimationFrame(run); },700); }
+  function sched(){ if(!raf) raf=requestAnimationFrame(run); clearTimeout(settleT); settleT=setTimeout(function(){ [].slice.call(box.querySelectorAll('.msg-bubble')).slice(-40).forEach(function(b){ b.__fit=null; }); if(!raf) raf=requestAnimationFrame(run); },700); }
   new MutationObserver(sched).observe(box,{childList:true,subtree:true,characterData:true});
   new MutationObserver(sched).observe(root,{attributes:true,attributeFilter:['data-p-fs','data-p-cb','data-p-ts','data-p-bub']});
   if(window.ResizeObserver) new ResizeObserver(function(){ var w=box.clientWidth; if(w!==lastW){ lastW=w; sched(); } }).observe(box);
