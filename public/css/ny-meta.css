@@ -166,3 +166,4 @@ svg { shape-rendering:geometricPrecision; }
 .messages-container{overflow-anchor:none}
 .chat-message-row .msg-bubble{animation:nyPop .2s ease-out!important;transform:none}
 @keyframes nyPop{from{opacity:0}to{opacity:1}}
+#screenInbox #appHeader{border-bottom:1px solid rgba(128,128,128,.18)!important}
