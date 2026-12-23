@@ -1629,7 +1629,7 @@ function senderLabel(by) {
   if (activePeer && activePeer.isGroup) { const p = profileCache.get(by); return (p && (p.display || p.username)) || 'Member'; }
   return (activePeer && activePeer.display) || 'Operator';
 }
-const MSG_TICK = '<svg class="mt-tick" viewBox="0 0 34 18" aria-hidden="true"><path d="M2 9.5l5 5L18 3.5"/><path class="t2" d="M14 9.5l5 5L30 3.5"/></svg>';
+const MSG_TICK = '<svg class="mt-tick" viewBox="0 0 26 18" aria-hidden="true"><path d="M2 9.5l5 5L18 3.5"/><path class="t2" d="M11.8 13.2l1.3 1.3L24 3.5"/></svg>';
 const isEmojiOnly = t => { const v = String(t || '').trim(); return /[\p{Extended_Pictographic}\p{Regional_Indicator}]/u.test(v) && !/[\u00a9\u00ae\u2122]/.test(v) && /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|[\u200d\ufe0f\u{e0020}-\u{e007f}]|\s)+$/u.test(v); };
 function msgBubbleHtml(msg, timeStr) {
   if (msg.deleted) {
@@ -4850,7 +4850,7 @@ function cardIcon(kind) {
 function nyMeta(mine, pinned, t, seen, badge) {
   const d = t && (t.toDate ? t.toDate() : new Date(t));
   const time = d && !isNaN(d) ? d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
-  const tick = mine ? `<svg class="ny-tick" viewBox="0 0 34 18" aria-label="Sent"><path d="M2 9.5l5 5L18 3.5"/>${seen ? '<path d="M14 9.5l5 5L30 3.5"/>' : ''}</svg>` : '<span class="ny-tick-slot"></span>';
+  const tick = mine ? `<svg class="ny-tick" viewBox="0 0 32 18" aria-label="Sent"><path d="M2 9.5l6.5 6.5L22 2"/>${seen ? '<path d="M9 9.5l6.5 6.5L29 2"/>' : ''}</svg>` : '<span class="ny-tick-slot"></span>';
   const pin = pinned ? miniIcon('pin') : '';
   return (badge || tick) + (pin || time ? '<span class="ny-pill">' + pin + time + '</span>' : '');
 }

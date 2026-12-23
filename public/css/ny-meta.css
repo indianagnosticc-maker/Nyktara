@@ -103,7 +103,3 @@ html.theme-switching .pinned-badge, html[data-theme] .pinned-badge { transition:
 .ny-tick { stroke:#53b04c !important; }
 .mt-tick { stroke:currentColor !important; }
 .ny-tick { stroke:#1d9bf0 !important; }
-.mt-tick { width:24px; height:13px; }
-.ny-tick { width:24px; height:13px; }
-:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble > .msg-time { gap:2px !important; margin-left:6px !important; }
-.chat-card-time { gap:4px !important; }
