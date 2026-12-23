@@ -1551,7 +1551,7 @@ function paintTicks() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { _seenMarkKey = ''; markChatSeen(); } });
 
 function subscribeToMessages(chatId) {
-  if (!chatId) return;
+  if (!chatId || window.__msgSubOk === chatId && unsubscribeMessages) return;
   const box = $('messagesContainer');
 
   window.__nyChatOpenedAt = Date.now();
