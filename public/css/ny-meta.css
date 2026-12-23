@@ -103,3 +103,8 @@ html.theme-switching .pinned-badge, html[data-theme] .pinned-badge { transition:
 .ny-tick { stroke:#53b04c !important; }
 .mt-tick { stroke:currentColor !important; }
 .ny-tick { stroke:#1d9bf0 !important; }
+html { -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; text-rendering:optimizeLegibility; }
+body, .msg-text, .msg-time, .chat-card-name, .chat-card-msg { -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+.msg-bubble { box-shadow:none; }
+.chat-message-row .msg-bubble, .chat-card-avatar img, .msg-avatar img, #chatHeaderAvatar img { image-rendering:auto; }
+svg { shape-rendering:geometricPrecision; }
