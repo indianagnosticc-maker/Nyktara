@@ -1485,14 +1485,14 @@ function subscribeToMessages(chatId) {
 
   unsubscribeMessages = onSnapshot(query(
     collection(db, 'chats', chatId, 'messages'),
-    orderBy('at', 'asc'),
+    orderBy('at', 'desc'),
     limit(200)
   ), snap => {
     if (activeChatId !== chatId) return;
     window.__msgSubOk = chatId; window.__msgSubRetry = 0;
-    msgCache.set(chatId, yukiMergeLocal(chatId, yukiAfterCleared(chatId, snap.docs.map(d => ({ id: d.id, msg: d.data({ serverTimestamps: 'estimate' }) })))));
+    msgCache.set(chatId, yukiMergeLocal(chatId, yukiAfterCleared(chatId, snap.docs.slice().reverse().map(d => ({ id: d.id, msg: d.data({ serverTimestamps: 'estimate' }) })))));
 
-    const lastMsgDoc = snap.docs[snap.docs.length - 1];
+    const lastMsgDoc = snap.docs[0];
     if (lastMsgDoc && activePeer && !activePeer.isYuki) {
       const lastData = lastMsgDoc.data({ serverTimestamps: 'estimate' });
       const localEntry = conversationList.find(c => c.otherUid === activePeer.uid);
@@ -1507,7 +1507,7 @@ function subscribeToMessages(chatId) {
     if (wait > 0 && !chatLoaded) setTimeout(run, wait); else run();
     markChatSeen();
 
-    const last = snap.docs[snap.docs.length - 1];
+    const last = snap.docs[0];
     if (last && currentUser && !activePeer?.isYuki && !activePeer?.isDemo && last.data().by !== currentUser.uid) {
       const it = conversationList.find(c => c.chatId === chatId);
       if (it && it.data.unread && it.data.unread[currentUser.uid] > 0) {
