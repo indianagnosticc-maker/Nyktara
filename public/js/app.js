@@ -1485,13 +1485,10 @@ function renderMessagesNow(chatId, items) {
     requestAnimationFrame(() => window.__nyChatJump?.scrollToBottom(false));
     window.__nyChatJump?.setUnreadCount(0);
   } else if (addedNew) {
-    if (addedMine || nearBottom || forceSend) {
-      window.__nyChatJump?.setUnreadCount(0);
-      /* same slide for sent and received; a reply starts where the dots were */
-      window.__nyChatJump?.scrollToBottom(true);
-    } else if (addedPeerCount > 0) {
-      window.__nyChatJump?.addUnread(addedPeerCount);
-    }
+    // Treat incoming messages exactly like sent messages: slide the chat
+    // viewport and existing bubbles upward as the new message arrives.
+    window.__nyChatJump?.setUnreadCount(0);
+    window.__nyChatJump?.scrollToBottom(true);
   }
   updateSeenIndicator();
 }
