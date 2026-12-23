@@ -527,3 +527,4 @@ html body #screenChat .composer-inner :is(#btnAttachFile,#btnFmt,#btnUpdatePhoto
 .pc-wrap .pc-card .pc-dock .pc-chip .pc-b{width:36px;height:36px;border-radius:50%;overflow:hidden;display:grid;place-items:center}
 .pc-wrap .pc-card .pc-dock .pc-chip .pc-b svg{width:22px;height:22px}
 .pc-wrap .pc-card .pc-dock .pc-chip>span:not(.pc-b){display:none}
+:root:root:root[data-p-bub="1"] .messages-container .msg-text .msg-h:has(+ .msg-br){font-weight:700!important;font-size:1.1em!important}

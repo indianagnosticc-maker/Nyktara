@@ -168,8 +168,7 @@ try {
       rects.forEach(function(q){ bottom=Math.max(bottom,q.bottom); longest=Math.max(longest,(q.right-left)/k); });
       rects.forEach(function(q){ if(q.bottom>=bottom-2*k) last=Math.max(last,(q.right-left)/k); });
       var time=x.tm.offsetWidth+(parseFloat(getComputedStyle(x.tm).marginLeft)||0)+1;
-      var oneLine=!rects.some(function(q){ return q.bottom<bottom-q.height*k/2; });
-      var inline=oneLine && last+time<=max;
+      var inline=last+time<=max;
       var content=Math.max(longest, inline ? last+time : time);
       return {b:b, below:!inline, w:Math.ceil(Math.min(content,max)+padL+padR)+1};
     });

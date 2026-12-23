@@ -1584,7 +1584,7 @@ const MSG_COLORS = ['red', 'orange', 'green', 'blue', 'purple'];
 const plainText = t => String(t || '').replace(/\[\/?(?:red|orange|green|blue|purple)\]|\*\*|__(?=\S)|(?<=\S)__/g, '').replace(/^#{1,3} /gm, '');
 function fmtMsg(text) {
   const links = [];
-  const src = String(text || '').replace(/[\u0001\u0002]/g, '').replace(/(?:https?:\/\/|www\.)[^\s<>\[\]]+/gi, m => {
+  const src = String(text || '').replace(/[\u0001\u0002]/g, '').replace(/\s+$/, '').replace(/(?:https?:\/\/|www\.)[^\s<>\[\]]+/gi, m => {
     const tail = (/(?:\*\*|__|[.,!?;:)'"])+$/.exec(m) || [''])[0], url = m.slice(0, m.length - tail.length);
     links.push(url); return '\u0001' + (links.length - 1) + '\u0002' + tail;
   });
@@ -1640,7 +1640,7 @@ function msgBubbleHtml(msg, timeStr) {
   if (msg.forwarded) h += `<div class="msg-fwd">${ICON_FWD}<span>Forwarded</span></div>`;
   if (msg.replyTo) h += `<div class="msg-quote" data-reply-id="${esc(msg.replyTo.id)}"><span class="msg-quote-content"><b>${esc(senderLabel(msg.replyTo.by))}</b> <span>${esc(replyFullText(msg.replyTo))}</span></span></div>`;
   if (msg.img && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(msg.img)) h += `<img class="msg-photo" src="${msg.img}" alt="Photo">`;
-  h += `<div class="msg-text">${fmtMsg(msg.text)}</div><span class="msg-time">${msg.edited ? '<span class="msg-ed">edited \u00b7 </span>' : ''}<span class="mt-t">${esc(timeStr)}</span>${MSG_TICK}</span></div>`;
+  h += `<span class="msg-text">${fmtMsg(msg.text)}</span><span class="msg-time">${msg.edited ? '<span class="msg-ed">edited \u00b7 </span>' : ''}<span class="mt-t">${esc(timeStr)}</span>${MSG_TICK}</span></div>`;
   return h;
 }
 

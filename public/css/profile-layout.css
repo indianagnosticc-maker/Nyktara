@@ -107,6 +107,12 @@
 .pc-wrap .pc-scrim { transition: opacity 0.35s ease; }
 
 :root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble { display: flow-root; }
+:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble > .msg-time {
+  float: right;
+  margin: 6px 0 -3px 10px;
+  padding: 0;
+  line-height: 1.2;
+}
 .pc-wrap.out .pc-pop { display: none !important; }
 .pc-wrap > .pc-pop { z-index: 12; position: absolute; }
 .pc-wrap .pc-card .pc-x { right: auto; left: 12px; width: 36px; height: 36px; }
