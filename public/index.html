@@ -48,6 +48,18 @@ try{var __t=localStorage.getItem('yuki_app_theme');if(__t)document.documentEleme
 <script src="/js/glass-header.js?v=1" defer></script>
 </head>
 <body>
+<script>
+(function(){
+  try{
+    if(location.search.indexOf('yuki-owner')>-1){localStorage.setItem('ny_owner','1');}
+    if(localStorage.getItem('ny_owner')==='1')return;
+  }catch(e){}
+  document.addEventListener('DOMContentLoaded',function(){
+    document.body.innerHTML='<div style="background:#fff;color:#111;min-height:100vh;padding:48px 28px;font-family:Roboto,Inter,Arial,sans-serif;font-weight:300;font-size:19px;line-height:1.75;box-sizing:border-box"><p>Nyktara is temporarily closed for a few days because we are fixing some important bugs and making the chat experience better for everyone. Right now we are fixing the message bubble system so bubbles stay thin and clean like Telegram and WhatsApp, fixing fast and bulk messages so no message disappears, fixing the screen freezing when many messages come quickly, fixing Coco and BoBo replies, making old messages load properly when you scroll up, adding a simple loading screen while chats load, and fixing the country selection so it does not change back after relogin. Because of this update work, the website will stay closed for a few days. Thank you for your patience, we will be back soon with a faster and smoother Nyktara.</p></div>';
+    document.body.style.background='#fff';
+  });
+})();
+</script>
 <div id="bootSplash" aria-hidden="true"><i></i></div>
 
 <div class="device-wrapper" id="appShell">
