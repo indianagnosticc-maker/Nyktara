@@ -105,3 +105,5 @@ html.theme-switching .pinned-badge, html[data-theme] .pinned-badge { transition:
 .msg-ed { white-space:nowrap; }
 .mt-tick { stroke:#53b04c !important; stroke-width:2.2; }
 .ny-tick { stroke:#53b04c !important; }
+.mt-tick { stroke:currentColor !important; }
+.ny-tick { stroke:#1d9bf0 !important; }
