@@ -96,6 +96,7 @@ try {
       var sw=r.querySelector('[data-sw]'), val=r.querySelector('[data-val]');
       if(sw) sw.classList.toggle('on',pk==='amoled'?!!amEff:!!P[pk]);
       if(val&&NAMES[pk]) val.textContent=NAMES[pk][P[pk]];
+      if(pk==='mav'){ r.classList.toggle('pref-disabled',!!P.bub); r.style.opacity=P.bub?'.45':''; r.style.pointerEvents=P.bub?'none':''; }
     }
   }
   function save(){ P.amoled=1; P.ts=0; P.cb=1; try{localStorage.setItem(KEY,JSON.stringify(P));}catch(e){ console.warn(e); } }
@@ -106,6 +107,7 @@ try {
     var r=t.closest('[data-pref]');
     if(!r) return;
     var pk=r.dataset.pref;
+    if(pk==='mav'&&P.bub) return;
     if(pk==='reset'){ for(var q in DEF) P[q]=DEF[q]; }
     else if(r.dataset.type==='cycle'){ P[pk]=(P[pk]+1)%Number(r.dataset.n); }
     else { P[pk]=P[pk]?0:1; }
