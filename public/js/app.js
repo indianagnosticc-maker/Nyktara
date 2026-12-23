@@ -4668,11 +4668,13 @@ async function detectCountry() {
 async function syncDeviceInfo(uid) {
   try {
     const device = detectDevice();
-    const country = await detectCountry();
     const data = { device };
-    if (country) data.country = country;
+    if (!currentProfile?.country) {
+      const country = await detectCountry();
+      if (country) data.country = country;
+    }
     await updateDoc(doc(db, 'users', uid), data);
-    if (currentProfile) { currentProfile.device = device; if (country) currentProfile.country = country; }
+    if (currentProfile) { currentProfile.device = device; if (data.country) currentProfile.country = data.country; }
   } catch(e) { console.warn(e); }
 }
 
