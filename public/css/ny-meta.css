@@ -112,7 +112,6 @@ svg { shape-rendering:geometricPrecision; }
   padding-top:4px !important; padding-bottom:5px !important;
   box-shadow:none !important;
 }
-:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble.tm-below:not(.emo):not(.ph) > .msg-time { margin-top:-1px !important; }
 
 /* chat list: smaller frosted time pills, same tick shape as inside chats */
 :root:root:root .ny-pill { width:62px; height:18px; padding:0 4px; gap:3px; font-size:11px !important; letter-spacing:0;
@@ -132,7 +131,7 @@ svg { shape-rendering:geometricPrecision; }
 :root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph) > .msg-time .mt-tick { width:16px; height:11px; }
 :root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph) > .msg-time {
   float:right; display:inline-flex !important; align-items:center; gap:3px;
-  margin:10px 0 0 12px !important; padding:0 !important; height:auto; line-height:1 !important;
+  margin:6px 0 -3px 10px !important; padding:0 !important; height:auto; line-height:1.2 !important;
 }
 
 :root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble.tm-below:not(.emo):not(.ph) > .msg-time { float:none; display:flex !important; width:max-content; margin:1px 0 0 auto !important; }
