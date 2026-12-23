@@ -1490,11 +1490,7 @@ function subscribeToMessages(chatId) {
   ), snap => {
     if (activeChatId !== chatId) return;
     window.__msgSubOk = chatId; window.__msgSubRetry = 0;
-    window.__oldestDoc = snap.docs[snap.docs.length - 1] || window.__oldestDoc;
-    const __new = snap.docs.slice().reverse().map(d => ({ id: d.id, msg: d.data({ serverTimestamps: 'estimate' }) }));
-    const __ids = new Set(__new.map(i => i.id));
-    const __older = ((window.__olderMsgs || {})[chatId] || []).filter(i => !__ids.has(i.id));
-    msgCache.set(chatId, yukiMergeLocal(chatId, yukiAfterCleared(chatId, [...__older, ...__new])));
+    msgCache.set(chatId, yukiMergeLocal(chatId, yukiAfterCleared(chatId, snap.docs.slice().reverse().map(d => ({ id: d.id, msg: d.data({ serverTimestamps: 'estimate' }) })))));
 
     const lastMsgDoc = snap.docs[0];
     if (lastMsgDoc && activePeer && !activePeer.isYuki) {
@@ -1536,32 +1532,6 @@ function subscribeToMessages(chatId) {
     }
   });
 }
-
-let __loadingOlder = false;
-document.getElementById('messagesContainer')?.addEventListener('scroll', async e => {
-  const box = e.target;
-  if (__loadingOlder || !activeChatId || box.scrollTop > 80 || !window.__oldestDoc) return;
-  __loadingOlder = true;
-  const chatId = activeChatId;
-  try {
-    const { startAfter } = await import(FB_FS_URL);
-    const snap = await getDocs(query(collection(db, 'chats', chatId, 'messages'), orderBy('at', 'desc'), startAfter(window.__oldestDoc), limit(200)));
-    if (snap.docs.length) {
-      window.__oldestDoc = snap.docs[snap.docs.length - 1];
-      const older = snap.docs.slice().reverse().map(d => ({ id: d.id, msg: d.data({ serverTimestamps: 'estimate' }) }));
-      window.__olderMsgs = window.__olderMsgs || {};
-      const have = new Set((window.__olderMsgs[chatId] || []).map(i => i.id));
-      window.__olderMsgs[chatId] = [...older.filter(i => !have.has(i.id)), ...(window.__olderMsgs[chatId] || [])];
-      const prevH = box.scrollHeight, prevT = box.scrollTop;
-      const cur = msgCache.get(chatId) || [];
-      const curIds = new Set(cur.map(i => i.id));
-      msgCache.set(chatId, [...older.filter(i => !curIds.has(i.id)), ...cur]);
-      renderMessages(chatId, msgCache.get(chatId));
-      box.scrollTop = prevT + (box.scrollHeight - prevH);
-    } else { window.__oldestDoc = null; }
-  } catch (err) { console.warn('Older messages load failed', err); }
-  __loadingOlder = false;
-}, { passive: true });
 
 function yukiLocalKey(chatId) { return 'yukiLocalMsgs:' + chatId; }
 function yukiLocalLoad(chatId) { try { return JSON.parse(localStorage.getItem(yukiLocalKey(chatId)) || '[]'); } catch (e) { return []; } }
