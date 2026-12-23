@@ -148,3 +148,6 @@ svg { shape-rendering:geometricPrecision; }
 .typing-bar{transition:all .18s ease;transform-origin:left bottom}
 .chat-message-row:not(.is-mine) .msg-bubble{animation:nyMorph .18s ease}
 @keyframes nyMorph{from{opacity:.6;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+:root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] body .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph){width:fit-content!important;max-width:min(73vw,430px)!important;padding:5px 12px 6px!important}
+:root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] body .messages-container .chat-message-row.is-mine .msg-bubble:not(.emo):not(.ph){padding-left:14px!important;padding-right:9px!important}
+.chat-message-row:not(.is-mine) .msg-bubble{animation:none!important}
