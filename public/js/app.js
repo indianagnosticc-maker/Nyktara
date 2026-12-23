@@ -1584,7 +1584,7 @@ const MSG_COLORS = ['red', 'orange', 'green', 'blue', 'purple'];
 const plainText = t => String(t || '').replace(/\[\/?(?:red|orange|green|blue|purple)\]|\*\*|__(?=\S)|(?<=\S)__/g, '').replace(/^#{1,3} /gm, '');
 function fmtMsg(text) {
   const links = [];
-  const src = String(text || '').replace(/[\u0001\u0002]/g, '').replace(/\s+$/, '').replace(/(?:https?:\/\/|www\.)[^\s<>\[\]]+/gi, m => {
+  const src = String(text || '').replace(/[\u0001\u0002]/g, '').replace(/(?:[\s\u00AD\u034F\u200B-\u200F\u2060-\u2064\u2800\u3164\uFEFF]|\n#{1,3}(?=\s|$))+$/, '').replace(/(?:https?:\/\/|www\.)[^\s<>\[\]]+/gi, m => {
     const tail = (/(?:\*\*|__|[.,!?;:)'"])+$/.exec(m) || [''])[0], url = m.slice(0, m.length - tail.length);
     links.push(url); return '\u0001' + (links.length - 1) + '\u0002' + tail;
   });
