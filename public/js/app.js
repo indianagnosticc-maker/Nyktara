@@ -1597,7 +1597,7 @@ function fmtMsg(text) {
   const lines = src.split('\n');
   lines.forEach((line, i) => {
     const hd = /^#{1,3} (.*)$/.exec(line);
-    if (hd) out += '<span class="msg-h">' + inline(hd[1]) + '</span>';
+    if (hd) out += '<span class="msg-h">' + inline(hd[1]) + '</span>' + (i < lines.length - 1 ? '<span class="msg-br">\n</span>' : '');
     else out += inline(line) + (i < lines.length - 1 ? '\n' : '');
   });
   return out.replace(/\u0001(\d+)\u0002/g, (m, n) => {

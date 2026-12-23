@@ -501,7 +501,9 @@ html body #pfpPicker,html body #pfpPicker.open{background:rgba(0,0,0,.42)!import
 :root:root:root:root:root:root .pc-wrap .pc-card .pc-av>img{filter:blur(0);transition:filter .42s ease!important}
 :root:root:root:root:root:root .pc-wrap.tall .pc-card .pc-av>img{top:-74px!important;filter:blur(12px)}
 :root[data-p-bub="1"] .msg-text [class^="fc-"],:root[data-p-bub="1"] #fmtMirror [class^="fc-"]{color:inherit!important}
-:root[data-p-bub="1"] .msg-text .msg-h{font-size:inherit;font-weight:inherit;line-height:inherit}
+:root[data-p-bub="1"] .msg-text .msg-h{display:inline;font-size:inherit;font-weight:inherit;line-height:inherit}
+.msg-text .msg-br{display:none}
+:root[data-p-bub="1"] .msg-text .msg-br{display:inline}
 :root[data-p-bub="1"] #fmtMirror .fm-h{-webkit-text-stroke:0}
 html body #screenChat .composer-inner{gap:6px!important}
 html body #screenChat .composer-inner #btnFmt{margin-left:-12px}
