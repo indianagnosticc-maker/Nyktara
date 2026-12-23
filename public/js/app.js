@@ -1232,7 +1232,7 @@ function nameColor(uid) {
   return NAME_COLORS[i];
 }
 
-function buildMessageRow(id, msg, typingBubble = null) {
+function buildMessageRow(id, msg) {
   const isMine = msg.by === currentUser?.uid;
   const _gp = !isMine && activePeer && activePeer.isGroup ? (profileCache.get(msg.by) || { uid: msg.by, username: msg.byName || 'member' }) : null;
   const senderName = isMine ? (currentProfile?.display || 'You') : _gp ? (_gp.display || _gp.username || msg.byName || 'Member') : (activePeer?.display || 'Operator');
@@ -1258,15 +1258,6 @@ function buildMessageRow(id, msg, typingBubble = null) {
       <div class="dc-name"><span class="msg-sender-name dc-name-t">${esc(senderName)}</span><span class="dc-time"><span class="mt-t">${esc(formatClock12(msg.at))}</span>${MSG_TICK}</span></div>
       ${msgBubbleHtml(msg, timeStr)}
     </div>`;
-  if (typingBubble) {
-    const renderedBubble = row.querySelector('.msg-bubble');
-    if (renderedBubble) {
-      typingBubble.className = renderedBubble.className;
-      typingBubble.innerHTML = renderedBubble.innerHTML;
-      typingBubble.removeAttribute('id');
-      renderedBubble.replaceWith(typingBubble);
-    }
-  }
   return row;
 }
 
@@ -1401,8 +1392,6 @@ function renderMessagesNow(chatId, items) {
   let addedMine = false;
   let firstPeerRow = null;
   let lastDay = null;
-  let typingWasClaimed = false;
-  let typingMorphStart = null;
 
   items.forEach(({ id, msg }) => {
     const day = messageDayKey(msg.at);
@@ -1442,17 +1431,8 @@ function renderMessagesNow(chatId, items) {
       }
     }
     if (!row) {
-      const canMorphTyping = !initial && !typingWasClaimed && msg.by !== currentUser?.uid && typing.classList.contains('active');
-      if (canMorphTyping) {
-        const rect = typing.getBoundingClientRect();
-        typingMorphStart = { width: rect.width, height: rect.height };
-        row = buildMessageRow(id, msg, typing);
-        typingWasClaimed = true;
-      } else {
-        row = buildMessageRow(id, msg);
-      }
+      row = buildMessageRow(id, msg);
       row.__sig = sig; row.__time = timeStr;
-      if (!initial && !isOld && msg.by !== currentUser?.uid && nearBottom) row.classList.add('msg-arriving');
       renderedRows.set(id, row);
       if (!isOld) {
         addedNew = true;
@@ -1478,13 +1458,6 @@ function renderMessagesNow(chatId, items) {
     anchor = row;
   });
   if (initial) typing.before(frag);
-  if (typingWasClaimed) {
-    const nextTyping = document.createElement('div');
-    nextTyping.className = 'typing-bar';
-    nextTyping.id = 'typingIndicator';
-    nextTyping.innerHTML = '<div class="typing-dots"><span></span><span></span><span></span></div>';
-    box.appendChild(nextTyping);
-  }
   oldDividers.forEach(d => d.remove());
   try { window.__rg_bubbleGroupJs && window.__rg_bubbleGroupJs(); window.__rg_dcGroupJs && window.__rg_dcGroupJs(); } catch (e) { console.warn(e); }
 
@@ -1492,20 +1465,11 @@ function renderMessagesNow(chatId, items) {
     clearTimeout(botTimers.get(chatId));
     botPending.delete(chatId);
     if (peerTypingChat === chatId) peerTypingChat = null;
-    if (!typingWasClaimed) typing.classList.remove('active');
-    const bubble = typingWasClaimed
-      ? firstPeerRow?.querySelector('.msg-bubble')
-      : null;
-    if (bubble && typingMorphStart && document.documentElement.dataset.pRm !== '1') {
-      requestAnimationFrame(() => {
-        const end = bubble.getBoundingClientRect();
-        const top = Math.max(0, end.height - typingMorphStart.height);
-        const right = Math.max(0, end.width - typingMorphStart.width);
-        bubble.animate([
-          { clipPath: `inset(${top}px ${right}px 0 0 round 18px)` },
-          { clipPath: 'inset(0 0 0 0 round 18px)' }
-        ], { duration: 155, easing: 'cubic-bezier(.2,.75,.25,1)' });
-      });
+    const dotsW = typing.classList.contains('active') ? typing.offsetWidth : 0;
+    typing.classList.remove('active');
+    const bubble = dotsW && document.documentElement.dataset.pBub === '1' && document.documentElement.dataset.pRm !== '1' && firstPeerRow?.querySelector('.msg-bubble:not(.emo):not(.ph)');
+    if (bubble && bubble.offsetWidth > dotsW) {
+      bubble.animate([{ clipPath: `inset(0 ${bubble.offsetWidth - dotsW}px 0 0 round 18px)` }, { clipPath: 'inset(0 0 0 0 round 18px)' }], { duration: 140, easing: 'ease-out' });
     }
   }
 
@@ -3158,18 +3122,15 @@ window.__nyChatJump = (function(){
     }
     remember();
     d = Math.min(d, box.clientHeight);
-    // Incoming bubbles stay at their final position; only already-visible rows travel up.
-    // Sent-message animation remains on its existing path unchanged.
-    if (d < 1 || document.documentElement.getAttribute('data-p-rm') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      box.querySelectorAll('.msg-arriving').forEach(el => el.classList.remove('msg-arriving'));
+    // an incoming message is placed at once: nothing rises from below, nothing overlaps
+    if (mode === 'incoming') {
+      for (const el of box.children) el.getAnimations().forEach(a => { if (a.id === 'ny-slide') a.cancel(); });
       return;
     }
+    // nothing moved: leave any running slide alone
+    if (d < 1 || document.documentElement.getAttribute('data-p-rm') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const view = box.getBoundingClientRect();
-    const els = [...box.children].slice(-30)
-      .filter(el => !(mode === 'typing' && el.id === 'typingIndicator'))
-      .filter(el => !(mode === 'incoming' && el.classList.contains('msg-arriving')))
-      .filter(el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > view.top - d && r.top < view.bottom + d; });
-    if (mode === 'incoming') box.querySelectorAll('.msg-arriving').forEach(el => el.classList.remove('msg-arriving'));
+    const els = [...box.children].slice(-30).filter(el => !(mode === 'typing' && el.id === 'typingIndicator')).filter(el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > view.top - d && r.top < view.bottom + d; });
     let carry = 0;
     els.forEach(el => {
       const t = getComputedStyle(el).translate;
