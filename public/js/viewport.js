@@ -144,7 +144,7 @@ try {
     if(!box.clientWidth) return;
     var list=[].slice.call(box.querySelectorAll('.msg-bubble')).filter(function(b){ return b.__fit!==sigOf(b); });
     if(!list.length) return;
-    list.forEach(function(b){ b.style.width=''; });
+    list.forEach(function(b){ b.style.width=''; b.classList.remove('tm-below'); });
     var info=list.map(function(b){
       var cs=getComputedStyle(b), r=b.getBoundingClientRect(), rg=document.createRange(), maxR=0, i;
       var tm = root.dataset.pBub==='1' ? b.querySelector(':scope > .msg-time') : null;
@@ -159,6 +159,10 @@ try {
         });
         all.forEach(function(q){ if(q.right>maxR) maxR=q.right; if(q.bottom>maxB) maxB=q.bottom; });
         all.forEach(function(q){ if(q.bottom>=maxB-2 && q.right>lastR) lastR=q.right; });
+        /* time wrapped below the text: hug the text, so no empty space is left on the right */
+        if(maxR && tm.getBoundingClientRect().top>=maxB-3) return { b:b, below:true, h:r.height, w:r.width, need: Math.ceil(maxR-r.left+pad)+1 };
+        /* single line: CSS fit-content is already exact, so don't force a width */
+        if(all.length && all.every(function(q){ return q.bottom>=maxB-2; })) return { b:b, h:r.height, w:r.width, need:0 };
         var tmW = tm.getBoundingClientRect().width + (parseFloat(getComputedStyle(tm).marginLeft)||0);
         if(lastR && lastR+tmW>maxR) maxR=lastR+tmW;
         return { b:b, h:r.height, w:r.width, need: maxR ? Math.ceil(maxR-r.left+pad)+1 : 0 };
@@ -171,6 +175,7 @@ try {
     info.forEach(function(x){ if(x.need>0 && x.need<x.w-1) x.b.style.width=x.need+'px'; });
     info.forEach(function(x){
       if(x.b.style.width && x.b.getBoundingClientRect().height>x.h+1) x.b.style.width='';
+      if(x.below) x.b.classList.add('tm-below');
       x.b.__fit=sigOf(x.b);
     });
   }
@@ -178,7 +183,11 @@ try {
   new MutationObserver(sched).observe(box,{childList:true,subtree:true,characterData:true});
   new MutationObserver(sched).observe(root,{attributes:true,attributeFilter:['data-p-fs','data-p-cb','data-p-ts','data-p-bub']});
   if(window.ResizeObserver) new ResizeObserver(function(){ var w=box.clientWidth; if(w!==lastW){ lastW=w; sched(); } }).observe(box);
-  if(document.fonts){ if(document.fonts.ready) document.fonts.ready.then(sched); }
+  if(document.fonts){
+    var refit=function(){ box.querySelectorAll('.msg-bubble').forEach(function(b){ b.__fit=null; }); sched(); };
+    if(document.fonts.ready) document.fonts.ready.then(refit);
+    if(document.fonts.addEventListener) document.fonts.addEventListener('loadingdone',refit);
+  }
   sched();
 })();
 } catch (e) { console.error(e); }

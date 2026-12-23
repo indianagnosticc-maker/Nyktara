@@ -96,7 +96,7 @@ html.theme-switching .pinned-badge, html[data-theme] .pinned-badge { transition:
 :root:root:root:root:root:root:root:root:root:root:not([data-p-bub="1"]) .messages-container .chat-message-row .msg-bubble:is(.emo,.ph) > .msg-time { display:none !important; }
 :root:root:root:root:root:root:root:root:root:root:root:not([data-p-bub="1"]) .messages-container .chat-message-row .msg-bubble-wrap:has(> .msg-bubble:is(.emo,.ph)) .dc-name .dc-time { display:inline-flex !important; }
 :root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph) > .msg-time {
-  float:right; display:inline-flex !important; margin:8px 0 0 10px !important; padding:0 !important; height:auto;
+  float:right; display:inline-flex !important; margin:4px 0 0 10px !important; padding:0 !important; height:auto;
 }
 .msg-ed { white-space:nowrap; }
 .mt-tick { stroke:#53b04c !important; stroke-width:2.2; }
@@ -110,5 +110,16 @@ body, .msg-text, .msg-time, .chat-card-name, .chat-card-msg { -webkit-font-smoot
 svg { shape-rendering:geometricPrecision; }
 :root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble:not(.emo) {
   padding-top:4px !important; padding-bottom:5px !important;
-  box-shadow:0 1px 2px rgba(15,23,42,.12) !important;
+  box-shadow:none !important;
 }
+:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble.tm-below:not(.emo):not(.ph) > .msg-time { margin-top:-1px !important; }
+
+/* chat list: smaller frosted time pills, same tick shape as inside chats */
+:root:root:root .ny-pill { width:62px; height:18px; padding:0 4px; gap:3px; font-size:11px !important; letter-spacing:0;
+  background:rgba(100,116,139,.11) !important; border:1px solid rgba(100,116,139,.14); box-sizing:border-box;
+  -webkit-backdrop-filter:blur(10px) saturate(1.5); backdrop-filter:blur(10px) saturate(1.5); }
+:root:root:root .ny-pill:has(.cc-mini) { width:76px; }
+:root:root:root .ny-pill .cc-mini { width:11px !important; height:11px !important; }
+:root:root:root[data-theme="dark"] .ny-pill { background:rgba(255,255,255,.09) !important; border-color:rgba(255,255,255,.12); }
+:root:root:root .ny-tick { width:19px; height:13px; stroke-width:2.1; }
+:root:root:root .ny-tick-slot { width:19px; }

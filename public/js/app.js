@@ -806,7 +806,7 @@ function renderDirectsList() {
     prow.innerHTML = pinChats.map(c => {
       const prof = c.profile || {};
       const src = prof.photoURL ? pfpSrc(prof.photoURL) : pfpFallback(prof);
-      return `<button type="button" class="pinned-avatar" data-uid="${esc(c.otherUid)}" aria-label="Pinned chat"><img src="${esc(src)}" alt="">${currentUser && c.data.unread?.[currentUser.uid] > 0 ? '<span class="pinned-badge unread"></span>' : '<span class="pinned-badge"><svg viewBox="0 0 24 24"><g transform="rotate(45 12 12)" fill="currentColor" stroke="none"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2z"/></g></svg></span>'}</button>`;
+      return `<button type="button" class="pinned-avatar" data-uid="${esc(c.otherUid)}" aria-label="Pinned chat"><img src="${esc(src)}" alt="">${currentUser && c.data.unread?.[currentUser.uid] > 0 ? '<span class="pinned-badge unread"></span>' : '<span class="pinned-badge"><img class="pb-blur" src="' + esc(src) + '" alt=""><svg viewBox="0 0 24 24"><g transform="rotate(45 12 12)" fill="currentColor" stroke="none"><path d="M16 12V4h1V2H7v2h1v8l-2 2v2h5.2v6h1.6v-6H18v-2z"/></g></svg></span>'}</button>`;
     }).join('');
     prow.querySelectorAll('.pinned-avatar').forEach(el => el.addEventListener('click', () => {
       const c = pinChats.find(x => x.otherUid === el.dataset.uid);
@@ -4850,7 +4850,7 @@ function cardIcon(kind) {
 function nyMeta(mine, pinned, t, seen, badge) {
   const d = t && (t.toDate ? t.toDate() : new Date(t));
   const time = d && !isNaN(d) ? d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) : '';
-  const tick = mine ? `<svg class="ny-tick" viewBox="0 0 32 18" aria-label="Sent"><path d="M2 9.5l6.5 6.5L22 2"/>${seen ? '<path d="M9 9.5l6.5 6.5L29 2"/>' : ''}</svg>` : '<span class="ny-tick-slot"></span>';
+  const tick = mine ? `<svg class="ny-tick" viewBox="0 0 26 18" aria-label="Sent"><path d="M2 9.5l5 5L18 3.5"/>${seen ? '<path d="M11.8 13.2l1.3 1.3L24 3.5"/>' : ''}</svg>` : '<span class="ny-tick-slot"></span>';
   const pin = pinned ? miniIcon('pin') : '';
   return (badge || tick) + (pin || time ? '<span class="ny-pill">' + pin + time + '</span>' : '');
 }
@@ -5687,7 +5687,3 @@ ${R} #appShell .pc-wrap.tall .pc-card .pc-av>img{opacity:0;transition-delay:0s!i
 })();
 
 (function(){ const b = document.getElementById('btnHeaderProfile'); b?.addEventListener('click', e => { e.preventDefault(); e.stopImmediatePropagation(); window.__yDpCard?.(); }, true); })();
-
-new MutationObserver(() => {
-  setTimeout(() => document.querySelectorAll('.pinned-badge').forEach(b => b.replaceWith(b.cloneNode(true))), 600);
-}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });

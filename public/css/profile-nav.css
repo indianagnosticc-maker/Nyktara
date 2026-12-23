@@ -408,3 +408,44 @@ html[data-theme="dark"][data-p-amoled="1"] body #screenChat > .chat-top-header {
 .pinned-badge svg { width:9px; height:9px; }
 .pinned-badge.unread { background:#ff3b30; }
 
+
+/* Chat bubbles: crisp font, time inline, no bottom shadow */
+:root:root[data-p-bub="1"] body .messages-container .chat-message-row .msg-bubble:not(.emo) {
+  font-family: "Inter", "Roboto", system-ui, -apple-system, sans-serif;
+  font-size: 15.5px; line-height: 20px; letter-spacing: -0.006em; font-kerning: normal;
+}
+:root:root[data-p-bub="1"][data-p-fs="0"] body .messages-container .chat-message-row .msg-bubble:not(.emo) { font-size: 13.5px; line-height: 18px; }
+:root:root[data-p-bub="1"][data-p-fs="2"] body .messages-container .chat-message-row .msg-bubble:not(.emo) { font-size: 17.5px; line-height: 23px; }
+:root:root[data-p-bub="1"] body .messages-container .msg-bubble > .msg-time { font-variant-numeric: tabular-nums; }
+:root:root:root[data-p-bub="1"] body .messages-container .chat-message-row:not(.is-mine) .msg-bubble { box-shadow: none !important; }
+@media (max-width: 899px) {
+  :root:root:root[data-p-bub="1"] body .messages-container .chat-message-row .msg-bubble-wrap { max-width: min(80vw, 460px); }
+}
+
+/* crisp text: no layout or UI change */
+body { text-rendering:geometricPrecision !important; }
+.msg-bubble, .msg-text, .msg-time, .chat-card-name, .chat-card-preview, .ny-pill { text-rendering:geometricPrecision !important; font-synthesis:none; }
+.app-shell, .panes-track, .chat-card, .chat-message-row { will-change:auto !important; backface-visibility:visible !important; }
+:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph) { color:#05080f !important; }
+:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph) > .msg-time { color:#4d5766 !important; opacity:1 !important; }
+:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"][data-theme="dark"] .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph) { color:#fff !important; }
+:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"][data-theme="dark"] .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph) > .msg-time { color:#aab2bf !important; }
+:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"][data-theme="dark"] .messages-container .chat-message-row.is-mine .msg-bubble:not(.emo):not(.ph) > .msg-time { color:#d9ebff !important; }
+
+/* pin badge: blur is painted from the avatar itself, so it stays during theme switch */
+:root:root:root .pinned-badge:not(.unread) { overflow:hidden; isolation:isolate; transform:none;
+  background:var(--app-bg,#fff) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+:root:root:root .pinned-badge:not(.unread) > .pb-blur { position:absolute; width:54px; height:54px; max-width:none; left:-37px; top:2px;
+  object-fit:cover; border-radius:50%; filter:blur(4px); z-index:-2; }
+:root:root:root .pinned-badge:not(.unread)::after { content:""; position:absolute; inset:0; background:rgba(18,18,20,.55); z-index:-1; }
+
+/* chat header: same glass as the Chats header, no line; AMOLED black in dark */
+html:root:root:root:root body #screenChat > .chat-top-header.chat-top-header {
+  background: rgba(255,255,255,.62) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.6) !important; backdrop-filter: blur(22px) saturate(1.6) !important;
+  border: 0 !important; box-shadow: none !important;
+}
+html:root:root:root:root[data-theme="dark"] body #screenChat > .chat-top-header.chat-top-header {
+  background: rgba(0,0,0,.6) !important;
+  -webkit-backdrop-filter: blur(22px) !important; backdrop-filter: blur(22px) !important;
+}
