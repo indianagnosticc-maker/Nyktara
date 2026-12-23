@@ -1295,7 +1295,7 @@ function scheduleRender(chatId) {
   });
 }
 
-const LIVE_LIMIT = 200;
+const LIVE_LIMIT = 50;
 const OLDER_PAGE = 50;
 const olderStore = new Map();
 const msgMs = i => { const d = toDate(i.msg.at); return d ? d.getTime() : Date.now(); };
