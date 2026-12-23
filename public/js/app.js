@@ -3134,7 +3134,7 @@ window.__nyChatJump = (function(){
     // nothing moved: leave any running slide alone
     if (d < 1 || document.documentElement.getAttribute('data-p-rm') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const view = box.getBoundingClientRect();
-    const els = [...box.children].slice(-30).filter(el=>seen.has(el)||el.id==='typingIndicator').filter(el => !(mode === 'typing' && el.id === 'typingIndicator') && !el.classList.contains('ny-pop')).filter(el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > view.top - d && r.top < view.bottom + d; });
+    const els = [...box.children].slice(-30).filter(el=>seen.has(el)&&el.id!=='typingIndicator').filter(el => !(mode === 'typing' && el.id === 'typingIndicator') && !el.classList.contains('ny-pop')).filter(el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > view.top - d && r.top < view.bottom + d; });
     let carry = 0;
     els.forEach(el => {
       const t = getComputedStyle(el).translate;
