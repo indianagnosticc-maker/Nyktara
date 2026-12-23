@@ -2292,6 +2292,7 @@ async function handleSendMessage() {
   if (peer.isYuki) botStart(cId);
 
   try {
+    try {
     if (peer.isYuki) {
       await setDoc(doc(db, 'chats', cId), {
         users: [currentUser.uid, peer.uid],
@@ -2334,6 +2335,16 @@ async function handleSendMessage() {
       conversationList.push({ chatId: cId, data: { users: [currentUser.uid, peer.uid], lastMsg: plainText(text).slice(0, 80), lastMsgAt: localNow, touchAt: localNow, lastMsgBy: currentUser.uid, unread: { [currentUser.uid]: 0, [peer.uid]: 0 } }, otherUid: peer.uid, profile: { username: peer.username, display: peer.display, photoURL: peer.photoURL || '' } });
     }
     renderDirectsList();
+    } catch (saveErr) {
+      if (!peer.isYuki) throw saveErr;
+      console.warn('Bot chat save failed, keeping local copy', saveErr);
+      yukiLocalAdd(cId, text, currentUser.uid, replyRef ? { replyTo: replyRef } : {});
+      if (activeChatId === cId) {
+        const base = (msgCache.get(cId) || []).filter(i => !String(i.id).startsWith('local_'));
+        msgCache.set(cId, yukiMergeLocal(cId, base));
+        renderMessages(cId, msgCache.get(cId));
+      }
+    }
 
     if (peer.isYuki) {
       setTimeout(async () => {
