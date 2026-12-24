@@ -160,7 +160,7 @@ function connect() {
   ws.onmessage = e => { const { changed, paths } = JSON.parse(e.data); for (const l of listeners) if (changed.includes(l.target)) l.run(paths?.filter(p => p === l.r.path || p.slice(0, p.lastIndexOf("/")) === l.r.path), true); };
   ws.onclose = () => { clearTimeout(timer); if (listeners.size) timer = setTimeout(connect, 3000); };
 }
-setInterval(() => { if (document.hidden || !listeners.size) return; if (ws?.readyState === 1) ws.send(JSON.stringify({ ping: 1 })); else connect(); refresh(); }, 10000);
+setInterval(() => { if (document.hidden || !listeners.size) return; if (ws?.readyState === 1) ws.send(JSON.stringify({ ping: 1 })); else connect(); refresh(); }, 3000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { connect(); refresh(); } });
 export function onSnapshot(r, ...args) {
   const [next, error] = args.filter(a => typeof a === "function");
