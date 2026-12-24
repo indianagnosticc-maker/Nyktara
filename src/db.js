@@ -189,7 +189,7 @@ export class Hub extends DurableObject {
     for (const ws of this.ctx.getWebSockets()) {
       const t = ws.deserializeAttachment() || [];
       const hit = t.filter(x => paths.some(p => p === x || (!p.includes("#") && parentOf(p) === x)));
-      if (hit.length) try { ws.send(JSON.stringify({ changed: hit, paths: paths.filter(p => !p.includes("#") && (hit.includes(p) || hit.includes(parentOf(p)))) })); } catch {}
+      if (hit.length) try { ws.send(JSON.stringify({ changed: hit, paths: paths.filter(p => !p.includes("#") && (hit.includes(p) || hit.includes(parentOf(p)) || hit.some(h => h.startsWith(parentOf(p) + "#")))) })); } catch {}
     }
   }
 }

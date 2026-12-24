@@ -162,7 +162,7 @@ function connect() {
   if (ws && ws.readyState < 2) return subscribe();
   ws = new WebSocket(location.origin.replace(/^http/, "ws") + "/api/live");
   ws.onopen = async () => { await subscribe(); refresh(); };
-  ws.onmessage = e => { const { changed, paths } = JSON.parse(e.data); for (const l of listeners) if (changed.includes(l.target)) l.run(paths?.filter(p => p === l.r.path || p.slice(0, p.lastIndexOf("/")) === l.r.path)); };
+  ws.onmessage = e => { const { changed, paths } = JSON.parse(e.data); for (const l of listeners) if (changed.includes(l.target)) l.run(paths?.filter(p => p === l.r.path || p.slice(0, p.lastIndexOf("/")) === l.r.path), true); };
   ws.onclose = () => { clearTimeout(timer); if (listeners.size) timer = setTimeout(connect, 3000); };
 }
 export function onSnapshot(r, ...args) {
@@ -170,7 +170,7 @@ export function onSnapshot(r, ...args) {
   let busy = false, last, prev = new Map(), docs, full = false;
   const pending = new Set();
   const incremental = !isDoc(r) && r.orderBy && !r.after;
-  const l = { r, target: targetOf(r), async run(paths) {
+  const l = { r, target: targetOf(r), async run(paths, force) {
     paths?.length ? paths.forEach(p => pending.add(p)) : (full = true);
     if (busy) return;
     busy = true;
@@ -179,7 +179,7 @@ export function onSnapshot(r, ...args) {
         const changed = [...pending], all = full;
         pending.clear();
         full = false;
-        if (all && !changed.length && docs && Date.now() < (l.freshUntil || 0)) continue;
+        if (all && !changed.length && !force && docs && Date.now() < (l.freshUntil || 0)) continue;
         const s = isDoc(r) ? await getDoc(r) : (incremental && docs && !all && await delta(r, docs, changed)) || await getDocs(r);
         docs = s.docs;
         const sig = JSON.stringify(s.docs ? s.docs.map(d => [d.path, d.ver]) : [s.ver]);
