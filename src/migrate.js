@@ -47,8 +47,8 @@ async function friends(env, token) {
 }
 
 export async function migrate(env, token) {
-  await profiles(env, token);
-  await friends(env, token);
+  try { await profiles(env, token); } catch (e) { console.error("migrate profiles", e); }
+  try { await friends(env, token); } catch (e) { console.error("migrate friends", e); }
 }
 
 async function profiles(env, token) {
