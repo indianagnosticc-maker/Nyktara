@@ -114,6 +114,7 @@ export async function oldMessages(env, token, parent) {
     // list me "No messages yet" ki jagah aakhri message
     if (last) stmts.push(env.DB.prepare("UPDATE docs SET data=json_set(data,'$.lastMsg',?,'$.lastMsgBy',?), ver=ver+1 WHERE path=? AND json_extract(data,'$.lastMsg') IS NULL").bind(String(last.text || "").slice(0, 80), last.by || "", "chats/" + m[1]));
     if (stmts.length) await env.DB.batch(stmts);
+    return rows.length > 0;
   } catch (e) {
     await env.DB.prepare("DELETE FROM docs WHERE path=?").bind(mark).run();
     throw e;
