@@ -121,7 +121,7 @@ async function commit(env, user, writes, reads = []) {
 const migrated = new Set();
 const hub = env => env.HUB.get(env.HUB.idFromName("main"));
 
-export async function handleDb(request, env, ctx) {
+export async function handleDb(request, env) {
   try {
     const url = new URL(request.url);
     if (url.pathname === "/api/live") {
@@ -142,14 +142,10 @@ export async function handleDb(request, env, ctx) {
       let docs = await query(env, user, b);
       // home screen: purani chats ke last message bhi laao, "No messages yet" na dikhe
       if (b.parent === "chats" && user.uid && docs.some(d => !d.data.lastMsg)) {
-        const todo = docs.filter(d => !d.data.lastMsg).slice(0, 60);
-        const job = (async () => {
-          for (const d of todo) {
-            try { await oldMessages(env, t, d.path + "/messages"); } catch (e) { console.error("oldMessages", d.path, e); }
-          }
-          await hub(env).changed(todo.flatMap(d => [d.path, "chats#" + user.uid]));
-        })();
-        if (ctx?.waitUntil) ctx.waitUntil(job); else await job;
+        for (const d of docs.filter(d => !d.data.lastMsg).slice(0, 60)) {
+          try { await oldMessages(env, t, d.path + "/messages"); } catch (e) { console.error("oldMessages", d.path, e); }
+        }
+        docs = await query(env, user, b);
       }
       return json(200, { docs });
     }
@@ -175,8 +171,7 @@ export class Hub extends DurableObject {
   // client: {token, targets:[doc ya collection path]}
   async webSocketMessage(ws, msg) {
     try {
-      const { token, targets, ping } = JSON.parse(msg);
-      if (ping) return;
+      const { token, targets } = JSON.parse(msg);
       const user = await verify(token), get = getter(this.env), ok = [];
       for (const t of targets.slice(0, 100)) {
         const [path, owner] = t.split("#");
@@ -187,12 +182,22 @@ export class Hub extends DurableObject {
         const check = seg[0] === "chats" && seg[1] ? seg.slice(0, 2).join("/") : null;
         if (!check || await allow("get", check, user, null, null, get)) ok.push(t);
       }
-      ws.serializeAttachment(ok);
+      // lambi list attachment me fit nahi hoti, isliye storage me
+      const id = ws.deserializeAttachment()?.id || crypto.randomUUID();
+      await this.ctx.storage.put("t:" + id, ok);
+      ws.serializeAttachment({ id });
     } catch { ws.close(4001, "bad request"); }
   }
-  changed(paths) {
+  async webSocketClose(ws) { await this.drop(ws); }
+  async webSocketError(ws) { await this.drop(ws); }
+  async drop(ws) {
+    const id = ws.deserializeAttachment()?.id;
+    if (id) await this.ctx.storage.delete("t:" + id);
+  }
+  async changed(paths) {
     for (const ws of this.ctx.getWebSockets()) {
-      const t = ws.deserializeAttachment() || [];
+      const id = ws.deserializeAttachment()?.id;
+      const t = (id && await this.ctx.storage.get("t:" + id)) || [];
       const hit = t.filter(x => paths.some(p => p === x || (!p.includes("#") && parentOf(p) === x)));
       if (hit.length) try { ws.send(JSON.stringify({ changed: hit, paths: paths.filter(p => !p.includes("#") && (hit.includes(p) || hit.includes(parentOf(p)) || hit.some(h => h.startsWith(parentOf(p) + "#")))) })); } catch {}
     }

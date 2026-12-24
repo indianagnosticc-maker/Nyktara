@@ -81,12 +81,14 @@ async function profiles(env, token) {
   done = true;
 }
 
+const got = new Set();
 // Chat pehli baar khulne par uske purane messages ek baar Firestore se laao.
 export async function oldMessages(env, token, parent) {
   const m = /^chats\/([^/]+)\/messages$/.exec(parent || "");
   if (!m) return;
   const mark = "_mig/m_" + m[1];
-  if (await env.DB.prepare("SELECT 1 FROM docs WHERE path=?").bind(mark).first()) return;
+  if (got.has(mark)) return;
+  if (await env.DB.prepare("SELECT 1 FROM docs WHERE path=?").bind(mark).first()) return void got.add(mark);
   // pehle mark lagao, taaki ek saath aayi requests dobara import na karein
   const lock = await env.DB.prepare("INSERT OR IGNORE INTO docs VALUES(?,?,?,?)").bind(mark, "_mig", "{}", 1).run();
   if (!lock.meta.changes) return;

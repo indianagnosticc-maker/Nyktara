@@ -56,12 +56,16 @@ const list = docs => {
   const all = docs.map(d => snap(d.path, d.data, d.ver));
   return { docs: all, size: all.length, empty: !all.length, metadata: meta, forEach: f => all.forEach(f) };
 };
-const cget = () => null;
-const cage = () => Infinity;
-const cset = () => {};
-const qkey = q => "";
+// device cache: pehle phone me saved wala dikhao, phir server se fresh laao
+const uid = () => { try { return getAuth(getApp()).currentUser?.uid || ""; } catch { return ""; } };
+const ckey = k => "nyfs1:" + uid() + ":" + k;
+const cget = k => { try { const v = uid() && localStorage.getItem(ckey(k)); const o = v ? JSON.parse(v) : null; return o && o.t ? o.v : o; } catch { return null; } };
+const cage = k => { try { const v = uid() && localStorage.getItem(ckey(k)); const o = v ? JSON.parse(v) : null; return o?.t ? Date.now() - o.t : Infinity; } catch { return Infinity; } };
+const cset = (k, v) => { if (Array.isArray(v) && !v.length) return; try { const t = JSON.stringify({ t: Date.now(), v }); if (!uid()) return; if (t.length < 400000) localStorage.setItem(ckey(k), t); else localStorage.removeItem(ckey(k)); } catch {} };
+const qkey = q => JSON.stringify([q.path, enc(q.where), q.orderBy, q.limit, enc(q.after)]);
 
 export async function getDoc(r, fresh) {
+  if (!fresh && cage("doc:" + r.path) < 120000) { const c = cget("doc:" + r.path); if (c) return snap(r.path, c.data, c.ver); }
   try {
     const x = await api({ op: "get", path: r.path });
     cset("doc:" + r.path, x);
@@ -72,7 +76,8 @@ export async function getDoc(r, fresh) {
     throw e;
   }
 }
-export async function getDocs(q) {
+export async function getDocs(q, fresh) {
+  if (!fresh && cage("q:" + qkey(q)) < 120000) { const c = cget("q:" + qkey(q)); if (c?.length) return list(c); }
   let after = q.after;
   if (after?.data && q.orderBy) after = after.data()[q.orderBy[0]];
   try {
@@ -95,6 +100,8 @@ async function commit(writes, reads) {
     try { await api({ op: "commit", writes, reads }); break; }
     catch (e) { if (e.code !== "aborted" || reads || i > 4) throw e; }
   }
+  // likhne ke baad purana cache hata do (pfp, naam turant badle)
+  try { for (const w of writes) { localStorage.removeItem(ckey("doc:" + w.path)); const p = JSON.stringify([w.path.slice(0, w.path.lastIndexOf("/"))]).slice(0, -1); Object.keys(localStorage).filter(k => k.startsWith(ckey("q:" + p))).forEach(k => localStorage.removeItem(k)); } } catch {}
   refresh(writes.flatMap(w => [w.path, w.path.slice(0, w.path.lastIndexOf("/"))]));
 }
 const W = {
@@ -140,14 +147,16 @@ function refresh(paths) {
 // sirf badle hue docs mangao; delete ho to null (poori list dobara)
 async function delta(q, docs, paths) {
   const map = new Map(docs.map(d => [d.path, d]));
-  for (const p of paths) {
-    const d = await getDoc(ref(p), true);
+  const fresh = await Promise.all(paths.map(p => getDoc(ref(p), true)));
+  for (const [i, p] of paths.entries()) {
+    const d = fresh[i];
     if (!d.exists()) return null;
     map.set(p, d);
   }
   const [f, dir] = q.orderBy, val = d => { const v = d.data()[f]; return v?.ms ?? v; };
   const sorted = [...map.values()].sort((a, b) => (val(a) > val(b) ? 1 : val(a) < val(b) ? -1 : 0) * (dir === "desc" ? -1 : 1));
   const all = sorted.slice(0, q.limit || 500);
+  cset("q:" + qkey(q), all.map(d => ({ path: d.path, ver: d.ver, data: enc(d.data()) })));
   return { docs: all, size: all.length, empty: !all.length, metadata: meta, forEach: fn => all.forEach(fn) };
 }
 async function subscribe() {
@@ -160,8 +169,8 @@ function connect() {
   ws.onmessage = e => { const { changed, paths } = JSON.parse(e.data); for (const l of listeners) if (changed.includes(l.target)) l.run(paths?.filter(p => p === l.r.path || p.slice(0, p.lastIndexOf("/")) === l.r.path), true); };
   ws.onclose = () => { clearTimeout(timer); if (listeners.size) timer = setTimeout(connect, 3000); };
 }
-setInterval(() => { if (document.hidden || !listeners.size) return; if (ws?.readyState === 1) ws.send(JSON.stringify({ ping: 1 })); else connect(); refresh(); }, 3000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { connect(); refresh(); } });
+window.addEventListener("online", () => { if (ws) ws.close(); connect(); refresh(); });
 export function onSnapshot(r, ...args) {
   const [next, error] = args.filter(a => typeof a === "function");
   let busy = false, last, prev = new Map(), docs, full = false;
@@ -176,8 +185,7 @@ export function onSnapshot(r, ...args) {
         const changed = [...pending], all = full;
         pending.clear();
         full = false;
-        
-        const s = isDoc(r) ? await getDoc(r) : (incremental && docs && !all && await delta(r, docs, changed)) || await getDocs(r);
+        const s = isDoc(r) ? await getDoc(r, true) : (incremental && docs && !all && await delta(r, docs, changed)) || await getDocs(r, true);
         docs = s.docs;
         const sig = JSON.stringify(s.docs ? s.docs.map(d => [d.path, d.ver]) : [s.ver]);
         if (sig === last || !listeners.has(l)) continue;
@@ -198,6 +206,18 @@ export function onSnapshot(r, ...args) {
     busy = false;
   } };
   listeners.add(l);
+  const cKey = isDoc(r) ? "doc:" + r.path : "q:" + qkey(r);
+  const cached = cget(cKey);
+  if (cached) {
+    const s = isDoc(r) ? snap(r.path, cached.data, cached.ver) : list(cached);
+    docs = s.docs;
+    last = JSON.stringify(s.docs ? s.docs.map(d => [d.path, d.ver]) : [s.ver]);
+    if (s.docs) {
+      prev = new Map(s.docs.map((d, i) => [d.path, { d, i }]));
+      s.docChanges = () => s.docs.map((d, i) => ({ type: "added", doc: d, oldIndex: -1, newIndex: i }));
+    }
+    try { next(s); } catch (e) { console.error(e); }
+  }
   l.run();
   connect();
   return () => { listeners.delete(l); subscribe(); };
