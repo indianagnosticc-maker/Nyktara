@@ -138,8 +138,8 @@ function targetOf(r) {
 }
 function refresh(paths) {
   for (const l of listeners) {
-    if (!paths) l.run();
-    else if (paths.includes(l.r.path)) l.run(paths.filter(p => p.slice(0, p.lastIndexOf("/")) === l.r.path));
+    if (!paths) l.run(undefined, true);
+    else if (paths.includes(l.r.path)) l.run(paths.filter(p => p.slice(0, p.lastIndexOf("/")) === l.r.path), true);
   }
 }
 // sirf badle hue docs mangao; delete ho to null (poori list dobara)
