@@ -56,13 +56,10 @@ const list = docs => {
   const all = docs.map(d => snap(d.path, d.data, d.ver));
   return { docs: all, size: all.length, empty: !all.length, metadata: meta, forEach: f => all.forEach(f) };
 };
-// device cache: pehle phone me saved wala dikhao, phir server se fresh laao
-const uid = () => { try { return getAuth(getApp()).currentUser?.uid || ""; } catch { return ""; } };
-const ckey = k => "nyfs1:" + uid() + ":" + k;
-const cget = k => { try { const v = uid() && localStorage.getItem(ckey(k)); const o = v ? JSON.parse(v) : null; return o && o.t ? o.v : o; } catch { return null; } };
-const cage = k => { try { const v = uid() && localStorage.getItem(ckey(k)); const o = v ? JSON.parse(v) : null; return o?.t ? Date.now() - o.t : Infinity; } catch { return Infinity; } };
-const cset = (k, v) => { if (Array.isArray(v) && !v.length) return; try { const t = JSON.stringify({ t: Date.now(), v }); if (uid() && t.length < 400000) localStorage.setItem(ckey(k), t); } catch {} };
-const qkey = q => JSON.stringify([q.path, enc(q.where), q.orderBy, q.limit, enc(q.after)]);
+const cget = () => null;
+const cage = () => Infinity;
+const cset = () => {};
+const qkey = q => "";
 
 export async function getDoc(r, fresh) {
   try {
@@ -201,19 +198,6 @@ export function onSnapshot(r, ...args) {
     busy = false;
   } };
   listeners.add(l);
-  const cKey = isDoc(r) ? "doc:" + r.path : "q:" + qkey(r);
-  const cached = cget(cKey);
-  if (cached && !(Array.isArray(cached) && !cached.length) && cage(cKey) < 120000) l.freshUntil = Date.now() + (120000 - cage(cKey));
-  if (cached) {
-    const s = isDoc(r) ? snap(r.path, cached.data, cached.ver) : list(cached);
-    docs = s.docs;
-    last = JSON.stringify(s.docs ? s.docs.map(d => [d.path, d.ver]) : [s.ver]);
-    if (s.docs) {
-      prev = new Map(s.docs.map((d, i) => [d.path, { d, i }]));
-      s.docChanges = () => s.docs.map((d, i) => ({ type: "added", doc: d, oldIndex: -1, newIndex: i }));
-    }
-    try { next(s); } catch (e) { console.error(e); }
-  }
   l.run();
   connect();
   return () => { listeners.delete(l); subscribe(); };
