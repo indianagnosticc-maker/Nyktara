@@ -3145,6 +3145,8 @@ window.__nyChatJump = (function(){
     // a row added while a slide is running must join it, or the sliding rows overlap it
     const sliding = [...box.children].some(el => el.getAnimations().some(a => a.id === 'ny-slide' && a.playState === 'running'));
     if ((d < 1 && !sliding && !incoming.size) || document.documentElement.getAttribute('data-p-rm') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // send and receive: the whole screen rises the same short distance, the new bubble with it
+    if (mode !== 'typing' && (d >= 1 || incoming.size)) d = 32;
     const view = box.getBoundingClientRect();
     const els = [...box.children].slice(-30).filter(el => el.id !== 'typingIndicator').filter(el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > view.top - d && r.top < view.bottom + d; });
     let carry = 0;
@@ -3160,14 +3162,7 @@ window.__nyChatJump = (function(){
     els.forEach(el => {
       el.getAnimations().forEach(a => { if (a.id === 'ny-slide') a.cancel(); });
       const at = d + (own.has(el) ? own.get(el) : carry);
-      // same travel as a sent message: the height the new row adds, ignoring the typing dots
-      let from = at;
-      if (incoming.has(el)) {
-        let prev = el.previousElementSibling;
-        while (prev && (incoming.has(prev) || prev.id === 'typingIndicator' || !prev.offsetHeight)) prev = prev.previousElementSibling;
-        const rise = prev ? el.offsetTop + el.offsetHeight - (prev.offsetTop + prev.offsetHeight) : el.offsetHeight;
-        from = Math.max(at, Math.min(rise, box.clientHeight));
-      }
+      const from = at;
       const anim = el.animate([{ translate: '0 ' + from + 'px' }, { translate: '0 0' }],
         { duration: 260, easing: 'cubic-bezier(.33,0,.2,1)', fill: 'backwards' });
       anim.id = 'ny-slide';
