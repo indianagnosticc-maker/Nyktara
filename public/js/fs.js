@@ -56,14 +56,36 @@ const list = docs => {
   const all = docs.map(d => snap(d.path, d.data, d.ver));
   return { docs: all, size: all.length, empty: !all.length, metadata: meta, forEach: f => all.forEach(f) };
 };
+// device cache: pehle phone me saved wala dikhao, phir server se fresh laao
+const uid = () => { try { return getAuth(getApp()).currentUser?.uid || ""; } catch { return ""; } };
+const ckey = k => "nyfs1:" + uid() + ":" + k;
+const cget = k => { try { const v = uid() && localStorage.getItem(ckey(k)); return v ? JSON.parse(v) : null; } catch { return null; } };
+const cset = (k, v) => { try { const t = JSON.stringify(v); if (uid() && t.length < 400000) localStorage.setItem(ckey(k), t); } catch {} };
+const qkey = q => JSON.stringify([q.path, enc(q.where), q.orderBy, q.limit, enc(q.after)]);
+
 export async function getDoc(r) {
-  const x = await api({ op: "get", path: r.path });
-  return snap(r.path, x.data, x.ver);
+  try {
+    const x = await api({ op: "get", path: r.path });
+    cset("doc:" + r.path, x);
+    return snap(r.path, x.data, x.ver);
+  } catch (e) {
+    const c = cget("doc:" + r.path);
+    if (c) return snap(r.path, c.data, c.ver);
+    throw e;
+  }
 }
 export async function getDocs(q) {
   let after = q.after;
   if (after?.data && q.orderBy) after = after.data()[q.orderBy[0]];
-  return list((await api({ op: "query", parent: q.path, where: enc(q.where), orderBy: q.orderBy, limit: q.limit, after: enc(after) })).docs);
+  try {
+    const docs = (await api({ op: "query", parent: q.path, where: enc(q.where), orderBy: q.orderBy, limit: q.limit, after: enc(after) })).docs;
+    cset("q:" + qkey(q), docs);
+    return list(docs);
+  } catch (e) {
+    const c = cget("q:" + qkey(q));
+    if (c) return list(c);
+    throw e;
+  }
 }
 export async function getCountFromServer(q) {
   const { size } = await getDocs(q);
@@ -175,6 +197,17 @@ export function onSnapshot(r, ...args) {
     busy = false;
   } };
   listeners.add(l);
+  const cached = isDoc(r) ? cget("doc:" + r.path) : cget("q:" + qkey(r));
+  if (cached) {
+    const s = isDoc(r) ? snap(r.path, cached.data, cached.ver) : list(cached);
+    docs = s.docs;
+    last = JSON.stringify(s.docs ? s.docs.map(d => [d.path, d.ver]) : [s.ver]);
+    if (s.docs) {
+      prev = new Map(s.docs.map((d, i) => [d.path, { d, i }]));
+      s.docChanges = () => s.docs.map((d, i) => ({ type: "added", doc: d, oldIndex: -1, newIndex: i }));
+    }
+    try { next(s); } catch (e) { console.error(e); }
+  }
   l.run();
   connect();
   return () => { listeners.delete(l); subscribe(); };
