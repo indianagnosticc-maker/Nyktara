@@ -1490,7 +1490,7 @@ function renderMessagesNow(chatId, items) {
     // sent messages slide up; incoming ones just show, with no animation at all
     window.__nyChatJump?.setUnreadCount(0);
     if (!addedMine) $('messagesContainer').getAnimations({ subtree: true }).forEach(a => { if (a.id === 'ny-slide') a.cancel(); });
-    window.__nyChatJump?.scrollToBottom(addedMine);
+    if (addedMine || nearBottom) window.__nyChatJump?.scrollToBottom(addedMine);
   }
   updateSeenIndicator();
 }
