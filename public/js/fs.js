@@ -64,7 +64,8 @@ const cage = k => { try { const v = uid() && localStorage.getItem(ckey(k)); cons
 const cset = (k, v) => { try { const t = JSON.stringify({ t: Date.now(), v }); if (uid() && t.length < 400000) localStorage.setItem(ckey(k), t); } catch {} };
 const qkey = q => JSON.stringify([q.path, enc(q.where), q.orderBy, q.limit, enc(q.after)]);
 
-export async function getDoc(r) {
+export async function getDoc(r, fresh) {
+  if (!fresh && cage("doc:" + r.path) < 120000) { const c = cget("doc:" + r.path); if (c) return snap(r.path, c.data, c.ver); }
   try {
     const x = await api({ op: "get", path: r.path });
     cset("doc:" + r.path, x);
@@ -76,6 +77,7 @@ export async function getDoc(r) {
   }
 }
 export async function getDocs(q) {
+  if (cage("q:" + qkey(q)) < 120000) { const c = cget("q:" + qkey(q)); if (c) return list(c); }
   let after = q.after;
   if (after?.data && q.orderBy) after = after.data()[q.orderBy[0]];
   try {
@@ -121,7 +123,7 @@ export function writeBatch() {
 export async function runTransaction(_, fn) {
   for (let i = 0; ; i++) {
     const writes = [], reads = [], t = collector(writes);
-    t.get = async r => { const s = await getDoc(r); reads.push({ path: r.path, ver: s.ver }); return s; };
+    t.get = async r => { const s = await getDoc(r, true); reads.push({ path: r.path, ver: s.ver }); return s; };
     const result = await fn(t);
     try { await commit(writes, reads); return result; }
     catch (e) { if (e.code !== "aborted" || i > 4) throw e; }
@@ -144,7 +146,7 @@ function refresh(paths) {
 async function delta(q, docs, paths) {
   const map = new Map(docs.map(d => [d.path, d]));
   for (const p of paths) {
-    const d = await getDoc(ref(p));
+    const d = await getDoc(ref(p), true);
     if (!d.exists()) return null;
     map.set(p, d);
   }
