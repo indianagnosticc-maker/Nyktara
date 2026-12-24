@@ -59,8 +59,9 @@ const list = docs => {
 // device cache: pehle phone me saved wala dikhao, phir server se fresh laao
 const uid = () => { try { return getAuth(getApp()).currentUser?.uid || ""; } catch { return ""; } };
 const ckey = k => "nyfs1:" + uid() + ":" + k;
-const cget = k => { try { const v = uid() && localStorage.getItem(ckey(k)); return v ? JSON.parse(v) : null; } catch { return null; } };
-const cset = (k, v) => { try { const t = JSON.stringify(v); if (uid() && t.length < 400000) localStorage.setItem(ckey(k), t); } catch {} };
+const cget = k => { try { const v = uid() && localStorage.getItem(ckey(k)); const o = v ? JSON.parse(v) : null; return o && o.t ? o.v : o; } catch { return null; } };
+const cage = k => { try { const v = uid() && localStorage.getItem(ckey(k)); const o = v ? JSON.parse(v) : null; return o?.t ? Date.now() - o.t : Infinity; } catch { return Infinity; } };
+const cset = (k, v) => { try { const t = JSON.stringify({ t: Date.now(), v }); if (uid() && t.length < 400000) localStorage.setItem(ckey(k), t); } catch {} };
 const qkey = q => JSON.stringify([q.path, enc(q.where), q.orderBy, q.limit, enc(q.after)]);
 
 export async function getDoc(r) {
@@ -176,6 +177,7 @@ export function onSnapshot(r, ...args) {
         const changed = [...pending], all = full;
         pending.clear();
         full = false;
+        if (all && !changed.length && docs && Date.now() < (l.freshUntil || 0)) continue;
         const s = isDoc(r) ? await getDoc(r) : (incremental && docs && !all && await delta(r, docs, changed)) || await getDocs(r);
         docs = s.docs;
         const sig = JSON.stringify(s.docs ? s.docs.map(d => [d.path, d.ver]) : [s.ver]);
@@ -197,7 +199,9 @@ export function onSnapshot(r, ...args) {
     busy = false;
   } };
   listeners.add(l);
-  const cached = isDoc(r) ? cget("doc:" + r.path) : cget("q:" + qkey(r));
+  const cKey = isDoc(r) ? "doc:" + r.path : "q:" + qkey(r);
+  const cached = cget(cKey);
+  if (cached && cage(cKey) < 120000) l.freshUntil = Date.now() + (120000 - cage(cKey));
   if (cached) {
     const s = isDoc(r) ? snap(r.path, cached.data, cached.ver) : list(cached);
     docs = s.docs;
