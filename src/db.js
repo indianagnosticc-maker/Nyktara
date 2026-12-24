@@ -1,6 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { allow } from "./rules.js";
 import { json } from "./yuki.js";
+import { migrate } from "./migrate.js";
 
 const PROJECT = "yuki-820b3";
 const bytes = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
@@ -27,7 +28,11 @@ async function row(env, path) {
   const r = await env.DB.prepare("SELECT data, ver FROM docs WHERE path=?").bind(path).first();
   return r ? { data: JSON.parse(r.data), ver: r.ver } : { data: null, ver: 0 };
 }
-const getter = env => async p => (await row(env, p)).data;
+// ek request me same doc ek hi baar padho (group permission check)
+const getter = env => {
+  const seen = new Map();
+  return p => seen.get(p) || seen.set(p, row(env, p).then(r => r.data)).get(p);
+};
 const parentOf = p => p.slice(0, p.lastIndexOf("/"));
 const field = f => {
   if (!/^[A-Za-z0-9_.]+$/.test(f)) throw new Error("bad field");
@@ -124,6 +129,7 @@ export async function handleDb(request, env) {
     }
     const t = (request.headers.get("Authorization") || "").slice(7);
     const user = t ? await verify(t) : { uid: null };
+    if (user.uid) await migrate(env, t);
     const b = await request.json();
     if (b.op === "get") {
       const r = await row(env, b.path);
@@ -171,7 +177,7 @@ export class Hub extends DurableObject {
     for (const ws of this.ctx.getWebSockets()) {
       const t = ws.deserializeAttachment() || [];
       const hit = t.filter(x => paths.some(p => p === x || (!p.includes("#") && parentOf(p) === x)));
-      if (hit.length) try { ws.send(JSON.stringify({ changed: hit })); } catch {}
+      if (hit.length) try { ws.send(JSON.stringify({ changed: hit, paths: paths.filter(p => !p.includes("#") && (hit.includes(p) || hit.includes(parentOf(p)))) })); } catch {}
     }
   }
 }

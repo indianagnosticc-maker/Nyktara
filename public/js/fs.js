@@ -111,7 +111,25 @@ function targetOf(r) {
   const mine = r.where?.find(w => w[1] === "array-contains");
   return mine ? r.path + "#" + mine[2] : r.path;
 }
-function refresh(paths) { for (const l of listeners) if (!paths || paths.includes(l.r.path)) l.run(); }
+function refresh(paths) {
+  for (const l of listeners) {
+    if (!paths) l.run();
+    else if (paths.includes(l.r.path)) l.run(paths.filter(p => p.slice(0, p.lastIndexOf("/")) === l.r.path));
+  }
+}
+// sirf badle hue docs mangao; delete ho to null (poori list dobara)
+async function delta(q, docs, paths) {
+  const map = new Map(docs.map(d => [d.path, d]));
+  for (const p of paths) {
+    const d = await getDoc(ref(p));
+    if (!d.exists()) return null;
+    map.set(p, d);
+  }
+  const [f, dir] = q.orderBy, val = d => { const v = d.data()[f]; return v?.ms ?? v; };
+  const sorted = [...map.values()].sort((a, b) => (val(a) > val(b) ? 1 : val(a) < val(b) ? -1 : 0) * (dir === "desc" ? -1 : 1));
+  const all = sorted.slice(0, q.limit || 500);
+  return { docs: all, size: all.length, empty: !all.length, metadata: meta, forEach: fn => all.forEach(fn) };
+}
 async function subscribe() {
   if (ws?.readyState === 1) ws.send(JSON.stringify({ token: await token(), targets: [...new Set([...listeners].map(l => l.target))] }));
 }
@@ -119,19 +137,25 @@ function connect() {
   if (ws && ws.readyState < 2) return subscribe();
   ws = new WebSocket(location.origin.replace(/^http/, "ws") + "/api/live");
   ws.onopen = async () => { await subscribe(); refresh(); };
-  ws.onmessage = e => { const { changed } = JSON.parse(e.data); for (const l of listeners) if (changed.includes(l.target)) l.run(); };
+  ws.onmessage = e => { const { changed, paths } = JSON.parse(e.data); for (const l of listeners) if (changed.includes(l.target)) l.run(paths?.filter(p => p === l.r.path || p.slice(0, p.lastIndexOf("/")) === l.r.path)); };
   ws.onclose = () => { clearTimeout(timer); if (listeners.size) timer = setTimeout(connect, 3000); };
 }
 export function onSnapshot(r, ...args) {
   const [next, error] = args.filter(a => typeof a === "function");
-  let busy = false, again = false, last, prev = new Map();
-  const l = { r, target: targetOf(r), async run() {
-    if (busy) return void (again = true);
+  let busy = false, last, prev = new Map(), docs, full = false;
+  const pending = new Set();
+  const incremental = !isDoc(r) && r.orderBy && !r.where?.length && !r.after;
+  const l = { r, target: targetOf(r), async run(paths) {
+    paths?.length ? paths.forEach(p => pending.add(p)) : (full = true);
+    if (busy) return;
     busy = true;
     try {
       do {
-        again = false;
-        const s = isDoc(r) ? await getDoc(r) : await getDocs(r);
+        const changed = [...pending], all = full;
+        pending.clear();
+        full = false;
+        const s = isDoc(r) ? await getDoc(r) : (incremental && docs && !all && await delta(r, docs, changed)) || await getDocs(r);
+        docs = s.docs;
         const sig = JSON.stringify(s.docs ? s.docs.map(d => [d.path, d.ver]) : [s.ver]);
         if (sig === last || !listeners.has(l)) continue;
         last = sig;
@@ -146,7 +170,7 @@ export function onSnapshot(r, ...args) {
           s.docChanges = () => changes;
         }
         try { next(s); } catch (e) { console.error(e); }
-      } while (again);
+      } while (full || pending.size);
     } catch (e) { error ? error(e) : console.warn(e); }
     busy = false;
   } };
