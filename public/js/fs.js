@@ -22,7 +22,7 @@ async function token() {
   return auth.currentUser ? auth.currentUser.getIdToken() : "";
 }
 async function api(body) {
-  const res = await fetch("/api/db", { method: "POST", headers: { Authorization: "Bearer " + await token() }, body: JSON.stringify(body) });
+  const res = await fetch("/api/db", { method: "POST", keepalive: body.op === "commit" && JSON.stringify(body).length < 20000, headers: { Authorization: "Bearer " + await token() }, body: JSON.stringify(body) });
   const out = await res.json();
   if (!res.ok) throw Object.assign(new Error(out.error), { code: res.status === 403 ? "permission-denied" : res.status === 409 ? "aborted" : "unavailable" });
   return out;

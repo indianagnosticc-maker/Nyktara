@@ -121,7 +121,7 @@ async function commit(env, user, writes, reads = []) {
 const migrated = new Set();
 const hub = env => env.HUB.get(env.HUB.idFromName("main"));
 
-export async function handleDb(request, env) {
+export async function handleDb(request, env, ctx) {
   try {
     const url = new URL(request.url);
     if (url.pathname === "/api/live") {
@@ -151,7 +151,7 @@ export async function handleDb(request, env) {
     }
     if (b.op === "commit") {
       const paths = await commit(env, user, b.writes, b.reads);
-      await hub(env).changed(paths);
+      ctx.waitUntil(hub(env).changed(paths));
       return json(200, { ok: true });
     }
     return json(400, { error: "bad op" });
