@@ -138,7 +138,17 @@ export async function handleDb(request, env) {
       return json(200, r);
     }
     if (b.op === "query" && user.uid) await oldMessages(env, t, b.parent);
-    if (b.op === "query") return json(200, { docs: await query(env, user, b) });
+    if (b.op === "query") {
+      let docs = await query(env, user, b);
+      // home screen: purani chats ke last message bhi laao, "No messages yet" na dikhe
+      if (b.parent === "chats" && user.uid && docs.some(d => !d.data.lastMsg)) {
+        for (const d of docs.filter(d => !d.data.lastMsg).slice(0, 60)) {
+          try { await oldMessages(env, t, d.path + "/messages"); } catch (e) { console.error("oldMessages", d.path, e); }
+        }
+        docs = await query(env, user, b);
+      }
+      return json(200, { docs });
+    }
     if (b.op === "commit") {
       const paths = await commit(env, user, b.writes, b.reads);
       await hub(env).changed(paths);
