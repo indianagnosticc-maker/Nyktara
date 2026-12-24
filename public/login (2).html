@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script>
+  try {
+    const hops = JSON.parse(sessionStorage.getItem("hops") || "[]").filter((time) => Date.now() - time < 30000);
+    if (localStorage.getItem("ready")) {
+      if (!hops.length) {
+        sessionStorage.setItem("hops", JSON.stringify([Date.now()]));
+        location.replace("./index.html");
+      } else {
+        document.documentElement.classList.add("boot");
+      }
+    }
+  } catch (error) {
+    console.warn(error);
+  }
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nyktara Chats</title>
+<link rel="preconnect" href="https://accounts.google.com">
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-lite.js">
+<link rel="prefetch" href="./index.html">
+<script src="https://accounts.google.com/gsi/client" async></script>
+<style>
+:root {
+  color-scheme: dark;
+  --line: #232323;
+  --muted: #8a8a8a;
+  --lime: #a3e96b;
+}
+:where(*:not(#gbox *)) {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] {
+  display: none!important;
+}
+html {
+  overscroll-behavior: none;
+}
+body {
+  min-height: 100svh;
+  background: #0a0a0a;
+  color: #fff;
+  font-family: Inter,system-ui,-apple-system,Roboto,sans-serif;
+  padding: calc(18px + env(safe-area-inset-top,0px)) 20px 20px;
+}
+.wrap {
+  max-width: 400px;
+  margin: auto;
+  min-height: calc(100svh - 38px - env(safe-area-inset-top,0px));
+  display: flex;
+  flex-direction: column;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  outline: 0;
+  background: none;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+#back {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #222;
+  display: grid;
+  place-items: center;
+}
+#back svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+h1 {
+  font-size: 27px;
+  font-weight: 500;
+  letter-spacing: -.5px;
+  margin: 26px 0 24px;
+}
+form {
+  display: flex;
+  flex-direction: column;
+}
+label {
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+label b {
+  color: var(--lime);
+  font-weight: 400;
+}
+.field {
+  width: 100%;
+  height: 46px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0 14px;
+  font-size: 15px;
+  margin-bottom: 14px;
+}
+.field:focus {
+  border-color: #666;
+}
+.pw {
+  position: relative;
+  display: block;
+}
+.pw input {
+  padding-right: 48px;
+}
+#eye {
+  position: absolute;
+  right: 4px;
+  top: 3px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+}
+#eye svg {
+  width: 20px;
+  height: 20px;
+}
+#forgot {
+  align-self: flex-start;
+  color: var(--lime);
+  font-size: 14px;
+  padding: 2px 0;
+}
+#btnAuthSubmit {
+  height: 46px;
+  border-radius: 6px;
+  background: #fff;
+  color: #000;
+  font-size: 15px;
+  font-weight: 500;
+  margin-top: 18px;
+}
+#msg {
+  min-height: 18px;
+  font-size: 13px;
+  text-align: center;
+  color: #ff6b6b;
+  padding-top: 6px;
+}
+#msg.ok {
+  color: var(--lime);
+}
+.or {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--muted);
+  margin: 10px 0 20px;
+}
+.or:before,
+.or:after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.soc {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.soc button {
+  position: relative;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.soc svg {
+  position: absolute;
+  left: 14px;
+  top: 13px;
+  width: 20px;
+  height: 20px;
+}
+.switch {
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.switch button {
+  color: var(--lime);
+  font-size: 14px;
+  margin-left: 6px;
+}
+footer {
+  margin-top: auto;
+  padding: 28px 14px 6px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #666;
+}
+footer button {
+  color: #fff;
+  font-size: 13px;
+}
+.signup .soc {
+  order: 1;
+}
+.signup .or {
+  order: 2;
+  margin: 20px 0;
+}
+.signup form {
+  order: 3;
+}
+.signup .switch {
+  order: 4;
+}
+.login form {
+  order: 1;
+}
+.login .or {
+  order: 2;
+}
+.login .soc {
+  order: 3;
+}
+.login footer {
+  order: 4;
+}
+h1 {
+  order: 0;
+}
+.login .s,
+.login .n,
+.signup .l,
+.signup:not(.step2) .p,
+.setup .nosetup {
+  display: none!important;
+}
+.boot .wrap {
+  display: none;
+}
+#loader {
+  display: none;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid #222;
+  border-top-color: #fff;
+  animation: spin .8s linear infinite;
+}
+.boot #loader {
+  display: block;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+button {
+  position: relative;
+  overflow: hidden;
+}
+#eye {
+  position: absolute;
+}
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: .22;
+  pointer-events: none;
+  transform: scale(0);
+  animation: ripple .55s ease-out forwards;
+}
+@keyframes ripple {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+#theme {
+  position: absolute;
+  top: calc(18px + env(safe-area-inset-top,0px));
+  right: 20px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+}
+#theme svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#theme .sun,
+.light #theme .moon {
+  display: block;
+}
+#theme .moon,
+.light #theme .sun {
+  display: none;
+}
+.boot #theme {
+  display: none;
+}
+.light {
+  color-scheme: light;
+  --line: #e3e3e3;
+  --muted: #6f6f6f;
+  --lime: #3d8a12;
+}
+.light body {
+  background: #fff;
+  color: #111;
+}
+.light #back {
+  background: #f0f0f0;
+}
+.light #back svg {
+  stroke: #111;
+}
+.light .field:focus {
+  border-color: #888;
+}
+.light #btnAuthSubmit {
+  background: #111;
+  color: #fff;
+}
+.light #eye path,
+.light #eye circle {
+  fill: #333;
+}
+.light #eye circle {
+  fill: #fff;
+}
+.light #msg:not(.ok) {
+  color: #d93025;
+}
+.light footer button {
+  color: #111;
+}
+.light #loader {
+  border-color: #eee;
+  border-top-color: #111;
+}
+#gbox {
+  display: flex;
+  justify-content: center;
+  min-height: 44px;
+  color-scheme: light;
+}
+#cont {
+  height: 52px;
+  border-radius: 6px;
+  background: #1d72fe;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.3;
+  padding: 0 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#cont small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  opacity: .8;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.known .soc {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.known #cont {
+  grid-column: 1/-1;
+}
+.known .soc button:not(#cont) {
+  font-size: 14px;
+  width: 100%;
+  min-width: 0;
+}
+.known #btnGoogleAuth {
+  padding-left: 30px;
+}
+.known #gbox {
+  overflow: hidden;
+}
+#theme svg {
+  transition: transform .5s cubic-bezier(.3,1.4,.5,1);
+}
+#theme.spin svg {
+  transform: rotate(360deg);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+</style>
+<script>
+  try {
+    if (localStorage.getItem("theme") === "light") document.documentElement.classList.add("light");
+  } catch (error) {
+    console.warn(error);
+  }
+</script>
+</head>
+<body>
+<div id="loader" role="status" aria-label="Loading"></div>
+<button type="button" id="theme" aria-label="Change theme">
+<svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+<svg class="moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+</button>
+<div class="wrap">
+<button type="button" id="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+<main class="signup">
+  <h1 id="title">Get your free account</h1>
+  <div class="soc nosetup">
+    <button type="button" id="cont" hidden><span></span><small></small></button>
+    <button type="button" id="btnGoogleAuth"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google</button>
+  </div>
+  <div class="or nosetup">OR</div>
+  <form id="authForm" novalidate>
+    <label class="p n" for="authName">Name</label>
+    <input class="field p n" id="authName" placeholder="Your name" maxlength="32" autocomplete="name">
+    <label class="p n" for="authUsername">Username</label>
+    <input class="field p n" id="authUsername" placeholder="username" maxlength="20" autocapitalize="none" autocomplete="off">
+    <label class="nosetup" for="authEmail"><span class="l">Email</span><span class="s">Email <b>*</b></span></label>
+    <input class="field nosetup" id="authEmail" type="email" placeholder="you@example.com" autocomplete="email">
+    <label class="p nosetup" for="authPassword">Password</label>
+    <span class="pw p nosetup"><input class="field" id="authPassword" type="password" placeholder="Your password" autocomplete="current-password"><button type="button" id="eye" aria-label="Show password"><svg viewBox="0 0 24 24"><path fill="#ccc" d="M12 5C6 5 2.5 10 1.5 12c1 2 4.5 7 10.5 7s9.500-5 10.500-7C21.500 10 18 5 12 5zm0 11a4 4 0 110-8 4 4 0 010 8z"/><circle cx="12" cy="12" r="2" fill="#ccc"/></svg></button></span>
+    <button type="button" id="forgot" class="l nosetup">Forgot Password?</button>
+    <button id="btnAuthSubmit">Continue with Email</button>
+    <p id="msg" role="status"></p>
+  </form>
+  <footer class="l nosetup">Nyktara Chats uses your email only to sign you in. By continuing you agree to our Privacy Policy. <button type="button" id="privacyLink">Learn more</button></footer>
+</main>
+</div>
+<script>
+  document.addEventListener("pointerdown", (event) => {
+    const button = event.target.closest("#btnAuthSubmit, #btnGoogleAuth");
+    if (!button || button.disabled) return;
+    const box = button.getBoundingClientRect();
+    const x = event.clientX - box.left;
+    const y = event.clientY - box.top;
+    const size = 2 * Math.hypot(Math.max(x, box.width - x), Math.max(y, box.height - y));
+    const ripple = document.createElement("span");
+    ripple.className = "ripple";
+    ripple.style.cssText = `width:${size}px;height:${size}px;left:${x - size / 2}px;top:${y - size / 2}px`;
+    button.append(ripple);
+    ripple.onanimationend = () => ripple.remove();
+  });
+
+  document.getElementById("theme").onclick = (event) => {
+    const root = document.documentElement;
+    const button = event.currentTarget;
+    const flip = () => {
+      const light = root.classList.toggle("light");
+      try {
+        localStorage.setItem("theme", light ? "light" : "dark");
+      } catch (error) {
+        console.warn(error);
+      }
+    };
+    button.classList.toggle("spin");
+    if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return flip();
+
+    const box = button.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+
+    document.startViewTransition(flip).ready.then(() => {
+      const size = Math.ceil((radius * 2) / 0.7);
+      const mask = "radial-gradient(circle closest-side, #000 70%, transparent 100%)";
+      const frame = (diameter, left, top) => ({
+        maskImage: mask,
+        webkitMaskImage: mask,
+        maskRepeat: "no-repeat",
+        webkitMaskRepeat: "no-repeat",
+        maskSize: `${diameter}px ${diameter}px`,
+        webkitMaskSize: `${diameter}px ${diameter}px`,
+        maskPosition: `${left}px ${top}px`,
+        webkitMaskPosition: `${left}px ${top}px`
+      });
+      root.animate([frame(0, x, y), frame(size, x - size / 2, y - size / 2)], {
+        duration: 600,
+        easing: "ease-in-out",
+        fill: "both",
+        pseudoElement: "::view-transition-new(root)"
+      });
+    });
+  };
+</script>
+
+<script type="module">
+const SDK = "https://www.gstatic.com/firebasejs/12.19.0/firebase-";
+const CHAT_PAGE = "./index.html";
+const GOOGLE_CLIENT_ID = "1055284096143-ea00o5l199nd1g6ovmlgrs4alijl4s64.apps.googleusercontent.com";
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyDZWHHSGkbdN5NLRdBKwecHHf7m2yu5cAk",
+  authDomain: "yuki-820b3.firebaseapp.com",
+  projectId: "yuki-820b3",
+  storageBucket: "yuki-820b3.firebasestorage.app",
+  messagingSenderId: "1055284096143",
+  appId: "1:1055284096143:web:f9463859371eb606db14fa"
+};
+const ERRORS = {
+  "timeout": "No response. Open the hosted link in Chrome or Safari, not a preview or in-app browser.",
+  "auth/operation-not-supported-in-this-environment": "Sign-in does not work here. Open the hosted link in Chrome or Safari.",
+  "auth/too-many-requests": "Too many attempts. Try again later.",
+  "auth/user-disabled": "This account is disabled.",
+  "auth/invalid-email": "Enter a valid email address.",
+  "auth/invalid-credential": "Sign-in rejected. Check your password, or the Google client ID in Firebase.",
+  "auth/unauthorized-domain": "Add this domain in Firebase > Authentication > Authorized domains.",
+  "auth/operation-not-allowed": "Enable this sign-in method in Firebase Authentication.",
+  "auth/popup-blocked": "Popup blocked. Allow popups and try again.",
+  "auth/popup-closed-by-user": "Google sign-in cancelled.",
+  "auth/network-request-failed": "Network error. Check your connection."
+};
+
+const $ = (id) => document.getElementById(id);
+const main = document.querySelector("main");
+const buttons = ["btnGoogleAuth", "btnAuthSubmit"].map($);
+const isHosted = /^https?:$/.test(location.protocol);
+
+let setupMode = false;
+let onSetupBack = () => {};
+let Auth, Store, auth, db;
+
+function say(text, ok) {
+  $("msg").textContent = text;
+  $("msg").className = ok ? "ok" : "";
+}
+
+function setBusy(busy) {
+  buttons.forEach((button) => (button.disabled = busy));
+}
+
+async function run(task) {
+  if (!isHosted) return say("This file is opened locally. Host it (https) to sign in.");
+  setBusy(true);
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject({ code: "timeout" }), 30000);
+  });
+  try {
+    await Promise.race([task(), timeout]);
+  } catch (error) {
+    console.error(error);
+    const fallback = error.message === "TAKEN" ? "Username already taken." : "Failed: " + (error.code || error.message);
+    say(ERRORS[error.code] || fallback);
+  } finally {
+    clearTimeout(timer);
+    setBusy(false);
+  }
+}
+
+function showLogin() {
+  main.className = "login" + (main.classList.contains("known") ? " known" : "");
+  $("title").textContent = "Log in to Nyktara";
+  $("btnAuthSubmit").textContent = "Login";
+  $("authPassword").autocomplete = "current-password";
+  $("back").style.display = "none";
+  say("");
+}
+
+function reveal() {
+  document.documentElement.classList.remove("boot");
+  clearTimeout(bootTimer);
+}
+
+const bootTimer = setTimeout(reveal, 8000);
+if (!isHosted) reveal();
+showLogin();
+
+$("back").onclick = () => history.back();
+addEventListener("popstate", () => (setupMode ? onSetupBack() : showLogin()));
+
+$("eye").onclick = () => {
+  const input = $("authPassword");
+  input.type = input.type === "password" ? "text" : "password";
+  $("eye").style.opacity = input.type === "text" ? 0.5 : 1;
+};
+
+$("privacyLink").onclick = () => location.assign("./privacy.html");
+$("authForm").onsubmit = (event) => event.preventDefault();
+
+function openChat(uid) {
+  const hops = JSON.parse(sessionStorage.getItem("hops") || "[]").filter((time) => Date.now() - time < 30000);
+  if (hops.length >= 3) {
+    reveal();
+    say("Could not open the chat. Reload the page.");
+    return;
+  }
+  sessionStorage.setItem("hops", JSON.stringify([...hops, Date.now()]));
+  localStorage.setItem("ready", uid);
+  location.replace(CHAT_PAGE);
+}
+
+function setupProfile(user, firestoreReady) {
+  setupMode = true;
+  main.className = "signup step2 setup";
+  $("back").style.display = "";
+  $("title").textContent = "Set up your profile";
+  reveal();
+  history.pushState({ v: "setup" }, "");
+
+  onSetupBack = () => run(async () => {
+    if (user.isAnonymous) await Auth.deleteUser(user).catch(() => Auth.signOut(auth));
+    else await Auth.signOut(auth);
+    location.reload();
+  });
+
+  $("authName").value = user.displayName || "";
+  $("authUsername").value = (user.email || "").split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, "_").slice(0, 20);
+  $("btnAuthSubmit").textContent = "Done";
+  say("Choose a name and username", true);
+
+  $("authForm").onsubmit = (event) => {
+    event.preventDefault();
+    const name = $("authName").value.trim();
+    const username = $("authUsername").value.trim().toLowerCase().replace(/^@/, "");
+    if (!name) return say("Enter your name.");
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) return say("Username: 3-20 characters (a-z, 0-9, _).");
+
+    run(async () => {
+      await firestoreReady;
+      await Store.runTransaction(db, async (transaction) => {
+        const usernameRef = Store.doc(db, "usernames", username);
+        if ((await transaction.get(usernameRef)).exists()) throw new Error("TAKEN");
+        transaction.set(usernameRef, { uid: user.uid, at: Store.serverTimestamp() });
+        transaction.set(Store.doc(db, "users", user.uid), {
+          username,
+          display: name,
+          email: user.email || "",
+          isGuest: user.isAnonymous,
+          createdAt: Store.serverTimestamp(),
+          lastSeen: Store.serverTimestamp(),
+          emailVerified: user.emailVerified
+        });
+      });
+      openChat(user.uid);
+    });
+  };
+}
+
+try {
+  const firestoreModule = import(SDK + "firestore-lite.js");
+  const [appModule, authModule] = await Promise.all([import(SDK + "app.js"), import(SDK + "auth.js")]);
+  Auth = authModule;
+
+  const app = appModule.initializeApp(FIREBASE_CONFIG);
+  auth = Auth.initializeAuth(app, {
+    persistence: [Auth.indexedDBLocalPersistence, Auth.browserLocalPersistence]
+  });
+
+  const firestoreReady = firestoreModule.then((module) => {
+    Store = module;
+    db = module.getFirestore(app);
+  });
+  firestoreReady.catch((error) => {
+    console.error(error);
+    say("Could not connect. Reload the page.");
+  });
+
+  Auth.onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      localStorage.removeItem("ready");
+      reveal();
+      return;
+    }
+    if (!user.isAnonymous && !user.emailVerified) {
+      reveal();
+      return;
+    }
+    if (user.providerData?.some((item) => item.providerId === "google.com")) {
+      localStorage.setItem("last", JSON.stringify({ name: user.displayName, email: user.email }));
+    }
+    if (localStorage.getItem("ready") === user.uid) return openChat(user.uid);
+
+    try {
+      await firestoreReady;
+      const profile = await Store.getDoc(Store.doc(db, "users", user.uid));
+      if (profile.exists() && profile.data().username) openChat(user.uid);
+      else setupProfile(user, firestoreReady);
+    } catch (error) {
+      console.error(error);
+      reveal();
+      say("Could not connect. Check your internet and reload.");
+    }
+  });
+
+  const signInWithGoogle = (idToken) =>
+    run(() => Auth.signInWithCredential(auth, Auth.GoogleAuthProvider.credential(idToken)));
+
+  const randomHex = () =>
+    [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+
+  const redirectToGoogle = (email) => {
+    const state = randomHex();
+    const nonce = randomHex();
+    sessionStorage.setItem("oauth", JSON.stringify({ state, nonce }));
+    location.assign("https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({
+      client_id: GOOGLE_CLIENT_ID,
+      redirect_uri: location.origin + "/login.html",
+      response_type: "id_token",
+      scope: "openid email profile",
+      ...(typeof email === "string" ? { login_hint: email } : { prompt: "select_account" }),
+      state,
+      nonce
+    }));
+  };
+
+  $("btnGoogleAuth").onclick = () => {
+    if (!window.google?.accounts?.id || !("IdentityCredential" in window)) return redirectToGoogle();
+    say("");
+    google.accounts.id.initialize({
+      client_id: GOOGLE_CLIENT_ID,
+      use_fedcm_for_prompt: true,
+      callback: (response) => signInWithGoogle(response.credential)
+    });
+    google.accounts.id.prompt((notice) => {
+      if (notice.isSkippedMoment()) redirectToGoogle();
+    });
+  };
+
+  let last = null;
+  try {
+    last = JSON.parse(localStorage.getItem("last"));
+  } catch (error) {
+    console.warn(error);
+  }
+  if (last?.email) {
+    main.classList.add("known");
+    $("cont").hidden = false;
+    $("cont").querySelector("span").textContent = "Continue as " + (last.name || "you");
+    $("cont").querySelector("small").textContent = last.email;
+    $("cont").onclick = () => redirectToGoogle(last.email);
+    $("btnGoogleAuth").lastChild.textContent = "Google";
+  }
+
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.has("id_token") || hash.has("error")) {
+    const saved = JSON.parse(sessionStorage.getItem("oauth") || "{}");
+    sessionStorage.removeItem("oauth");
+    history.replaceState(null, "", location.pathname);
+
+    const idToken = hash.get("id_token");
+    let nonce;
+    try {
+      nonce = JSON.parse(atob(idToken.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).nonce;
+    } catch (error) {
+      console.warn(error);
+    }
+    if (idToken && saved.state === hash.get("state") && saved.nonce === nonce) signInWithGoogle(idToken);
+    else say("Google sign-in cancelled.");
+  }
+
+  const validEmail = () => $("authEmail").value.trim() && $("authEmail").checkValidity();
+
+  $("forgot").onclick = () => {
+    if (!validEmail()) return say("Enter your email first.");
+    run(async () => {
+      await Auth.sendPasswordResetEmail(auth, $("authEmail").value.trim());
+      say("If this account exists, a reset link was sent.", true);
+    });
+  };
+
+  $("authForm").onsubmit = (event) => {
+    event.preventDefault();
+    const email = $("authEmail").value.trim().toLowerCase();
+    const password = $("authPassword").value;
+    if (!validEmail()) return say("Enter a valid email address.");
+    if (password.length < 6) return say("Password must be at least 6 characters.");
+
+    run(async () => {
+      const { user } = await Auth.signInWithEmailAndPassword(auth, email, password);
+      if (user.emailVerified) return;
+      await Auth.sendEmailVerification(user).catch(() => {});
+      await Auth.signOut(auth);
+      say("Verify your email first. Check your inbox.");
+    });
+  };
+} catch (error) {
+  console.error(error);
+  reveal();
+  say("Could not connect. Check your internet and reload.");
+}
+</script>
+</body>
+</html>
