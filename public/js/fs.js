@@ -167,7 +167,7 @@ export function onSnapshot(r, ...args) {
   const [next, error] = args.filter(a => typeof a === "function");
   let busy = false, last, prev = new Map(), docs, full = false;
   const pending = new Set();
-  const incremental = !isDoc(r) && r.orderBy && !r.where?.length && !r.after;
+  const incremental = !isDoc(r) && r.orderBy && !r.after;
   const l = { r, target: targetOf(r), async run(paths) {
     paths?.length ? paths.forEach(p => pending.add(p)) : (full = true);
     if (busy) return;
