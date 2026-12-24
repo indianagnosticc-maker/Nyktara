@@ -39,10 +39,32 @@ const field = f => {
   return `json_extract(data,'$.${f}${f === "at" ? ".__ts" : ""}')`;
 };
 
+let indexed = false;
+async function ensureIndex(env) {
+  if (indexed) return;
+  await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS members(uid TEXT NOT NULL, path TEXT NOT NULL, PRIMARY KEY(uid, path))"),
+    env.DB.prepare("CREATE INDEX IF NOT EXISTS members_path ON members(path)")
+  ]);
+  if (!(await row(env, "_mig/members")).data) {
+    await env.DB.batch([
+      env.DB.prepare("INSERT OR IGNORE INTO members SELECT je.value, docs.path FROM docs JOIN json_each(docs.data, '$.users') je"),
+      env.DB.prepare("INSERT OR IGNORE INTO members SELECT je.value, docs.path FROM docs JOIN json_each(docs.data, '$.members') je"),
+      env.DB.prepare("INSERT OR IGNORE INTO docs VALUES(?,?,?,?)").bind("_mig/members", "_mig", "{}", 1)
+    ]);
+  }
+  indexed = true;
+}
+
 async function query(env, user, q) {
-  let sql = "SELECT path, data, ver FROM docs WHERE parent=?";
+  let sql = "SELECT docs.path, docs.data, docs.ver FROM docs WHERE docs.parent=?";
   const args = [q.parent];
   for (const [f, op, v] of q.where || []) {
+    if (op === "array-contains" && (f === "users" || f === "members")) {
+      sql = sql.replace(" FROM docs WHERE", " FROM docs JOIN members ON members.path = docs.path AND members.uid = ? WHERE");
+      args.unshift(v);
+      continue;
+    }
     if (op === "array-contains") { field(f); sql += ` AND EXISTS(SELECT 1 FROM json_each(data,'$.${f}') WHERE value=?)`; }
     else if (["==", ">=", "<="].includes(op)) sql += ` AND ${field(f)} ${op === "==" ? "=" : op} ?`;
     else throw new Error("bad operator");
@@ -110,6 +132,9 @@ async function commit(env, user, writes, reads = []) {
     for (const m of [old, next].flatMap(d => [...(d?.users || []), ...(d?.members || [])])) mine.add(parentOf(w.path) + "#" + m);
   }
   for (const [path, data] of cache) {
+    stmts.push(env.DB.prepare("DELETE FROM members WHERE path=?").bind(path));
+    for (const uid of new Set([...(data?.users || []), ...(data?.members || [])]))
+      stmts.push(env.DB.prepare("INSERT OR IGNORE INTO members VALUES(?,?)").bind(uid, path));
     stmts.push(data
       ? env.DB.prepare("INSERT INTO docs VALUES(?,?,?,?) ON CONFLICT(path) DO UPDATE SET data=excluded.data, ver=excluded.ver").bind(path, parentOf(path), JSON.stringify(data), Date.now() * 1000 + (Math.random() * 1000 | 0))
       : env.DB.prepare("DELETE FROM docs WHERE path=?").bind(path));
@@ -130,6 +155,7 @@ export async function handleDb(request, env) {
     const t = (request.headers.get("Authorization") || "").slice(7);
     const user = t ? await verify(t) : { uid: null };
     if (user.uid) await migrate(env, t);
+    await ensureIndex(env);
     const b = await request.json();
     if (b.op === "get") {
       const r = await row(env, b.path);

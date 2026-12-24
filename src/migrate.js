@@ -40,6 +40,8 @@ async function friends(env, token) {
     return ["chats/" + r.document.name.split("/").pop(), "chats", JSON.stringify(keep)];
   });
   await env.DB.batch([
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS members(uid TEXT NOT NULL, path TEXT NOT NULL, PRIMARY KEY(uid, path))"),
+    env.DB.prepare("INSERT OR IGNORE INTO members SELECT je.value, json_extract(r.value,'$[0]') FROM json_each(?) r JOIN json_each(json_extract(r.value,'$[2]'),'$.users') je").bind(JSON.stringify(rows)),
     env.DB.prepare("INSERT OR IGNORE INTO docs SELECT json_extract(value,'$[0]'), json_extract(value,'$[1]'), json_extract(value,'$[2]'), ? FROM json_each(?) WHERE true").bind(Date.now() * 1000, JSON.stringify(rows)),
     env.DB.prepare("INSERT OR IGNORE INTO docs VALUES(?,?,?,?)").bind("_mig/" + uid, "_mig", "{}", 1)
   ]);
@@ -76,6 +78,8 @@ async function profiles(env, token) {
   for (let i = 0; i < rows.length; i += 200) {
     stmts.push(env.DB.prepare("INSERT OR REPLACE INTO docs SELECT json_extract(value,'$[0]'), json_extract(value,'$[1]'), json_extract(value,'$[2]'), ? FROM json_each(?)").bind(Date.now() * 1000, JSON.stringify(rows.slice(i, i + 200))));
   }
+  stmts.push(env.DB.prepare("CREATE TABLE IF NOT EXISTS members(uid TEXT NOT NULL, path TEXT NOT NULL, PRIMARY KEY(uid, path))"));
+  stmts.push(env.DB.prepare("INSERT OR IGNORE INTO members SELECT je.value, json_extract(r.value,'$[0]') FROM json_each(?) r JOIN json_each(json_extract(r.value,'$[2]'),'$.members') je").bind(JSON.stringify(rows)));
   stmts.push(env.DB.prepare("INSERT OR REPLACE INTO docs VALUES(?,?,?,?)").bind(MARK, "appSettings", JSON.stringify({ users: users.length, groups: groups.length }), 1));
   await env.DB.batch(stmts);
   done = true;
