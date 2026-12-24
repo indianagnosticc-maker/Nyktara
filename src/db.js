@@ -121,7 +121,7 @@ async function commit(env, user, writes, reads = []) {
 const migrated = new Set();
 const hub = env => env.HUB.get(env.HUB.idFromName("main"));
 
-export async function handleDb(request, env) {
+export async function handleDb(request, env, ctx) {
   try {
     const url = new URL(request.url);
     if (url.pathname === "/api/live") {
@@ -142,10 +142,14 @@ export async function handleDb(request, env) {
       let docs = await query(env, user, b);
       // home screen: purani chats ke last message bhi laao, "No messages yet" na dikhe
       if (b.parent === "chats" && user.uid && docs.some(d => !d.data.lastMsg)) {
-        for (const d of docs.filter(d => !d.data.lastMsg).slice(0, 60)) {
-          try { await oldMessages(env, t, d.path + "/messages"); } catch (e) { console.error("oldMessages", d.path, e); }
-        }
-        docs = await query(env, user, b);
+        const todo = docs.filter(d => !d.data.lastMsg).slice(0, 60);
+        const job = (async () => {
+          for (const d of todo) {
+            try { await oldMessages(env, t, d.path + "/messages"); } catch (e) { console.error("oldMessages", d.path, e); }
+          }
+          await hub(env).changed(todo.flatMap(d => [d.path, "chats#" + user.uid]));
+        })();
+        if (ctx?.waitUntil) ctx.waitUntil(job); else await job;
       }
       return json(200, { docs });
     }

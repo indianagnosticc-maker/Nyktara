@@ -65,7 +65,6 @@ const cset = (k, v) => { if (Array.isArray(v) && !v.length) return; try { const 
 const qkey = q => JSON.stringify([q.path, enc(q.where), q.orderBy, q.limit, enc(q.after)]);
 
 export async function getDoc(r, fresh) {
-  if (!fresh && cage("doc:" + r.path) < 120000) { const c = cget("doc:" + r.path); if (c) return snap(r.path, c.data, c.ver); }
   try {
     const x = await api({ op: "get", path: r.path });
     cset("doc:" + r.path, x);
@@ -77,7 +76,6 @@ export async function getDoc(r, fresh) {
   }
 }
 export async function getDocs(q) {
-  if (cage("q:" + qkey(q)) < 120000) { const c = cget("q:" + qkey(q)); if (c?.length) return list(c); }
   let after = q.after;
   if (after?.data && q.orderBy) after = after.data()[q.orderBy[0]];
   try {
@@ -180,7 +178,7 @@ export function onSnapshot(r, ...args) {
         const changed = [...pending], all = full;
         pending.clear();
         full = false;
-        if (all && !changed.length && !force && docs && Date.now() < (l.freshUntil || 0)) continue;
+        
         const s = isDoc(r) ? await getDoc(r) : (incremental && docs && !all && await delta(r, docs, changed)) || await getDocs(r);
         docs = s.docs;
         const sig = JSON.stringify(s.docs ? s.docs.map(d => [d.path, d.ver]) : [s.ver]);

@@ -4,12 +4,12 @@ import { handleDb } from "./db.js";
 export { Hub } from "./db.js";
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const p = url.pathname;
 
     if (p === "/api/db" || p === "/api/live") {
-      return handleDb(request, env);
+      return handleDb(request, env, ctx);
     }
 
     if (p === "/api/yuki") {
