@@ -175,7 +175,8 @@ export class Hub extends DurableObject {
   // client: {token, targets:[doc ya collection path]}
   async webSocketMessage(ws, msg) {
     try {
-      const { token, targets } = JSON.parse(msg);
+      const { token, targets, ping } = JSON.parse(msg);
+      if (ping) return;
       const user = await verify(token), get = getter(this.env), ok = [];
       for (const t of targets.slice(0, 100)) {
         const [path, owner] = t.split("#");
