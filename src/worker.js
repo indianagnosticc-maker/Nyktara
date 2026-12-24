@@ -1,10 +1,16 @@
 import { handleYuki, json } from "./yuki.js";
 import { handleCoco } from "./coco.js";
+import { handleDb } from "./db.js";
+export { Hub } from "./db.js";
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const p = url.pathname;
+
+    if (p === "/api/db" || p === "/api/live") {
+      return handleDb(request, env);
+    }
 
     if (p === "/api/yuki") {
       if (request.method !== "POST") {

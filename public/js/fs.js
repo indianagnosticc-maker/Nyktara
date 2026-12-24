@@ -1,0 +1,157 @@
+// Firestore jaisa chhota client: data Cloudflare D1 se, login Firebase Auth se.
+import { getApp } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+
+export class Timestamp {
+  constructor(ms) { this.ms = ms; this.seconds = Math.floor(ms / 1000); this.nanoseconds = (ms % 1000) * 1e6; }
+  static now() { return new Timestamp(Date.now()); }
+  static fromMillis(ms) { return new Timestamp(ms); }
+  static fromDate(d) { return new Timestamp(d.getTime()); }
+  toMillis() { return this.ms; }
+  toDate() { return new Date(this.ms); }
+  toJSON() { return { __ts: this.ms }; }
+}
+const enc = v => v instanceof Date ? { __ts: v.getTime() } : v instanceof Timestamp ? v.toJSON()
+  : Array.isArray(v) ? v.map(enc) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).filter(e => e[1] !== undefined).map(([k, x]) => [k, enc(x)])) : v;
+const dec = v => v?.__ts !== undefined ? new Timestamp(v.__ts) : Array.isArray(v) ? v.map(dec)
+  : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, dec(x)])) : v;
+
+async function token() {
+  const auth = getAuth(getApp());
+  await auth.authStateReady();
+  return auth.currentUser ? auth.currentUser.getIdToken() : "";
+}
+async function api(body) {
+  const res = await fetch("/api/db", { method: "POST", headers: { Authorization: "Bearer " + await token() }, body: JSON.stringify(body) });
+  const out = await res.json();
+  if (!res.ok) throw Object.assign(new Error(out.error), { code: res.status === 403 ? "permission-denied" : res.status === 409 ? "aborted" : "unavailable" });
+  return out;
+}
+
+export const getFirestore = () => ({ path: "" });
+export const initializeFirestore = getFirestore;
+export const persistentLocalCache = () => ({});
+export const persistentMultipleTabManager = () => ({});
+const ref = path => ({ path, id: path.split("/").pop() });
+const join = (base, parts) => [base.path, ...parts].filter(Boolean).join("/");
+export const collection = (base, ...p) => ref(join(base, p));
+export const doc = (base, ...p) => ref(join(base, p.length ? p : [crypto.randomUUID().replace(/-/g, "")]));
+export const where = (...w) => ({ where: w });
+export const orderBy = (f, d = "asc") => ({ orderBy: [f, d] });
+export const limit = n => ({ limit: n });
+export const startAfter = v => ({ after: v });
+export const query = (base, ...parts) => {
+  const q = { path: base.path, where: [...(base.where || [])], orderBy: base.orderBy, limit: base.limit, after: base.after };
+  for (const p of parts) p.where ? q.where.push(p.where) : Object.assign(q, p);
+  return q;
+};
+export const serverTimestamp = () => ({ __t: "ts" });
+export const increment = n => ({ __t: "inc", n });
+export const deleteField = () => ({ __t: "del" });
+
+const isDoc = r => r.path.split("/").length % 2 === 0;
+const meta = { fromCache: false, hasPendingWrites: false };
+const snap = (path, data, ver) => ({ ...ref(path), ref: ref(path), ver, metadata: meta, exists: () => !!data, data: () => data ? dec(data) : undefined });
+const list = docs => {
+  const all = docs.map(d => snap(d.path, d.data, d.ver));
+  return { docs: all, size: all.length, empty: !all.length, metadata: meta, forEach: f => all.forEach(f) };
+};
+export async function getDoc(r) {
+  const x = await api({ op: "get", path: r.path });
+  return snap(r.path, x.data, x.ver);
+}
+export async function getDocs(q) {
+  let after = q.after;
+  if (after?.data && q.orderBy) after = after.data()[q.orderBy[0]];
+  return list((await api({ op: "query", parent: q.path, where: enc(q.where), orderBy: q.orderBy, limit: q.limit, after: enc(after) })).docs);
+}
+export async function getCountFromServer(q) {
+  const { size } = await getDocs(q);
+  return { data: () => ({ count: size }) };
+}
+
+async function commit(writes, reads) {
+  for (let i = 0; ; i++) {
+    try { await api({ op: "commit", writes, reads }); break; }
+    catch (e) { if (e.code !== "aborted" || reads || i > 4) throw e; }
+  }
+  refresh(writes.flatMap(w => [w.path, w.path.slice(0, w.path.lastIndexOf("/"))]));
+}
+const W = {
+  set: (r, data, o) => ({ type: "set", path: r.path, data: enc(data), merge: !!(o?.merge || o?.mergeFields) }),
+  update: (r, data) => ({ type: "update", path: r.path, data: enc(data) }),
+  delete: r => ({ type: "delete", path: r.path })
+};
+export const setDoc = (r, d, o) => commit([W.set(r, d, o)]);
+export const updateDoc = (r, d) => commit([W.update(r, d)]);
+export const deleteDoc = r => commit([W.delete(r)]);
+export async function addDoc(c, d) { const r = doc(c); await setDoc(r, d); return r; }
+const collector = writes => {
+  const t = {};
+  for (const k in W) t[k] = (...a) => (writes.push(W[k](...a)), t);
+  return t;
+};
+export function writeBatch() {
+  const writes = [];
+  return Object.assign(collector(writes), { commit: () => commit(writes) });
+}
+export async function runTransaction(_, fn) {
+  for (let i = 0; ; i++) {
+    const writes = [], reads = [], t = collector(writes);
+    t.get = async r => { const s = await getDoc(r); reads.push({ path: r.path, ver: s.ver }); return s; };
+    const result = await fn(t);
+    try { await commit(writes, reads); return result; }
+    catch (e) { if (e.code !== "aborted" || i > 4) throw e; }
+  }
+}
+
+const listeners = new Set();
+let ws, timer;
+function targetOf(r) {
+  const mine = r.where?.find(w => w[1] === "array-contains");
+  return mine ? r.path + "#" + mine[2] : r.path;
+}
+function refresh(paths) { for (const l of listeners) if (!paths || paths.includes(l.r.path)) l.run(); }
+async function subscribe() {
+  if (ws?.readyState === 1) ws.send(JSON.stringify({ token: await token(), targets: [...new Set([...listeners].map(l => l.target))] }));
+}
+function connect() {
+  if (ws && ws.readyState < 2) return subscribe();
+  ws = new WebSocket(location.origin.replace(/^http/, "ws") + "/api/live");
+  ws.onopen = async () => { await subscribe(); refresh(); };
+  ws.onmessage = e => { const { changed } = JSON.parse(e.data); for (const l of listeners) if (changed.includes(l.target)) l.run(); };
+  ws.onclose = () => { clearTimeout(timer); if (listeners.size) timer = setTimeout(connect, 3000); };
+}
+export function onSnapshot(r, ...args) {
+  const [next, error] = args.filter(a => typeof a === "function");
+  let busy = false, again = false, last, prev = new Map();
+  const l = { r, target: targetOf(r), async run() {
+    if (busy) return void (again = true);
+    busy = true;
+    try {
+      do {
+        again = false;
+        const s = isDoc(r) ? await getDoc(r) : await getDocs(r);
+        const sig = JSON.stringify(s.docs ? s.docs.map(d => [d.path, d.ver]) : [s.ver]);
+        if (sig === last || !listeners.has(l)) continue;
+        last = sig;
+        if (s.docs) {
+          const now = new Map(s.docs.map((d, i) => [d.path, { d, i }])), changes = [];
+          for (const [p, { d, i }] of prev) if (!now.has(p)) changes.push({ type: "removed", doc: d, oldIndex: i, newIndex: -1 });
+          for (const [p, { d, i }] of now) {
+            const o = prev.get(p);
+            if (!o || o.d.ver !== d.ver) changes.push({ type: o ? "modified" : "added", doc: d, oldIndex: o ? o.i : -1, newIndex: i });
+          }
+          prev = now;
+          s.docChanges = () => changes;
+        }
+        try { next(s); } catch (e) { console.error(e); }
+      } while (again);
+    } catch (e) { error ? error(e) : console.warn(e); }
+    busy = false;
+  } };
+  listeners.add(l);
+  l.run();
+  connect();
+  return () => { listeners.delete(l); subscribe(); };
+}

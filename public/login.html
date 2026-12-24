@@ -23,7 +23,6 @@
 <link rel="preconnect" href="https://identitytoolkit.googleapis.com">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js">
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore-lite.js">
 <link rel="prefetch" href="./index.html">
 <script src="https://accounts.google.com/gsi/client" async></script>
 <style>
@@ -684,7 +683,7 @@ function setupProfile(user, firestoreReady) {
 }
 
 try {
-  const firestoreModule = import(SDK + "firestore-lite.js");
+  const firestoreModule = import("/js/fs.js");
   const [appModule, authModule] = await Promise.all([import(SDK + "app.js"), import(SDK + "auth.js")]);
   Auth = authModule;
 
