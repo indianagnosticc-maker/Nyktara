@@ -27,7 +27,7 @@ export async function handleYuki(request, env) {
               (m.role === "user" || m.role === "assistant") &&
               typeof m.content === "string"
           )
-          .slice(-40)
+          .slice(-20)
       : [];
 
     const askGroq = (model) => fetch(
@@ -172,7 +172,7 @@ Remember: you are BoBo. Cute, Hinglish, dost jaisi. No Devanagari, almost no emo
     );
 
     let response = await askGroq("openai/gpt-oss-20b");
-    if (response.status === 429) response = await askGroq("llama-3.1-8b-instant");
+    if (response.status === 429) response = await askGroq("openai/gpt-oss-120b");
     const data = await response.json();
 
     if (!response.ok) {
