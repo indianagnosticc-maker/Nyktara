@@ -40,8 +40,6 @@ async function friends(env, token) {
     return ["chats/" + r.document.name.split("/").pop(), "chats", JSON.stringify(keep)];
   });
   await env.DB.batch([
-    env.DB.prepare("CREATE TABLE IF NOT EXISTS members(uid TEXT NOT NULL, path TEXT NOT NULL, PRIMARY KEY(uid, path))"),
-    env.DB.prepare("INSERT OR IGNORE INTO members SELECT je.value, json_extract(r.value,'$[0]') FROM json_each(?) r JOIN json_each(json_extract(r.value,'$[2]'),'$.users') je").bind(JSON.stringify(rows)),
     env.DB.prepare("INSERT OR IGNORE INTO docs SELECT json_extract(value,'$[0]'), json_extract(value,'$[1]'), json_extract(value,'$[2]'), ? FROM json_each(?) WHERE true").bind(Date.now() * 1000, JSON.stringify(rows)),
     env.DB.prepare("INSERT OR IGNORE INTO docs VALUES(?,?,?,?)").bind("_mig/" + uid, "_mig", "{}", 1)
   ]);
@@ -49,8 +47,8 @@ async function friends(env, token) {
 }
 
 export async function migrate(env, token) {
-  try { await profiles(env, token); } catch (e) { console.error("migrate profiles", e); }
-  try { await friends(env, token); } catch (e) { console.error("migrate friends", e); }
+  await profiles(env, token);
+  await friends(env, token);
 }
 
 async function profiles(env, token) {
@@ -78,9 +76,44 @@ async function profiles(env, token) {
   for (let i = 0; i < rows.length; i += 200) {
     stmts.push(env.DB.prepare("INSERT OR REPLACE INTO docs SELECT json_extract(value,'$[0]'), json_extract(value,'$[1]'), json_extract(value,'$[2]'), ? FROM json_each(?)").bind(Date.now() * 1000, JSON.stringify(rows.slice(i, i + 200))));
   }
-  stmts.push(env.DB.prepare("CREATE TABLE IF NOT EXISTS members(uid TEXT NOT NULL, path TEXT NOT NULL, PRIMARY KEY(uid, path))"));
-  stmts.push(env.DB.prepare("INSERT OR IGNORE INTO members SELECT je.value, json_extract(r.value,'$[0]') FROM json_each(?) r JOIN json_each(json_extract(r.value,'$[2]'),'$.members') je").bind(JSON.stringify(rows)));
   stmts.push(env.DB.prepare("INSERT OR REPLACE INTO docs VALUES(?,?,?,?)").bind(MARK, "appSettings", JSON.stringify({ users: users.length, groups: groups.length }), 1));
   await env.DB.batch(stmts);
   done = true;
+}
+
+// Chat pehli baar khulne par uske purane messages ek baar Firestore se laao.
+export async function oldMessages(env, token, parent) {
+  const m = /^chats\/([^/]+)\/messages$/.exec(parent || "");
+  if (!m) return;
+  const mark = "_mig/m_" + m[1];
+  if (await env.DB.prepare("SELECT 1 FROM docs WHERE path=?").bind(mark).first()) return;
+  // pehle mark lagao, taaki ek saath aayi requests dobara import na karein
+  const lock = await env.DB.prepare("INSERT OR IGNORE INTO docs VALUES(?,?,?,?)").bind(mark, "_mig", "{}", 1).run();
+  if (!lock.meta.changes) return;
+  try {
+    const rows = [];
+    let page = "", last;
+    for (let i = 0; i < 30; i++) {
+      const res = await fetch(`${BASE}${parent}?pageSize=300&pageToken=${page}`, { headers: { Authorization: "Bearer " + token } });
+      if (!res.ok) throw new Error(`import failed: messages ${res.status}`);
+      const body = await res.json();
+      for (const d of body.documents || []) {
+        const data = fields(d.fields);
+        if (data.at?.__ts > (last?.at.__ts || 0)) last = data;
+        rows.push([parent + "/" + d.name.split("/").pop(), parent, JSON.stringify(data)]);
+      }
+      page = body.nextPageToken || "";
+      if (!page) break;
+    }
+    const stmts = [];
+    for (let i = 0; i < rows.length; i += 500) {
+      stmts.push(env.DB.prepare("INSERT OR IGNORE INTO docs SELECT json_extract(value,'$[0]'), json_extract(value,'$[1]'), json_extract(value,'$[2]'), ? FROM json_each(?) WHERE true").bind(Date.now() * 1000, JSON.stringify(rows.slice(i, i + 500))));
+    }
+    // list me "No messages yet" ki jagah aakhri message
+    if (last) stmts.push(env.DB.prepare("UPDATE docs SET data=json_set(data,'$.lastMsg',?,'$.lastMsgBy',?), ver=ver+1 WHERE path=? AND json_extract(data,'$.lastMsg') IS NULL").bind(String(last.text || "").slice(0, 80), last.by || "", "chats/" + m[1]));
+    if (stmts.length) await env.DB.batch(stmts);
+  } catch (e) {
+    await env.DB.prepare("DELETE FROM docs WHERE path=?").bind(mark).run();
+    throw e;
+  }
 }
