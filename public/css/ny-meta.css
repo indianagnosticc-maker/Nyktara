@@ -167,3 +167,4 @@ svg { shape-rendering:geometricPrecision; }
 .chat-message-row .msg-bubble{animation:none!important;transform:none}
 #screenInbox #appHeader{border-bottom:1px solid rgba(128,128,128,.18)!important}
 .chat-message-row .msg-bubble,.chat-message-row .msg-text{animation:none!important;transition:none!important;transform:none!important}
+.chat-message-row .msg-bubble{border-radius:18px!important;transition:none!important}
