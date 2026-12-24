@@ -1450,7 +1450,6 @@ function renderMessagesNow(chatId, items) {
         if (row.classList.contains('is-mine')) addedMine = true;
         else {
           addedPeerCount++; firstPeerRow = firstPeerRow || row;
-          if (!initial) row.__incoming = true;
         }
       }
       if (initial) frag.appendChild(row); else anchor.after(row);
@@ -1488,10 +1487,10 @@ function renderMessagesNow(chatId, items) {
     requestAnimationFrame(() => window.__nyChatJump?.scrollToBottom(false));
     window.__nyChatJump?.setUnreadCount(0);
   } else if (addedNew) {
-    // Treat incoming messages exactly like sent messages: slide the chat
-    // viewport and existing bubbles upward as the new message arrives.
+    // sent messages slide up; incoming ones just show, with no animation at all
     window.__nyChatJump?.setUnreadCount(0);
-    window.__nyChatJump?.scrollToBottom(true);
+    if (!addedMine) $('messagesContainer').getAnimations({ subtree: true }).forEach(a => { if (a.id === 'ny-slide') a.cancel(); });
+    window.__nyChatJump?.scrollToBottom(addedMine);
   }
   updateSeenIndicator();
 }
@@ -3140,15 +3139,11 @@ window.__nyChatJump = (function(){
     remember();
     d = Math.min(d, box.clientHeight);
     d = Math.max(d, 0);
-    // a new incoming row always rises from below the chat's edge, even when the typing dots left little to scroll
-    const incoming = new Set([...box.children].filter(el => el.__incoming));
-    incoming.forEach(el => { el.__incoming = false; });
     // a row added while a slide is running must join it, or the sliding rows overlap it
     const sliding = [...box.children].some(el => el.getAnimations().some(a => a.id === 'ny-slide' && a.playState === 'running'));
     // restarting a running slide midway jerks the screen: only restart if there is movement or a row to join
     const joining = sliding && [...box.children].slice(-30).some(el => el.id !== 'typingIndicator' && el.offsetHeight && !known.has(el));
-    const fresh = [...incoming].length > 0;
-    if ((d < 1 && !joining && !(sliding && fresh)) || document.documentElement.getAttribute('data-p-rm') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if ((d < 1 && !joining) || document.documentElement.getAttribute('data-p-rm') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const view = box.getBoundingClientRect();
     const els = [...box.children].slice(-30).filter(el => el.id !== 'typingIndicator').filter(el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > view.top - d && r.top < view.bottom + d; });
     let carry = 0;
@@ -3164,7 +3159,6 @@ window.__nyChatJump = (function(){
     els.forEach(el => {
       el.getAnimations().forEach(a => { if (a.id === 'ny-slide') a.cancel(); });
       const at = d + (own.has(el) ? own.get(el) : carry);
-      // one movement for the whole screen: a new bubble never travels differently from the rest
       const from = at;
       const anim = el.animate([{ translate: '0 ' + from + 'px' }, { translate: '0 0' }],
         { duration: 260, easing: 'cubic-bezier(.33,0,.2,1)', fill: 'backwards' });
