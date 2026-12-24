@@ -23,7 +23,35 @@ async function readAll(col, token) {
   return out;
 }
 
+// Friends list = chats. Har user ke apne chats (bina purane messages) ek baar laao.
+const seen = new Set();
+async function friends(env, token) {
+  const uid = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub;
+  if (seen.has(uid)) return;
+  if (await env.DB.prepare("SELECT 1 FROM docs WHERE path=?").bind("_mig/" + uid).first()) return void seen.add(uid);
+  const res = await fetch(BASE.slice(0, -1) + ":runQuery", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "chats" }], where: { fieldFilter: { field: { fieldPath: "users" }, op: "ARRAY_CONTAINS", value: { stringValue: uid } } } } })
+  });
+  if (!res.ok) throw new Error(`import failed: chats ${res.status}`);
+  const rows = (await res.json()).filter(r => r.document).map(r => {
+    const { lastMsg, lastMsgBy, unread, typing, ...keep } = fields(r.document.fields);
+    return ["chats/" + r.document.name.split("/").pop(), "chats", JSON.stringify(keep)];
+  });
+  await env.DB.batch([
+    env.DB.prepare("INSERT OR IGNORE INTO docs SELECT json_extract(value,'$[0]'), json_extract(value,'$[1]'), json_extract(value,'$[2]'), ? FROM json_each(?) WHERE true").bind(Date.now() * 1000, JSON.stringify(rows)),
+    env.DB.prepare("INSERT OR IGNORE INTO docs VALUES(?,?,?,?)").bind("_mig/" + uid, "_mig", "{}", 1)
+  ]);
+  seen.add(uid);
+}
+
 export async function migrate(env, token) {
+  await profiles(env, token);
+  await friends(env, token);
+}
+
+async function profiles(env, token) {
   if (done) return;
   if (await env.DB.prepare("SELECT 1 FROM docs WHERE path=?").bind(MARK).first()) return void (done = true);
   const users = await readAll("users", token), groups = await readAll("groups", token);
