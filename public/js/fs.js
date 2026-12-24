@@ -61,7 +61,7 @@ const uid = () => { try { return getAuth(getApp()).currentUser?.uid || ""; } cat
 const ckey = k => "nyfs1:" + uid() + ":" + k;
 const cget = k => { try { const v = uid() && localStorage.getItem(ckey(k)); const o = v ? JSON.parse(v) : null; return o && o.t ? o.v : o; } catch { return null; } };
 const cage = k => { try { const v = uid() && localStorage.getItem(ckey(k)); const o = v ? JSON.parse(v) : null; return o?.t ? Date.now() - o.t : Infinity; } catch { return Infinity; } };
-const cset = (k, v) => { try { const t = JSON.stringify({ t: Date.now(), v }); if (uid() && t.length < 400000) localStorage.setItem(ckey(k), t); } catch {} };
+const cset = (k, v) => { if (Array.isArray(v) && !v.length) return; try { const t = JSON.stringify({ t: Date.now(), v }); if (uid() && t.length < 400000) localStorage.setItem(ckey(k), t); } catch {} };
 const qkey = q => JSON.stringify([q.path, enc(q.where), q.orderBy, q.limit, enc(q.after)]);
 
 export async function getDoc(r, fresh) {
@@ -77,7 +77,7 @@ export async function getDoc(r, fresh) {
   }
 }
 export async function getDocs(q) {
-  if (cage("q:" + qkey(q)) < 120000) { const c = cget("q:" + qkey(q)); if (c) return list(c); }
+  if (cage("q:" + qkey(q)) < 120000) { const c = cget("q:" + qkey(q)); if (c?.length) return list(c); }
   let after = q.after;
   if (after?.data && q.orderBy) after = after.data()[q.orderBy[0]];
   try {
@@ -203,7 +203,7 @@ export function onSnapshot(r, ...args) {
   listeners.add(l);
   const cKey = isDoc(r) ? "doc:" + r.path : "q:" + qkey(r);
   const cached = cget(cKey);
-  if (cached && cage(cKey) < 120000) l.freshUntil = Date.now() + (120000 - cage(cKey));
+  if (cached && !(Array.isArray(cached) && !cached.length) && cage(cKey) < 120000) l.freshUntil = Date.now() + (120000 - cage(cKey));
   if (cached) {
     const s = isDoc(r) ? snap(r.path, cached.data, cached.ver) : list(cached);
     docs = s.docs;

@@ -118,6 +118,7 @@ async function commit(env, user, writes, reads = []) {
   return [...cache.keys(), ...mine];
 }
 
+const migrated = new Set();
 const hub = env => env.HUB.get(env.HUB.idFromName("main"));
 
 export async function handleDb(request, env) {
@@ -129,7 +130,7 @@ export async function handleDb(request, env) {
     }
     const t = (request.headers.get("Authorization") || "").slice(7);
     const user = t ? await verify(t) : { uid: null };
-    if (user.uid) await migrate(env, t);
+    if (user.uid && !migrated.has(user.uid)) { await migrate(env, t); migrated.add(user.uid); }
     const b = await request.json();
     if (b.op === "get") {
       const r = await row(env, b.path);
