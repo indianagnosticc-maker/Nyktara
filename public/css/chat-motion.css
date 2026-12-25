@@ -6,4 +6,3 @@
 /* no CSS re-pop on re-render (blink); JS animates only new messages */
 #messagesContainer .chat-message-row:not(.flash) .msg-bubble{animation:none!important}
 #messagesContainer .chat-message-row.no-anim{animation:none!important}
-#messagesContainer .ny-leaving{pointer-events:none;overflow:hidden;contain:none!important}

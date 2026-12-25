@@ -13,13 +13,17 @@ if(list&&dock&&window.ResizeObserver){
   }).observe(dock);
 }
 
-/* deleted message: fade and collapse instead of vanishing */
-window.__nyLeave=function(row){
-  if(!row.animate||!row.offsetHeight||reduced()){row.remove();return}
-  var h=row.offsetHeight,mb=getComputedStyle(row).marginBottom;
-  row.classList.add("ny-leaving");
-  var a=row.animate([{height:h+"px",marginBottom:mb,opacity:1},{height:"0px",marginBottom:"0px",opacity:0}],{duration:220,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
-  a.onfinish=a.oncancel=function(){row.remove()};
+window.__nyGlide=function(box){
+  if(reduced())return;
+  var rows=[].slice.call(box.querySelectorAll(".chat-message-row")),tops=new Map(rows.map(function(r){return[r,r.getBoundingClientRect().top]}));
+  return function(){
+    if(!rows.some(function(r){return!r.isConnected})||[].some.call(box.querySelectorAll(".chat-message-row"),function(r){return!tops.has(r)}))return;
+    rows.forEach(function(r){
+      if(!r.isConnected)return;
+      var d=tops.get(r)-r.getBoundingClientRect().top;
+      if(Math.abs(d)>1&&Math.abs(d)<600)r.animate([{translate:"0 "+d+"px"},{translate:"0 0"}],{duration:220,easing:"cubic-bezier(.33,0,.2,1)"});
+    });
+  };
 };
 
 /* back with keyboard open: close keyboard first, then slide */
