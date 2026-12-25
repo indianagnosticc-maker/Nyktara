@@ -45,7 +45,7 @@
       Object.assign(b.style, to);
       if (!still()) b.animate([from, to], { duration: 360, easing: EASE });
     };
-    const fade = (n) => still() || n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+    const fade = (n) => still() || n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, easing: "ease-out" });
     const closedStyle = { width: width + "px", height: "48px", left: x + "px", top: y + "px", borderRadius: "24px" };
     more.onclick = () => {
       open = true;
@@ -74,7 +74,7 @@
       b.animate([
         { clipPath: `inset(${dy}px ${w - width - dx}px ${230 - 48 - dy}px ${dx}px round 24px)` },
         { clipPath: "inset(0px 0px 0px 0px round 18px)" },
-      ], { duration: 340, easing: EASE });
+      ], { duration: 180, easing: EASE });
       fade(grid);
     };
   }
