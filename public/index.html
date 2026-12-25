@@ -453,9 +453,9 @@
 <link rel="stylesheet" href="/css/ny-confirm.css">
 <script src="/js/ny-confirm.js"></script>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="/js/app.js?v=20261225q">
+<link rel="modulepreload" href="/js/app.js?v=20261225t">
 <link rel="modulepreload" href="/js/fs.js?v=20261224d">
-<script type="module" src="/js/app.js?v=20261225q"></script>
+<script type="module" src="/js/app.js?v=20261225t"></script>
 
 <script>var a=Object.defineProperty;var i=(o,t)=>a(o,"name",{value:t,configurable:true});(function(){var o=[];function t(e){try{console.warn("[boot diagnostics]",o.join(" | "))}catch(r){console.warn(r)}return;var n=document.getElementById("bootDiag");if(!n){n=document.createElement("div");n.id="bootDiag";n.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:12px;font:12px/1.4 monospace;max-height:50vh;overflow:auto;white-space:pre-wrap";document.body.appendChild(n)}n.textContent=(window.__chatBooted?"App error:\n":"App did not start:\n")+o.join("\n")+"\n\n(Screenshot this box and send it)"}i(t,"show");window.addEventListener("error",function(e){if(!e.message)return;if(/ResizeObserver loop/i.test(e.message)){e.stopImmediatePropagation();e.preventDefault();return}o.push(e.message+(e.filename?" @"+String(e.filename).split("/").pop()+":"+e.lineno:""));setTimeout(function(){t(true)},300)},true);window.addEventListener("unhandledrejection",function(e){o.push("promise: "+(e.reason&&e.reason.message||e.reason));setTimeout(function(){t(true)},300)});window.addEventListener("fbloadfail",function(){o.push("Firebase failed to load: "+window.__fbLoadError+"\nCheck internet / VPN / ad-blocker blocking gstatic.com");t(true)});setTimeout(function(){if(!window.__chatBooted){if(!o.length)o.push("no error captured - Firebase still loading (slow/blocked network?)");t()}},7e3)})();</script>
 <link rel="stylesheet" href="/css/messages.css">
@@ -515,8 +515,8 @@
 <script>var r=Object.defineProperty;var i=(t,e)=>r(t,"name",{value:e,configurable:true});(function(){var t=document.getElementById("settingsDrawer");if(!t)return;var e=document.documentElement;var n=0;function s(){clearTimeout(n);if(t.classList.contains("active")){e.classList.toggle("pm-open",!t.classList.contains("dp-ctx"));return}n=setTimeout(function(){e.classList.remove("pm-open")},320)}i(s,"sync");new MutationObserver(s).observe(t,{attributes:true,attributeFilter:["class"]});s()})();</script>
 <link rel="stylesheet" href="/css/theme-switch.css">
 <script src="/js/composer-input.js"></script>
-<link rel="stylesheet" href="/css/notifications.css?v=20261224p">
-<script src="/js/notifications.js?v=20261224p"></script>
+<link rel="stylesheet" href="/css/notifications.css?v=9">
+<script src="/js/notifications.js?v=8"></script>
 <link rel="stylesheet" href="/css/sheets.css">
 <script src="/js/autofill-guard.js"></script>
 <link rel="stylesheet" href="/css/settings-panel.css?v=20261223head">
@@ -571,7 +571,7 @@
 
 <link rel="stylesheet" href="/css/profile-nav.css?v=20261223fix2">
 <script src="/js/press-feedback.js"></script>
-<link rel="stylesheet" href="/css/chat-motion.css?v=3">
+<link rel="stylesheet" href="/css/chat-motion.css?v=9">
 <script src="/js/chat-motion.js?v=3"></script>
 </body>
 </html>

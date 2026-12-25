@@ -6,3 +6,23 @@
 /* no CSS re-pop on re-render (blink); JS animates only new messages */
 #messagesContainer .chat-message-row:not(.flash) .msg-bubble{animation:none!important}
 #messagesContainer .chat-message-row.no-anim{animation:none!important}
+
+/* jump to latest: centred pill */
+#screenChat>#btnChatJumpBottom{left:50%!important;right:auto!important;width:auto!important;min-width:56px;height:36px!important;padding:0 14px!important;border-radius:999px!important;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;background:var(--primary-blue)!important;color:var(--on-primary)!important;transform:translate(-50%,8px)!important}
+#screenChat>#btnChatJumpBottom.visible{transform:translate(-50%,0)!important}
+#btnChatJumpBottom .chat-jump-dot{position:static!important;display:none!important;min-width:0;height:auto;padding:0;background:none!important;box-shadow:none!important;color:inherit!important;font-size:14px;line-height:1;opacity:1;transform:none!important}
+#btnChatJumpBottom.has-unread .chat-jump-dot{display:block!important}
+
+/* swipe: every pane stays top-aligned (inactive Rooms was a centred flex row) */
+#screenInbox #panesTrack{align-items:flex-start}
+#screenInbox #panesTrack>.pane-col{display:block!important;align-self:flex-start}
+
+/* home preview: up to 3 lines, row grows, emojis in full colour */
+#directsListContainer .chat-card{height:auto!important;max-height:none!important;content-visibility:visible!important;contain:none!important}
+#directsListContainer .chat-card-body{min-width:0;height:auto!important;max-height:none!important;overflow:visible}
+#directsListContainer .chat-card .chat-card-preview{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;white-space:pre-line!important;overflow:hidden!important;overflow-wrap:anywhere;height:auto!important;max-height:4.05em!important;line-height:1.35!important;opacity:1!important}
+:root:root:root #directsListContainer .chat-card .chat-card-preview{color:#475569!important}
+:root:root:root[data-theme=dark] #directsListContainer .chat-card .chat-card-preview{color:#a3b0c2!important}
+
+/* deep red for every dot and unread badge (muted stays grey) */
+:root:root .tab-badge:not(.badge-muted),:root:root .chat-card-time .tab-badge:not(.badge-muted),:root:root .pinned-badge.unread,:root:root .action-btn-circle.unread-dot::after{background:#c4000f!important;color:#fff!important}
