@@ -80,7 +80,7 @@
   }
 
   // reaction bubble ke andar nahi, kone par chipakta hai; bubble aur time waise hi rehte hain
-  function chips(row, msg) {
+  function chipsCorner(row, msg) {
     const bubble = row.querySelector(".msg-bubble");
     const list = Object.entries(msg.reactions || {});
     row.classList.remove("has-react");
@@ -100,7 +100,7 @@
     row.classList.add("has-react");
   }
 
-  function update(row, msg) {
+  function updateCorner(row, msg) {
     const bubble = row.querySelector(".msg-bubble");
     if (!bubble) return;
     const box = bubble.closest(".messages-container") || bubble.parentElement;
@@ -109,7 +109,7 @@
     const old = bubble.querySelector(":scope > .ny-chips");
     const had = new Set([...(old?.querySelectorAll(".ny-chip") || [])].map((c) => c.dataset.em));
     old?.remove();
-    chips(row, msg);
+    chipsCorner(row, msg);
     const bottom = () => { if (pinned) box.scrollTo({ top: box.scrollHeight, behavior: "instant" }); };
     bottom();
     if (still() || !row.isConnected) return;
@@ -122,6 +122,100 @@
     const follow = () => { bottom(); if (move.playState === "running") requestAnimationFrame(follow); };
     follow();
   }
+
+  // bubble mode = kone wala pill, bina bubble = pehle jaisa (original)
+  function chipsPlain(row, msg, uid, person) {
+    const bubble = row.querySelector(".msg-bubble");
+    const list = Object.entries(msg.reactions || {});
+    if (!bubble || msg.deleted || !list.length) return;
+    const groups = new Map();
+    list.forEach(([who, e]) => groups.set(e, [...(groups.get(e) || []), who]));
+    const wrap = el("div", "ny-chips");
+    groups.forEach((users, e) => {
+      const c = el("button", "ny-chip" + (users.includes(uid) ? " on" : ""));
+      c.type = "button";
+      c.dataset.em = e;
+      c.append(el("span", "ny-chip-em", e));
+      users.slice(0, 3).forEach((who) => {
+        const p = person?.(who) || {};
+        const av = p.src ? Object.assign(el("img", "ny-av"), { src: p.src, alt: "" }) : el("span", "ny-av", (p.name || "?").charAt(0).toUpperCase());
+        c.append(av);
+      });
+      if (users.length > 3) c.append(el("span", "ny-count", "+" + (users.length - 3)));
+      wrap.append(c);
+    });
+    bubble.append(wrap);
+  }
+
+  // same row, new pills: the bubble slides open or shut frame by frame
+  function updatePlain(row, msg, uid, person) {
+    const bubble = row.querySelector(".msg-bubble");
+    if (!bubble) return;
+    bubble.__stop?.();
+    const box = bubble.closest(".messages-container") || bubble.parentElement;
+    const pinned = box.scrollHeight - box.scrollTop - box.clientHeight < 4;
+    const h = bubble.offsetHeight;
+    const old = bubble.querySelector(":scope > .ny-chips");
+    const had = new Set([...(old?.querySelectorAll(".ny-chip") || [])].map((c) => c.dataset.em));
+    old?.remove();
+    bubble.style.removeProperty("width");
+    bubble.__fit = null;
+    chipsPlain(row, msg, uid, person);
+    window.__nyFit?.();
+    if (still() || !bubble.isConnected) return;
+    const nh = bubble.offsetHeight;
+    const fresh = bubble.querySelector(":scope > .ny-chips");
+    fresh?.querySelectorAll(".ny-chip").forEach((c) => {
+      if (!had.has(c.dataset.em)) c.animate([{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: EASE });
+    });
+    const set = (k, v) => bubble.style.setProperty(k, v, "important");
+    const position = bubble.style.position;
+    set("box-sizing", "border-box");
+    set("overflow", "hidden");
+    if (getComputedStyle(bubble).position === "static") set("position", "relative");
+    let raf = 0;
+    const start = performance.now();
+    const done = () => {
+      cancelAnimationFrame(raf);
+      bubble.__stop = null;
+      ["box-sizing", "overflow", "height"].forEach((k) => bubble.style.removeProperty(k));
+      bubble.style.position = position;
+    };
+    const frame = (now) => {
+      const t = Math.min(1, Math.max(0, (now - start) / 260));
+      const k = 1 - Math.pow(1 - t, 3);
+      set("height", h + (nh - h) * k + "px");
+      if (pinned) box.scrollTo({ top: box.scrollHeight, behavior: "instant" });
+      if (t < 1) raf = requestAnimationFrame(frame);
+      else done();
+    };
+    bubble.__stop = done;
+    frame(start);
+  }
+
+  const bubbles = () => document.documentElement.dataset.pBub === "1";
+  const chips = (row, msg, uid, person) => {
+    row.__react = [msg, uid, person];
+    (bubbles() ? chipsCorner : chipsPlain)(row, msg, uid, person);
+  };
+  const update = (row, msg, uid, person) => {
+    row.__react = [msg, uid, person];
+    (bubbles() ? updateCorner : updatePlain)(row, msg, uid, person);
+  };
+  let mode = bubbles();
+  new MutationObserver(() => {
+    if (mode === bubbles()) return;
+    mode = bubbles();
+    document.querySelectorAll("#messagesContainer .chat-message-row").forEach((row) => {
+      if (!row.__react) return;
+      const bubble = row.querySelector(".msg-bubble");
+      bubble?.__stop?.();
+      bubble?.querySelector(":scope > .ny-chips")?.remove();
+      row.classList.remove("has-react");
+      chips(row, ...row.__react);
+    });
+    window.__nyFit?.();
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-p-bub"] });
 
   window.__nyReact = { show, hide, chips, update };
 })();

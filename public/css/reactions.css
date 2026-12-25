@@ -65,13 +65,13 @@
 /* Telegram jaisa time: last line me jagah ho to wahi, warna agli line me bina faltu gap */
 :root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph)>.msg-time{margin:3px 0 0 12px!important;position:relative;top:2px}
 /* kone wala reaction pill */
-.messages-container .chat-message-row.has-react{margin-bottom:23px!important}
-.messages-container .chat-message-row .msg-bubble:has(>.ny-chips){position:relative!important;overflow:visible!important}
-.messages-container .chat-message-row .msg-bubble>.ny-chips{position:absolute;bottom:-21px;right:6px;z-index:3;display:flex;flex-wrap:nowrap;gap:2px;margin:0;width:max-content;clear:none}
-.messages-container .chat-message-row.is-mine .msg-bubble>.ny-chips{right:auto;left:6px}
-.messages-container .chat-message-row .msg-bubble>.ny-chips>.ny-chip{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:24px!important;min-width:32px;padding:0 6px!important;border-radius:12px!important;border:2px solid var(--app-bg)!important;background:#e9eaed!important;color:#111!important;font-size:11px;box-sizing:border-box;line-height:1}
-:root[data-theme=dark] .messages-container .chat-message-row .msg-bubble>.ny-chips>.ny-chip{background:#262a31!important;color:#fff!important}
-.messages-container .msg-bubble>.ny-chips .ny-chip-em{font-size:13px}
-.messages-container .msg-bubble>.ny-chips .ny-chip-em .ny-emoji{width:14px;height:14px;vertical-align:-2px;margin:0}
+:root[data-p-bub="1"] .messages-container .chat-message-row.has-react{margin-bottom:23px!important}
+:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble:has(>.ny-chips){position:relative!important;overflow:visible!important}
+:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble>.ny-chips{position:absolute;bottom:-21px;right:6px;z-index:3;display:flex;flex-wrap:nowrap;gap:2px;margin:0;width:max-content;clear:none}
+:root[data-p-bub="1"] .messages-container .chat-message-row.is-mine .msg-bubble>.ny-chips{right:auto;left:6px}
+:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble>.ny-chips>.ny-chip{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:24px!important;min-width:32px;padding:0 6px!important;border-radius:12px!important;border:2px solid var(--app-bg)!important;background:#e9eaed!important;color:#111!important;font-size:11px;box-sizing:border-box;line-height:1}
+:root[data-theme=dark][data-p-bub="1"] .messages-container .chat-message-row .msg-bubble>.ny-chips>.ny-chip{background:#262a31!important;color:#fff!important}
+:root[data-p-bub="1"] .messages-container .msg-bubble>.ny-chips .ny-chip-em{font-size:13px}
+:root[data-p-bub="1"] .messages-container .msg-bubble>.ny-chips .ny-chip-em .ny-emoji{width:14px;height:14px;vertical-align:-2px;margin:0}
 /* width naapte waqt pill ko ginna nahi */
-.messages-container .msg-bubble.ny-measure>.ny-chips{display:none}
+:root[data-p-bub="1"] .messages-container .msg-bubble.ny-measure>.ny-chips{display:none}
