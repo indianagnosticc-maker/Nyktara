@@ -73,3 +73,7 @@ html:root:root:root:root:root:root:root:root:root body #screenChat#screenChat#sc
 .cl-row{height:46px!important;gap:12px!important}
 .cl-ico{width:34px!important;height:34px!important;border-radius:10px!important;box-shadow:none!important;overflow:hidden!important}
 .cl-ico svg{width:34px!important;height:34px!important;display:block!important}
+
+.cl-wrap{background:rgba(0,0,0,0)!important;transition:background .18s ease!important}
+.cl-wrap.show{background:rgba(0,0,0,.28)!important}
+.cl-pop{transition:transform .18s cubic-bezier(.22,1,.36,1),opacity .14s ease!important}
