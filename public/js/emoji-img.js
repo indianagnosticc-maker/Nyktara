@@ -1,7 +1,7 @@
 // Keyboard wali emoji ko photo wali emoji me badalta hai
 (() => {
-  const base = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@main/assets/72x72/";
-  const file = (e) => [...e].map((c) => c.codePointAt(0).toString(16)).filter((h) => h !== "fe0f").join("-") + ".png";
+  const base = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@main/assets/svg/";
+  const file = (e) => [...e].map((c) => c.codePointAt(0).toString(16)).filter((h) => h !== "fe0f").join("-") + ".svg";
   const img = (e) => {
     const i = document.createElement("img");
     i.className = "ny-emoji";
