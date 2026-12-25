@@ -1,5 +1,5 @@
 (() => {
-  const QUICK = ["🤯", "❤️", "👍", "👎", "🔥", "🥰", "👏"];
+  const QUICK = ["❤️", "👍", "🔥", "🥰"];
   const EASE = "cubic-bezier(.22,1,.36,1)";
   let box = null;
   const still = () => document.documentElement.dataset.pRm === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -16,8 +16,9 @@
 
   function show({ app, menu, left, top, mine, current, pick }) {
     hide();
-    const width = Math.min(328, app.clientWidth - 20);
-    const x = Math.max(10, Math.min(mine ? left + menu.offsetWidth - width : left, app.clientWidth - width - 10));
+    const place = (w) => Math.max(10, Math.min(mine ? left + menu.offsetWidth - w : left, app.clientWidth - w - 10));
+    const width = 216;
+    const x = place(width);
     const y = top - 56;
     const b = box = el("div", "ny-react");
     Object.assign(b.style, { left: x + "px", top: y + "px", width: width + "px", transformOrigin: mine ? "bottom right" : "bottom left" });
@@ -39,38 +40,61 @@
       b.animate([{ opacity: 0, transform: "scale(.5)" }, { opacity: 1, transform: "none" }], { duration: 340, easing: "cubic-bezier(.3,1.35,.5,1)" });
       [...bar.children].forEach((n, i) => n.animate([{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "none" }], { duration: 260, delay: 40 + i * 25, easing: EASE, fill: "backwards" }));
     }
+    let open = false;
+    const morph = (from, to) => {
+      Object.assign(b.style, to);
+      if (!still()) b.animate([from, to], { duration: 360, easing: EASE });
+    };
+    const fade = (n) => still() || n.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+    const closedStyle = { width: width + "px", height: "48px", left: x + "px", top: y + "px", borderRadius: "24px" };
     more.onclick = () => {
+      open = true;
       const all = [...new Set([...QUICK, ...(window.__nyEmojis?.() || []).flatMap((g) => g.list)])];
       const grid = el("div", "ny-grid");
       grid.append(...all.map(button));
-      const height = Math.min(320, app.clientHeight - 90);
-      const newTop = Math.max(64, Math.min(y, app.clientHeight - height - 12));
-      const from = { height: b.offsetHeight + "px", top: y + "px", borderRadius: "24px" };
-      const to = { height: height + "px", top: newTop + "px", borderRadius: "18px" };
-      bar.remove();
-      b.append(grid);
-      Object.assign(b.style, to);
+      const less = el("button", "ny-more ny-less");
+      less.type = "button";
+      less.setAttribute("aria-label", "Show fewer");
+      less.innerHTML = '<svg viewBox="0 0 24 24"><path d="m7 14 5-5 5 5"/></svg>';
+      less.onclick = () => {
+        open = false;
+        const from = { ...openStyle };
+        b.replaceChildren(bar);
+        morph(from, closedStyle);
+        fade(bar);
+        menu.classList.add("open");
+      };
+      const w = Math.min(320, app.clientWidth - 20);
+      const openStyle = { width: w + "px", height: "230px", left: place(w) + "px", top: Math.max(64, Math.min(y, app.clientHeight - 242)) + "px", borderRadius: "18px" };
+      b.replaceChildren(grid, less);
       menu.classList.remove("open");
-      if (!still()) {
-        b.animate([from, to], { duration: 360, easing: EASE });
-        grid.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
-      }
+      morph(closedStyle, openStyle);
+      fade(grid);
     };
   }
 
-  function chips(row, msg, uid) {
+  function chips(row, msg, uid, person) {
     const bubble = row.querySelector(".msg-bubble");
     const list = Object.entries(msg.reactions || {});
     if (!bubble || msg.deleted || !list.length) return;
-    const count = new Map();
-    list.forEach(([, e]) => count.set(e, (count.get(e) || 0) + 1));
+    const groups = new Map();
+    list.forEach(([who, e]) => groups.set(e, [...(groups.get(e) || []), who]));
     const wrap = el("div", "ny-chips");
-    count.forEach((n, e) => {
-      const c = el("button", "ny-chip" + (msg.reactions[uid] === e ? " on" : ""), n > 1 ? e + " " + n : e);
+    groups.forEach((users, e) => {
+      const c = el("button", "ny-chip" + (users.includes(uid) ? " on" : ""));
       c.type = "button";
       c.dataset.em = e;
+      c.append(el("span", "ny-chip-em", e));
+      users.slice(0, 3).forEach((who) => {
+        const p = person?.(who) || {};
+        const av = p.src ? Object.assign(el("img", "ny-av"), { src: p.src, alt: "" }) : el("span", "ny-av", (p.name || "?").charAt(0).toUpperCase());
+        c.append(av);
+      });
+      if (users.length > 3) c.append(el("span", "ny-count", "+" + (users.length - 3)));
       wrap.append(c);
     });
+    const time = bubble.querySelector(":scope > .msg-time");
+    if (time) wrap.append(time);
     bubble.append(wrap);
   }
 
