@@ -1,0 +1,9 @@
+/* reply/edit bar: slide open and closed */
+#screenChat .composer-dock .reply-bar{display:flex!important;animation:none!important;overflow:hidden;box-sizing:border-box;max-height:0!important;opacity:0;margin-bottom:0!important;padding-top:0!important;padding-bottom:0!important;visibility:hidden;pointer-events:none;transition:max-height .26s cubic-bezier(.22,1,.36,1),opacity .2s,margin .26s,padding .26s,visibility 0s .26s}
+#screenChat .composer-dock .reply-bar.show{max-height:72px!important;opacity:1;margin-bottom:8px!important;padding-top:8px!important;padding-bottom:8px!important;visibility:visible;pointer-events:auto;transition:max-height .26s cubic-bezier(.22,1,.36,1),opacity .2s,margin .26s,padding .26s}
+#screenChat>#messagesContainer{padding-bottom:var(--dock-pad,calc(72px + env(safe-area-inset-bottom,0px)));scroll-padding-bottom:var(--dock-pad,72px)}
+#screenChat>#btnChatJumpBottom{bottom:var(--dock-pad,76px)}
+/* no CSS re-pop on re-render (blink); JS animates only new messages */
+#messagesContainer .chat-message-row:not(.flash) .msg-bubble{animation:none!important}
+#messagesContainer .chat-message-row.no-anim{animation:none!important}
+#messagesContainer .ny-leaving{pointer-events:none;overflow:hidden;contain:none!important}
