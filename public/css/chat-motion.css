@@ -30,3 +30,9 @@
 :root:root:root #screenChat#screenChat>#btnChatJumpBottom#btnChatJumpBottom{height:30px!important;min-width:40px;padding:0 12px!important;gap:6px;background:#0073e6!important;color:#fff!important;border:0!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important;font-size:13px}
 #btnChatJumpBottom#btnChatJumpBottom .chat-jump-dot{font-size:13px;font-weight:500;color:#fff!important}
 #btnChatJumpBottom#btnChatJumpBottom svg{width:16px!important;height:16px!important;color:#fff;stroke:#fff}
+
+:root:root:root:root #screenChat#screenChat>#btnChatJumpBottom#btnChatJumpBottom{height:26px!important;min-width:34px;padding:0 10px!important;gap:5px;background:#b9dbfe!important;color:#0f172a!important;font-size:12px}
+:root:root:root:root[data-theme=dark] #screenChat#screenChat>#btnChatJumpBottom#btnChatJumpBottom{background:#0174e9!important;color:#fff!important}
+:root:root:root:root #screenChat#screenChat>#btnChatJumpBottom#btnChatJumpBottom :is(.chat-jump-dot,svg){color:inherit!important;stroke:currentColor;font-size:12px}
+:root:root:root:root #screenChat#screenChat>#btnChatJumpBottom#btnChatJumpBottom svg{width:14px!important;height:14px!important}
+:root:root:root:root:not([data-p-bub="1"]) #screenChat#screenChat>#btnChatJumpBottom#btnChatJumpBottom{display:none!important}
