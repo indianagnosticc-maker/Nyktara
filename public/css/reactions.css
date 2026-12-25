@@ -56,3 +56,5 @@
 .msg-bubble.emo>.msg-time{background:rgba(127,127,127,.35)!important;color:#fff!important;border-radius:999px;padding:2px 8px!important}
 :root:not([data-theme=dark]) .msg-bubble.emo>.msg-time{color:#222!important}
 .chat-message-row.is-mine .msg-bubble.emo>.msg-time{margin-left:auto!important;margin-right:0!important}
+:root:root:root:root:root:root:root:root:root:root[data-theme=dark][data-p-bub="1"] .msg-bubble.emo>.msg-time{background:rgba(255,255,255,.22)!important;color:#fff!important}
+.msg-bubble.emo>.msg-text .ny-emoji{width:72px;height:72px}
