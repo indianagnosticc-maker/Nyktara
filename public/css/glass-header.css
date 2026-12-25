@@ -1,3 +1,5 @@
 :root:root:root #screenInbox #appHeader#appHeader{position:relative;z-index:30;margin-bottom:calc(-1 * var(--hdr-h, 60px));background:rgba(255,255,255,.62)!important;-webkit-backdrop-filter:blur(22px) saturate(1.6)!important;backdrop-filter:blur(22px) saturate(1.6)!important}:root:root:root[data-theme=dark] #screenInbox #appHeader#appHeader{background:rgba(0,0,0,.6)!important}:root:root:root #screenInbox .inbox-scroll-body{padding-top:calc(var(--hdr-h, 60px) + 2px)!important;scroll-padding-top:var(--hdr-h, 60px)}#btnToggleSearch,#btnToggleSlide,#btnSearchToSlide,#btnSlideToSearch{display:none!important}
 
 html:root:root:root body #screenInbox#screenInbox #appHeader#appHeader#appHeader,html:root:root:root body #screenChat#screenChat#screenChat>.chat-top-header.chat-top-header.chat-top-header{border:0!important;box-shadow:none!important}
+
+html:root:root:root body #screenChat#screenChat#screenChat>.chat-top-header.chat-top-header.chat-top-header{box-shadow:0 6px 18px -10px rgba(0,0,0,.18)!important}
