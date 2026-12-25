@@ -88,3 +88,10 @@
   };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", start) : start();
 })();
+
+(() => {
+  const base = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@main/assets/svg/";
+  const top = ["2764","1f44d","1f525","1f970","1f602","1f923","1f60d","1f62d","1f64f","1f60a","1f605","1f60e","1f914","1f621","1f973","1f634","1f44f","1f4af","2728","1f389","1f44b","1f918","1f621","1f92d","1f60f","1f622","1f631","1f92f","1f973","1f929"];
+  const run = () => top.forEach((c) => { const i = new Image(); i.src = base + c + ".svg"; });
+  if ("requestIdleCallback" in window) requestIdleCallback(run); else setTimeout(run, 800);
+})();
