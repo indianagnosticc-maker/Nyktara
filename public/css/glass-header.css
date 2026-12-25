@@ -35,3 +35,11 @@ html:root:root:root:root:root:root:root:root body #screenChat#screenChat#screenC
 html:root:root:root:root:root:root:root:root body #screenChat#screenChat#screenChat>.chat-top-header.chat-top-header.chat-top-header .chat-header-avatar{width:36px;height:36px}
 html:root:root:root:root:root:root:root:root body #screenChat#screenChat#screenChat>.chat-top-header.chat-top-header.chat-top-header .chat-header-meta b{font-size:14px!important;line-height:1.25}
 html:root:root:root:root:root:root:root:root body #screenChat#screenChat#screenChat>.chat-top-header.chat-top-header.chat-top-header .chat-header-meta span{font-size:11px;line-height:1.25}
+
+html:root:root:root:root body #screenInbox#screenInbox #appHeader#appHeader#appHeader{height:auto!important;min-height:60px;flex-wrap:wrap;align-content:flex-start;background:rgba(255,255,255,.86)!important;-webkit-backdrop-filter:blur(26px) saturate(1.4)!important;backdrop-filter:blur(26px) saturate(1.4)!important}
+html:root:root:root:root[data-theme=dark] body #screenInbox#screenInbox #appHeader#appHeader#appHeader{background:rgba(6,6,8,.82)!important}
+html:root:root:root:root body #screenInbox#screenInbox #appHeader#appHeader#appHeader>:not(#pinnedRow):not(.hdr-layer):not(script){margin-top:auto;margin-bottom:auto}
+html:root:root:root:root body #screenInbox#screenInbox #appHeader#appHeader#appHeader>.hdr-title,html:root:root:root:root body #screenInbox#screenInbox #appHeader#appHeader#appHeader>.header-actions{min-height:60px;align-self:flex-start;margin-top:0;margin-bottom:0}
+html:root:root:root:root body #screenInbox#screenInbox #appHeader#appHeader#appHeader>#pinnedRow{flex:0 0 calc(100% + 32px);box-sizing:border-box;margin:0 -16px;padding:4px 16px 12px}
+#screenInbox:has(#searchResultsView.active) #appHeader>#pinnedRow,#screenInbox:has(#groupsView:not([hidden])) #appHeader>#pinnedRow,#screenInbox:has(#panesTrack[data-active="1"]) #appHeader>#pinnedRow{display:none!important}
+html:root:root:root:root body #screenInbox#screenInbox #appHeader#appHeader#appHeader>.header-profile-btn{align-self:flex-start;min-height:0;margin:11px 0 0!important}
