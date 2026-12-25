@@ -104,42 +104,63 @@
     bubble.append(wrap);
   }
 
-  // bubble and pills glide from the old size to the new one
-  function capture(row) {
+  // same row, new pills: the bubble slides open or shut frame by frame
+  function update(row, msg, uid, person) {
     const bubble = row.querySelector(".msg-bubble");
-    if (!bubble || !row.isConnected || still()) return null;
-    const read = (b) => new Map([...b.querySelectorAll(".ny-chip")].map((c) => [c.dataset.em, c]));
-    const before = read(bubble);
-    const rects = new Map([...before].map(([e, c]) => [e, c.getBoundingClientRect()]));
+    if (!bubble) return;
+    bubble.__stop?.();
+    const box = bubble.closest(".messages-container") || bubble.parentElement;
+    const pinned = box.scrollHeight - box.scrollTop - box.clientHeight < 4;
     const w = bubble.offsetWidth, h = bubble.offsetHeight;
-    return (next) => {
-      const b = next.querySelector(".msg-bubble");
-      if (!b) return;
-      const after = read(b);
-      if ([...before.keys()].join() === [...after.keys()].join() && [...before].every(([e, c]) => c.childElementCount === after.get(e).childElementCount)) return;
-      const nw = b.offsetWidth, nh = b.offsetHeight, fixed = b.style.width;
-      b.style.removeProperty("width");
-      b.style.overflow = "hidden";
-      const opts = { duration: 300, easing: EASE };
-      b.animate([{ width: w + "px", height: h + "px" }, { width: nw + "px", height: nh + "px" }], opts).onfinish = () => {
-        b.style.overflow = "";
-        if (fixed) b.style.setProperty("width", fixed, "important");
-      };
-      after.forEach((c, e) => {
-        if (!before.has(e)) c.animate([{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "none" }], { duration: 340, easing: "cubic-bezier(.3,1.45,.5,1)" });
-      });
-      before.forEach((c, e) => {
-        if (after.has(e)) return;
-        const r = rects.get(e), ghost = c.cloneNode(true);
-        Object.assign(ghost.style, { position: "fixed", left: r.left + "px", top: r.top + "px", margin: 0, pointerEvents: "none", zIndex: 89 });
-        const holder = el("div", "chat-message-row" + (next.classList.contains("is-mine") ? " is-mine" : ""));
-        holder.style.display = "contents";
-        holder.append(ghost);
-        document.body.append(holder);
-        ghost.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.3)" }], { duration: 220, easing: "ease", fill: "forwards" }).onfinish = () => holder.remove();
-      });
+    const old = bubble.querySelector(":scope > .ny-chips");
+    const had = new Set([...(old?.querySelectorAll(".ny-chip") || [])].map((c) => c.dataset.em));
+    const at = old && { left: old.offsetLeft, top: old.offsetTop, width: old.offsetWidth };
+    const time = old?.querySelector(":scope > .msg-time");
+    if (time) bubble.append(time);
+    old?.remove();
+    bubble.style.removeProperty("width");
+    bubble.__fit = null;
+    chips(row, msg, uid, person);
+    window.__nyFit?.();
+    if (still() || !bubble.isConnected) return;
+    const nw = bubble.offsetWidth, nh = bubble.offsetHeight, fitted = bubble.style.width;
+    const fresh = bubble.querySelector(":scope > .ny-chips");
+    fresh?.querySelectorAll(".ny-chip").forEach((c) => {
+      if (!had.has(c.dataset.em)) c.animate([{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: EASE });
+    });
+    if (old && !fresh) {
+      old.querySelector(".msg-time")?.remove();
+      Object.assign(old.style, { position: "absolute", left: at.left + "px", top: at.top + "px", width: at.width + "px", margin: 0, pointerEvents: "none" });
+      bubble.append(old);
+      old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" });
+    }
+    const set = (k, v) => bubble.style.setProperty(k, v, "important");
+    const position = bubble.style.position;
+    set("box-sizing", "border-box");
+    set("overflow", "hidden");
+    if (getComputedStyle(bubble).position === "static") set("position", "relative");
+    let raf = 0;
+    const start = performance.now();
+    const done = () => {
+      cancelAnimationFrame(raf);
+      bubble.__stop = null;
+      if (old && !fresh) old.remove();
+      ["box-sizing", "overflow", "height", "width"].forEach((k) => bubble.style.removeProperty(k));
+      bubble.style.position = position;
+      if (fitted) set("width", fitted);
     };
+    const frame = (now) => {
+      const t = Math.min(1, Math.max(0, (now - start) / 260));
+      const k = 1 - Math.pow(1 - t, 3);
+      set("width", w + (nw - w) * k + "px");
+      set("height", h + (nh - h) * k + "px");
+      if (pinned) box.scrollTo({ top: box.scrollHeight, behavior: "instant" });
+      if (t < 1) raf = requestAnimationFrame(frame);
+      else done();
+    };
+    bubble.__stop = done;
+    frame(start);
   }
 
-  window.__nyReact = { show, hide, chips, capture };
+  window.__nyReact = { show, hide, chips, update };
 })();
