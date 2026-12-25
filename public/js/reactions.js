@@ -79,6 +79,19 @@
     };
   }
 
+  // time ko reaction wali line me (neeche right) rakhta hai; emoji-only bubble me pill chips ke neeche
+  function placeTime(bubble) {
+    const time = bubble.querySelector(".msg-time"), wrap = bubble.querySelector(":scope > .ny-chips");
+    if (!time || bubble.classList.contains("ph")) return;
+    const bub = document.documentElement.dataset.pBub === "1";
+    if (wrap && bub && bubble.classList.contains("emo")) bubble.append(time);
+    else if (wrap && bub) wrap.append(time);
+    else if (time.parentElement !== bubble) (bubble.querySelector(":scope > .msg-text") || bubble.lastChild).after(time);
+  }
+  new MutationObserver(() => document.querySelectorAll("#messagesContainer .msg-bubble").forEach((b) => {
+    if (b.querySelector(":scope > .ny-chips")) { placeTime(b); b.__fit = null; }
+  })).observe(document.documentElement, { attributes: true, attributeFilter: ["data-p-bub"] });
+
   function chips(row, msg, uid, person) {
     const bubble = row.querySelector(".msg-bubble");
     const list = Object.entries(msg.reactions || {});
@@ -100,6 +113,7 @@
       wrap.append(c);
     });
     bubble.append(wrap);
+    placeTime(bubble);
   }
 
   // same row, new pills: the bubble slides open or shut frame by frame
@@ -109,16 +123,29 @@
     bubble.__stop?.();
     const box = bubble.closest(".messages-container") || bubble.parentElement;
     const pinned = box.scrollHeight - box.scrollTop - box.clientHeight < 4;
-    const h = bubble.offsetHeight;
+    const h = bubble.offsetHeight, w = bubble.offsetWidth;
+    const time = bubble.querySelector(".msg-time");
+    const from = time?.getBoundingClientRect(), fromBox = bubble.getBoundingClientRect();
     const old = bubble.querySelector(":scope > .ny-chips");
     const had = new Set([...(old?.querySelectorAll(".ny-chip") || [])].map((c) => c.dataset.em));
     old?.remove();
+    if (time && old?.contains(time)) (bubble.querySelector(":scope > .msg-text") || bubble.lastChild).after(time);
+    bubble.classList.remove("tm-below");
     bubble.style.removeProperty("width");
     bubble.__fit = null;
     chips(row, msg, uid, person);
+    window.__nyEmNow?.(bubble);
     window.__nyFit?.();
     if (still() || !bubble.isConnected) return;
-    const nh = bubble.offsetHeight;
+    const nh = bubble.offsetHeight, nw = bubble.offsetWidth;
+    const fitted = [bubble.style.getPropertyValue("width"), bubble.style.getPropertyPriority("width")];
+    if (time && from && time.parentElement) {
+      // bubble ke hisaab se purani jagah se nayi jagah tak sarkao (bubble khud bhi size badal raha hai)
+      const to = time.getBoundingClientRect(), toBox = bubble.getBoundingClientRect();
+      const dx = (from.right - fromBox.right) - (to.right - toBox.right);
+      const dy = (from.top - fromBox.top) - (to.top - toBox.top);
+      time.animate([{ translate: dx + "px " + dy + "px" }, { translate: "0 0" }], { duration: 260, easing: EASE });
+    }
     const fresh = bubble.querySelector(":scope > .ny-chips");
     fresh?.querySelectorAll(".ny-chip").forEach((c) => {
       if (!had.has(c.dataset.em)) c.animate([{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: EASE });
@@ -133,13 +160,15 @@
     const done = () => {
       cancelAnimationFrame(raf);
       bubble.__stop = null;
-      ["box-sizing", "overflow", "height"].forEach((k) => bubble.style.removeProperty(k));
+      ["box-sizing", "overflow", "height", "width"].forEach((k) => bubble.style.removeProperty(k));
+      if (fitted[0]) bubble.style.setProperty("width", fitted[0], fitted[1]);
       bubble.style.position = position;
     };
     const frame = (now) => {
       const t = Math.min(1, Math.max(0, (now - start) / 260));
       const k = 1 - Math.pow(1 - t, 3);
       set("height", h + (nh - h) * k + "px");
+      set("width", w + (nw - w) * k + "px");
       if (pinned) box.scrollTo({ top: box.scrollHeight, behavior: "instant" });
       if (t < 1) raf = requestAnimationFrame(frame);
       else done();

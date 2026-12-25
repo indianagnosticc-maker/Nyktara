@@ -61,3 +61,9 @@
 .msg-text .ny-emoji{margin:0 2px}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] body .messages-container .chat-message-row .msg-bubble-wrap:has(.ny-emoji){max-width:min(88vw,520px)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] body .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph):has(.ny-emoji){max-width:min(88vw,520px)!important}
+
+.messages-container .msg-bubble .ny-chips>.msg-time{display:inline-flex;align-items:center;gap:3px;height:24px;line-height:1;font-size:10.5px;margin:0 0 0 auto!important;padding:0 0 0 8px;align-self:flex-end;align-items:flex-end;padding-bottom:1px;box-sizing:border-box}
+:root[data-p-bub="1"] .messages-container .msg-bubble .ny-chips>.msg-time{color:#4d5766;opacity:1}
+:root[data-p-bub="1"][data-theme=dark] .messages-container .msg-bubble .ny-chips>.msg-time{color:#aab2bf}
+:root[data-p-bub="1"][data-theme=dark] .messages-container .chat-message-row.is-mine .msg-bubble .ny-chips>.msg-time{color:#d9ebff}
+:root[data-p-bub="1"] .messages-container .msg-bubble .ny-chips>.msg-time .mt-tick{width:16px;height:11px}
