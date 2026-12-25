@@ -37,3 +37,4 @@
 .ny-chips .ny-av{width:19px;height:19px}
 :root[data-p-bub="1"] .chat-message-row.is-mine .ny-chip,:root[data-p-bub="1"] .chat-message-row.is-mine .ny-chip.on{background:rgba(70,74,84,.42);color:#fff}
 .messages-container .chat-message-row .msg-bubble:has(.ny-chip:active){transform:none!important}
+:root[data-p-bub="1"] .chat-message-row:not(.is-mine) .ny-chip,:root[data-p-bub="1"] .chat-message-row:not(.is-mine) .ny-chip.on{background:var(--bubble-outgoing);color:var(--bubble-outgoing-text)}
