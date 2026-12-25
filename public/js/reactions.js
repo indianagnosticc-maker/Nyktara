@@ -79,112 +79,48 @@
     };
   }
 
-  // time ko reaction wali line me (neeche right) rakhta hai; emoji-only bubble me pill chips ke neeche
-  function placeTime(bubble) {
-    const time = bubble.querySelector(".msg-time"), wrap = bubble.querySelector(":scope > .ny-chips");
-    bubble.querySelector(":scope > .t-ghost")?.remove();
-    if (!time || bubble.classList.contains("ph")) return;
-    const bub = document.documentElement.dataset.pBub === "1";
-    if (wrap && bub && bubble.classList.contains("emo")) bubble.append(time);
-    else if (wrap && bub) {
-      // Telegram jaisa: text line me time ki adrishya jagah bachi rehti hai, isliye width nahi badalti
-      const ghost = el("span", "t-ghost");
-      ghost.setAttribute("aria-hidden", "true");
-      ghost.innerHTML = time.innerHTML;
-      const width = time.getBoundingClientRect().width;
-      if (width) ghost.style.width = width + "px";
-      (bubble.querySelector(":scope > .msg-text") || bubble.lastChild).after(ghost);
-      wrap.append(time);
-    }
-    else if (time.parentElement !== bubble) (bubble.querySelector(":scope > .msg-text") || bubble.lastChild).after(time);
-  }
-  new MutationObserver(() => document.querySelectorAll("#messagesContainer .msg-bubble").forEach((b) => {
-    if (b.querySelector(":scope > .ny-chips")) { placeTime(b); b.__fit = null; }
-  })).observe(document.documentElement, { attributes: true, attributeFilter: ["data-p-bub"] });
-
-  function chips(row, msg, uid, person) {
+  // reaction bubble ke andar nahi, kone par chipakta hai; bubble aur time waise hi rehte hain
+  function chips(row, msg) {
     const bubble = row.querySelector(".msg-bubble");
     const list = Object.entries(msg.reactions || {});
+    row.classList.remove("has-react");
     if (!bubble || msg.deleted || !list.length) return;
-    const groups = new Map();
-    list.forEach(([who, e]) => groups.set(e, [...(groups.get(e) || []), who]));
+    const count = new Map();
+    list.forEach(([, e]) => count.set(e, (count.get(e) || 0) + 1));
     const wrap = el("div", "ny-chips");
-    groups.forEach((users, e) => {
-      const c = el("button", "ny-chip" + (users.includes(uid) ? " on" : ""));
+    count.forEach((n, e) => {
+      const c = el("button", "ny-chip");
       c.type = "button";
       c.dataset.em = e;
       c.append(el("span", "ny-chip-em", e));
-      users.slice(0, 3).forEach((who) => {
-        const p = person?.(who) || {};
-        const av = p.src ? Object.assign(el("img", "ny-av"), { src: p.src, alt: "" }) : el("span", "ny-av", (p.name || "?").charAt(0).toUpperCase());
-        c.append(av);
-      });
-      if (users.length > 3) c.append(el("span", "ny-count", "+" + (users.length - 3)));
+      if (n > 1) c.append(el("span", "ny-count", String(n)));
       wrap.append(c);
     });
     bubble.append(wrap);
-    placeTime(bubble);
+    row.classList.add("has-react");
   }
 
-  // same row, new pills: the bubble slides open or shut frame by frame
-  function update(row, msg, uid, person) {
+  function update(row, msg) {
     const bubble = row.querySelector(".msg-bubble");
     if (!bubble) return;
-    bubble.__stop?.();
     const box = bubble.closest(".messages-container") || bubble.parentElement;
     const pinned = box.scrollHeight - box.scrollTop - box.clientHeight < 4;
-    const h = bubble.offsetHeight, w = bubble.offsetWidth;
-    const time = bubble.querySelector(".msg-time");
-    const from = time?.getBoundingClientRect(), fromBox = bubble.getBoundingClientRect();
+    const before = getComputedStyle(row).marginBottom;
     const old = bubble.querySelector(":scope > .ny-chips");
     const had = new Set([...(old?.querySelectorAll(".ny-chip") || [])].map((c) => c.dataset.em));
     old?.remove();
-    if (time && old?.contains(time)) (bubble.querySelector(":scope > .msg-text") || bubble.lastChild).after(time);
-    bubble.querySelector(":scope > .t-ghost")?.remove();
-    bubble.style.removeProperty("width");
-    bubble.__fit = null;
-    chips(row, msg, uid, person);
-    window.__nyEmNow?.(bubble);
-    window.__nyFit?.();
-    if (still() || !bubble.isConnected) return;
-    const nh = bubble.offsetHeight, nw = bubble.offsetWidth;
-    const fitted = [bubble.style.getPropertyValue("width"), bubble.style.getPropertyPriority("width")];
-    if (time && from && time.parentElement) {
-      // bubble ke hisaab se purani jagah se nayi jagah tak sarkao (bubble khud bhi size badal raha hai)
-      const to = time.getBoundingClientRect(), toBox = bubble.getBoundingClientRect();
-      const dx = (from.right - fromBox.right) - (to.right - toBox.right);
-      const dy = (from.top - fromBox.top) - (to.top - toBox.top);
-      time.animate([{ translate: dx + "px " + dy + "px" }, { translate: "0 0" }], { duration: 260, easing: EASE });
-    }
-    const fresh = bubble.querySelector(":scope > .ny-chips");
-    fresh?.querySelectorAll(".ny-chip").forEach((c) => {
-      if (!had.has(c.dataset.em)) c.animate([{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: EASE });
+    chips(row, msg);
+    const bottom = () => { if (pinned) box.scrollTo({ top: box.scrollHeight, behavior: "instant" }); };
+    bottom();
+    if (still() || !row.isConnected) return;
+    bubble.querySelectorAll(":scope > .ny-chips > .ny-chip").forEach((c) => {
+      if (!had.has(c.dataset.em)) c.animate([{ opacity: 0, transform: "scale(.4)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: EASE });
     });
-    const set = (k, v) => bubble.style.setProperty(k, v, "important");
-    const position = bubble.style.position;
-    set("box-sizing", "border-box");
-    set("overflow", "hidden");
-    if (getComputedStyle(bubble).position === "static") set("position", "relative");
-    let raf = 0;
-    const start = performance.now();
-    const done = () => {
-      cancelAnimationFrame(raf);
-      bubble.__stop = null;
-      ["box-sizing", "overflow", "height", "width"].forEach((k) => bubble.style.removeProperty(k));
-      if (fitted[0]) bubble.style.setProperty("width", fitted[0], fitted[1]);
-      bubble.style.position = position;
-    };
-    const frame = (now) => {
-      const t = Math.min(1, Math.max(0, (now - start) / 260));
-      const k = 1 - Math.pow(1 - t, 3);
-      set("height", h + (nh - h) * k + "px");
-      set("width", w + (nw - w) * k + "px");
-      if (pinned) box.scrollTo({ top: box.scrollHeight, behavior: "instant" });
-      if (t < 1) raf = requestAnimationFrame(frame);
-      else done();
-    };
-    bubble.__stop = done;
-    frame(start);
+    const after = getComputedStyle(row).marginBottom;
+    if (before === after) return;
+    const move = row.animate([{ marginBottom: before }, { marginBottom: after }], { duration: 220, easing: EASE });
+    const follow = () => { bottom(); if (move.playState === "running") requestAnimationFrame(follow); };
+    follow();
   }
 
   window.__nyReact = { show, hide, chips, update };

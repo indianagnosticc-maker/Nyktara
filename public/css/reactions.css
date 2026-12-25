@@ -62,23 +62,16 @@
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] body .messages-container .chat-message-row .msg-bubble-wrap:has(.msg-text .ny-emoji){max-width:min(88vw,520px)!important}
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] body .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph):has(.msg-text .ny-emoji){max-width:min(88vw,520px)!important}
 
-.messages-container .msg-bubble .ny-chips>.msg-time{display:inline-flex;align-items:center;gap:3px;height:24px;line-height:1;font-size:10.5px;margin:0 0 0 auto!important;padding:0 0 0 8px;align-self:flex-end;align-items:flex-end;padding-bottom:1px;box-sizing:border-box}
-:root[data-p-bub="1"] .messages-container .msg-bubble .ny-chips>.msg-time{color:#4d5766;opacity:1}
-:root[data-p-bub="1"][data-theme=dark] .messages-container .msg-bubble .ny-chips>.msg-time{color:#aab2bf}
-:root[data-p-bub="1"][data-theme=dark] .messages-container .chat-message-row.is-mine .msg-bubble .ny-chips>.msg-time{color:#d9ebff}
-:root[data-p-bub="1"] .messages-container .msg-bubble .ny-chips>.msg-time .mt-tick{width:16px;height:11px}
-
-/* reaction line: chips + time hamesha ek hi line me, bubble sirf neeche se badhe */
-.messages-container .msg-bubble .ny-chips{flex-wrap:nowrap;margin-top:4px}
-.messages-container .msg-bubble .ny-chips:has(>.ny-chip:nth-of-type(4)){flex-wrap:wrap}
-.messages-container .msg-bubble .ny-chips>*{flex:none}
-.messages-container .msg-bubble .ny-chips>.msg-time{white-space:nowrap}
-
-.msg-bubble>.t-ghost{float:right;display:flex;gap:3px;height:0;overflow:hidden;visibility:hidden;margin-left:12px;font-size:10.5px;line-height:1;white-space:nowrap}
-.msg-bubble>.t-ghost .mt-tick{width:16px;height:11px}
-
 /* Telegram jaisa time: last line me jagah ho to wahi, warna agli line me bina faltu gap */
 :root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph)>.msg-time{margin:3px 0 0 12px!important;position:relative;top:2px}
-/* width naapte waqt: jaise reaction hai hi nahi */
+/* kone wala reaction pill */
+.messages-container .chat-message-row.has-react{margin-bottom:23px!important}
+.messages-container .chat-message-row .msg-bubble:has(>.ny-chips){position:relative!important;overflow:visible!important}
+.messages-container .chat-message-row .msg-bubble>.ny-chips{position:absolute;bottom:-21px;right:6px;z-index:3;display:flex;flex-wrap:nowrap;gap:2px;margin:0;width:max-content;clear:none}
+.messages-container .chat-message-row.is-mine .msg-bubble>.ny-chips{right:auto;left:6px}
+.messages-container .chat-message-row .msg-bubble>.ny-chips>.ny-chip{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:24px!important;min-width:32px;padding:0 6px!important;border-radius:12px!important;border:2px solid var(--app-bg)!important;background:#e9eaed!important;color:#111!important;font-size:11px;box-sizing:border-box;line-height:1}
+:root[data-theme=dark] .messages-container .chat-message-row .msg-bubble>.ny-chips>.ny-chip{background:#262a31!important;color:#fff!important}
+.messages-container .msg-bubble>.ny-chips .ny-chip-em{font-size:13px}
+.messages-container .msg-bubble>.ny-chips .ny-chip-em .ny-emoji{width:14px;height:14px;vertical-align:-2px;margin:0}
+/* width naapte waqt pill ko ginna nahi */
 .messages-container .msg-bubble.ny-measure>.ny-chips{display:none}
-.messages-container .msg-bubble.ny-measure>.t-ghost{height:11px;margin:3px 0 0 12px;position:relative;top:2px}

@@ -29,6 +29,8 @@ export async function allow(op, path, user, old, next, get) {
     if (read || op === "delete") return true;
     const bot = BOTS.includes(next.by) && id.includes(next.by);
     if (op === "create") return next.by === me || bot;
+    // apne message par reaction lagana mana (hatana allowed)
+    if (old.by === me && next.reactions?.[me] && next.reactions[me] !== old.reactions?.[me]) return false;
     return next.by === old.by && (old.by === me || bot || changed(old, next).every(k => k === "seen" || (k === "reactions" && changed(old.reactions, next.reactions).every(u => u === me))));
   }
   if (sub) return false;

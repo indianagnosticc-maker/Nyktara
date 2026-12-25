@@ -17,7 +17,7 @@
     b.style.removeProperty("width");
     if (root.dataset.pBub !== "1" || !b.offsetWidth) return;
     const set = (w) => b.style.setProperty("width", w + "px", "important");
-    b.classList.add("ny-measure"); // reaction ko chhupa ke, taaki width reaction se pehle jaisi hi rahe
+    b.classList.add("ny-measure"); // reaction pill width me nahi gina jaata
     const height = b.offsetHeight;
     // ek line wale message me sikodne ko kuch nahi (aur lambi chat tez khulti hai)
     if (height < 2 * (parseFloat(getComputedStyle(b).lineHeight) || 20)) { b.classList.remove("ny-measure"); return; }
@@ -30,9 +30,6 @@
     }
     b.classList.remove("ny-measure");
     set(hi);
-    // reaction + time ek line me fit na ho to utna hi chauda karo
-    const over = b.scrollWidth - b.clientWidth;
-    if (over > 0) set(hi + over + parseFloat(getComputedStyle(b).paddingRight));
   };
 
   const fit = () => {
