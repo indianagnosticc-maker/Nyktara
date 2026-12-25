@@ -40,7 +40,11 @@ function light(x,y,rx,ry,c,a){
 }
 function draw(){
   raf=0;
-  var row=document.getElementById("pinnedRow"),W=hdr.clientWidth,H=hdr.clientHeight;
+  var row=document.getElementById("pinnedRow");
+  /* pinned row ki jagah Home page me reserve */
+  var ph=row&&row.style.display!=="none"?row.offsetHeight:0;
+  hdr.parentNode.style.setProperty("--pin-h",ph+"px");
+  var W=hdr.clientWidth,H=box.clientHeight;
   /* row band/slide ho rahi ho to pichla glow rehne do, CSS use fade karta hai */
   if(!row||!W||row.offsetHeight<60)return;
   var imgs=row.querySelectorAll(".pinned-avatar>img");
@@ -71,6 +75,7 @@ function sched(){if(!raf)raf=requestAnimationFrame(draw)}
 new MutationObserver(sched).observe(hdr,{childList:true,subtree:true,attributes:true,attributeFilter:["src","style"]});
 hdr.addEventListener("load",sched,true);
 hdr.addEventListener("scroll",sched,{capture:true,passive:true});
-if(window.ResizeObserver)new ResizeObserver(sched).observe(hdr);
+if(window.ResizeObserver){var ro=new ResizeObserver(sched);ro.observe(hdr);ro.observe(box);
+  new MutationObserver(function(){var r=document.getElementById("pinnedRow");if(r)ro.observe(r)}).observe(hdr,{childList:true})}
 sched();
 })();
