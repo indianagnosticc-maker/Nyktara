@@ -59,3 +59,5 @@
 :root:root:root:root:root:root:root:root:root:root[data-theme=dark][data-p-bub="1"] .msg-bubble.emo>.msg-time{background:rgba(255,255,255,.22)!important;color:#fff!important}
 .msg-bubble.emo>.msg-text .ny-emoji{width:72px;height:72px}
 .msg-text .ny-emoji{margin:0 2px}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] body .messages-container .chat-message-row .msg-bubble-wrap:has(.ny-emoji){max-width:min(88vw,520px)!important}
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] body .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph):has(.ny-emoji){max-width:min(88vw,520px)!important}
