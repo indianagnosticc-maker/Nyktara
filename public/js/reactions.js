@@ -68,7 +68,13 @@
       const openStyle = { width: w + "px", height: "230px", left: place(w) + "px", top: Math.max(64, Math.min(y, app.clientHeight - 242)) + "px", borderRadius: "18px" };
       b.replaceChildren(grid, less);
       menu.classList.remove("open");
-      morph(closedStyle, openStyle);
+      Object.assign(b.style, openStyle);
+      if (still()) return;
+      const dx = x - parseFloat(openStyle.left), dy = y - parseFloat(openStyle.top);
+      b.animate([
+        { clipPath: `inset(${dy}px ${w - width - dx}px ${230 - 48 - dy}px ${dx}px round 24px)` },
+        { clipPath: "inset(0px 0px 0px 0px round 18px)" },
+      ], { duration: 340, easing: EASE });
       fade(grid);
     };
   }
@@ -94,7 +100,7 @@
       wrap.append(c);
     });
     const time = bubble.querySelector(":scope > .msg-time");
-    if (time) wrap.append(time);
+    if (time && document.documentElement.dataset.pBub === "1") wrap.append(time);
     bubble.append(wrap);
   }
 

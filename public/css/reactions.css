@@ -19,3 +19,5 @@
 .ny-av{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;object-fit:cover;font-size:11px;background:rgba(127,127,127,.45)}
 .ny-count{font-size:12px;padding-right:4px}
 .msg-bubble .ny-chips>.msg-time{position:static;float:none;margin:0 0 0 auto;padding-left:8px;align-self:flex-end}
+:root:not([data-p-bub="1"]) .chat-message-row .ny-chip{border-radius:8px;padding:0 5px 0 8px;background:rgba(127,127,127,.18);color:inherit}
+:root:not([data-p-bub="1"]) .chat-message-row .ny-chip.on{background:rgba(127,127,127,.32);color:inherit}
