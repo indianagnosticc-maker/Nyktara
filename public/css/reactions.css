@@ -39,4 +39,4 @@
 .messages-container .chat-message-row .msg-bubble:has(.ny-chip:active){transform:none!important}
 :root[data-p-bub="1"] .chat-message-row:not(.is-mine) .ny-chip,:root[data-p-bub="1"] .chat-message-row:not(.is-mine) .ny-chip.on{background:var(--bubble-outgoing);color:var(--bubble-outgoing-text)}
 
-:root:not([data-theme=dark])[data-p-bub="1"] .chat-message-row:not(.is-mine) .ny-chip,:root:not([data-theme=dark])[data-p-bub="1"] .chat-message-row:not(.is-mine) .ny-chip.on{background:#1d6fd1;color:#fff}
+:root:not([data-theme=dark])[data-p-bub="1"] .chat-message-row:not(.is-mine) .ny-chip,:root:not([data-theme=dark])[data-p-bub="1"] .chat-message-row:not(.is-mine) .ny-chip.on{background:#b9dcff;color:#0b2a4a}
