@@ -6,7 +6,7 @@
 .ny-em:active,.ny-more:active{transform:scale(1.25)}
 .ny-more{background:color-mix(in srgb,var(--text-main) 14%,transparent)}
 .ny-more{width:38px;height:38px}
-.ny-more svg{width:18px;height:18px;fill:none;stroke:var(--text-main);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ny-more svg{width:24px;height:24px;fill:none;stroke:var(--text-main);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .ny-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));grid-auto-rows:40px;justify-items:center;align-items:center;height:100%;padding:8px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
 .ny-less{position:absolute;right:8px;bottom:8px;background:color-mix(in srgb,var(--text-main) 14%,var(--card-bg))}
 .ny-grid{padding-bottom:46px}
@@ -38,3 +38,5 @@
 :root[data-p-bub="1"] .chat-message-row.is-mine .ny-chip,:root[data-p-bub="1"] .chat-message-row.is-mine .ny-chip.on{background:rgba(70,74,84,.42);color:#fff}
 .messages-container .chat-message-row .msg-bubble:has(.ny-chip:active){transform:none!important}
 :root[data-p-bub="1"] .chat-message-row:not(.is-mine) .ny-chip,:root[data-p-bub="1"] .chat-message-row:not(.is-mine) .ny-chip.on{background:var(--bubble-outgoing);color:var(--bubble-outgoing-text)}
+
+:root:not([data-theme=dark])[data-p-bub="1"] .chat-message-row:not(.is-mine) .ny-chip,:root:not([data-theme=dark])[data-p-bub="1"] .chat-message-row:not(.is-mine) .ny-chip.on{background:#1d6fd1;color:#fff}
