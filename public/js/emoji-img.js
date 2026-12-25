@@ -37,7 +37,7 @@
     new MutationObserver(() => {
       if (queued) return;
       queued = true;
-      requestAnimationFrame(() => { queued = false; walk(document.body); });
+      requestAnimationFrame(() => { queued = false; walk(document.body); window.__nyFit?.(); });
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
   };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", start) : start();
