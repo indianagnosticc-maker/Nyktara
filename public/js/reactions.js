@@ -99,8 +99,6 @@
       if (users.length > 3) c.append(el("span", "ny-count", "+" + (users.length - 3)));
       wrap.append(c);
     });
-    const time = bubble.querySelector(":scope > .msg-time");
-    if (time && document.documentElement.dataset.pBub === "1") wrap.append(time);
     bubble.append(wrap);
   }
 
@@ -114,8 +112,6 @@
     const h = bubble.offsetHeight;
     const old = bubble.querySelector(":scope > .ny-chips");
     const had = new Set([...(old?.querySelectorAll(".ny-chip") || [])].map((c) => c.dataset.em));
-    const time = old?.querySelector(":scope > .msg-time");
-    if (time) bubble.append(time);
     old?.remove();
     bubble.style.removeProperty("width");
     bubble.__fit = null;
