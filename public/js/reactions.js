@@ -104,5 +104,42 @@
     bubble.append(wrap);
   }
 
-  window.__nyReact = { show, hide, chips };
+  // bubble and pills glide from the old size to the new one
+  function capture(row) {
+    const bubble = row.querySelector(".msg-bubble");
+    if (!bubble || !row.isConnected || still()) return null;
+    const read = (b) => new Map([...b.querySelectorAll(".ny-chip")].map((c) => [c.dataset.em, c]));
+    const before = read(bubble);
+    const rects = new Map([...before].map(([e, c]) => [e, c.getBoundingClientRect()]));
+    const w = bubble.offsetWidth, h = bubble.offsetHeight;
+    return (next) => {
+      const b = next.querySelector(".msg-bubble");
+      if (!b) return;
+      const after = read(b);
+      if ([...before.keys()].join() === [...after.keys()].join() && [...before].every(([e, c]) => c.childElementCount === after.get(e).childElementCount)) return;
+      const nw = b.offsetWidth, nh = b.offsetHeight, fixed = b.style.width;
+      b.style.removeProperty("width");
+      b.style.overflow = "hidden";
+      const opts = { duration: 300, easing: EASE };
+      b.animate([{ width: w + "px", height: h + "px" }, { width: nw + "px", height: nh + "px" }], opts).onfinish = () => {
+        b.style.overflow = "";
+        if (fixed) b.style.setProperty("width", fixed, "important");
+      };
+      after.forEach((c, e) => {
+        if (!before.has(e)) c.animate([{ opacity: 0, transform: "scale(.3)" }, { opacity: 1, transform: "none" }], { duration: 340, easing: "cubic-bezier(.3,1.45,.5,1)" });
+      });
+      before.forEach((c, e) => {
+        if (after.has(e)) return;
+        const r = rects.get(e), ghost = c.cloneNode(true);
+        Object.assign(ghost.style, { position: "fixed", left: r.left + "px", top: r.top + "px", margin: 0, pointerEvents: "none", zIndex: 89 });
+        const holder = el("div", "chat-message-row" + (next.classList.contains("is-mine") ? " is-mine" : ""));
+        holder.style.display = "contents";
+        holder.append(ghost);
+        document.body.append(holder);
+        ghost.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.3)" }], { duration: 220, easing: "ease", fill: "forwards" }).onfinish = () => holder.remove();
+      });
+    };
+  }
+
+  window.__nyReact = { show, hide, chips, capture };
 })();
