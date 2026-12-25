@@ -78,8 +78,21 @@ html:root:root:root:root:root:root:root:root:root body #screenChat#screenChat#sc
 .cl-wrap.show{background:rgba(0,0,0,.28)!important}
 .cl-pop{transition:transform .18s cubic-bezier(.22,1,.36,1),opacity .14s ease!important}
 
-/* header + pinned row ke peeche blur (colour wahi) */
+/* header + pinned row ke peeche blur (colour wahi). !important: theme switch ke waqt bhi rahe */
 html:root body #screenInbox#screenInbox#screenInbox #appHeader#appHeader#appHeader#appHeader{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html:root body #screenInbox#screenInbox#screenInbox #appHeader#appHeader#appHeader#appHeader::before{content:""!important;position:absolute;left:0;right:0;top:0;height:calc(100% + var(--pin-h,0px));z-index:-1;pointer-events:none;-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4)}
-html:root[data-theme=dark] body #screenInbox#screenInbox#screenInbox #appHeader#appHeader#appHeader#appHeader::before{-webkit-backdrop-filter:blur(28px) saturate(.85);backdrop-filter:blur(28px) saturate(.85)}
+html:root body #screenInbox#screenInbox#screenInbox #appHeader#appHeader#appHeader#appHeader::before{content:""!important;position:absolute;left:0;right:0;top:0;height:calc(100% + var(--pin-h,0px));z-index:-1;pointer-events:none;-webkit-backdrop-filter:blur(26px) saturate(1.4)!important;backdrop-filter:blur(26px) saturate(1.4)!important}
+html:root[data-theme=dark] body #screenInbox#screenInbox#screenInbox #appHeader#appHeader#appHeader#appHeader::before{-webkit-backdrop-filter:blur(28px) saturate(.85)!important;backdrop-filter:blur(28px) saturate(.85)!important}
+/* light mode: header aur pinned row ek hi rang, beech me line nahi */
+html:root:not([data-theme=dark]) body #screenInbox#screenInbox#screenInbox #appHeader#appHeader#appHeader#appHeader{background:transparent!important}
+html:root:not([data-theme=dark]) body #screenInbox#screenInbox#screenInbox #appHeader#appHeader#appHeader#appHeader>#hdrAmbient#hdrAmbient{background:rgba(255,255,255,.94)!important}
+html:root body #screenInbox#screenInbox#screenInbox #appHeader#appHeader#appHeader#appHeader>#hdrAmbient#hdrAmbient{transition:none!important}
+/* Groups / Channels: pinned avatar aur uski glow turant gayab */
+html:root body #screenInbox#screenInbox#screenInbox:has(.inbox-scroll-body.gv-on,#searchResultsView.active) #appHeader#appHeader#appHeader#appHeader>#pinnedRow#pinnedRow,html:root body #screenInbox#screenInbox#screenInbox:has(#panesTrack[data-active="1"]):not(:has(.inbox-scroll-body.gv-on)) #appHeader#appHeader#appHeader#appHeader>#pinnedRow#pinnedRow{visibility:hidden!important;opacity:0!important;transform:none!important;transition:none!important}
 html:root body #screenInbox#screenInbox#screenInbox:has(.inbox-scroll-body.gv-on,#searchResultsView.active) #appHeader#appHeader#appHeader#appHeader::before{height:100%}
+html:root body #screenInbox#screenInbox#screenInbox:has(.inbox-scroll-body.gv-on,#searchResultsView.active) #appHeader#appHeader#appHeader#appHeader>#hdrAmbient#hdrAmbient{opacity:1!important;transform:none!important;height:100%!important}
+html:root body #screenInbox#screenInbox#screenInbox:has(.inbox-scroll-body.gv-on,#searchResultsView.active) #appHeader#appHeader#appHeader#appHeader>#hdrAmbient#hdrAmbient>canvas,html:root body #screenInbox#screenInbox#screenInbox:has(.inbox-scroll-body.gv-on,#searchResultsView.active) #appHeader#appHeader#appHeader#appHeader>#hdrAmbient#hdrAmbient::after{display:none!important}
+html:root[data-theme=dark] body #screenInbox#screenInbox#screenInbox:has(.inbox-scroll-body.gv-on,#searchResultsView.active) #appHeader#appHeader#appHeader#appHeader>#hdrAmbient#hdrAmbient{background:rgba(4,4,5,.94)!important}
+/* Channels: bilkul normal header */
+html:root body #screenInbox#screenInbox#screenInbox:has(#panesTrack[data-active="1"]):not(:has(.inbox-scroll-body.gv-on)) #appHeader#appHeader#appHeader#appHeader{background:var(--app-bg)!important}
+html:root body #screenInbox#screenInbox#screenInbox:has(#panesTrack[data-active="1"]):not(:has(.inbox-scroll-body.gv-on)) #appHeader#appHeader#appHeader#appHeader::before{content:none!important}
+html:root body #screenInbox#screenInbox#screenInbox:has(#panesTrack[data-active="1"]):not(:has(.inbox-scroll-body.gv-on)) #appHeader#appHeader#appHeader#appHeader>#hdrAmbient#hdrAmbient{display:none!important}
