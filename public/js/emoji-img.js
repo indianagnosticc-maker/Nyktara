@@ -16,7 +16,7 @@
   const walk = (root) => {
     const nodes = [];
     const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: (n) => (n.parentElement.closest("textarea,input,script,style,.ny-emoji") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+      acceptNode: (n) => (n.parentElement.closest("textarea,input,script,style,.ny-emoji,.emoji-item,.emoji-tab") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
     });
     while (tw.nextNode()) if (re.test(tw.currentNode.nodeValue)) nodes.push(tw.currentNode);
     re.lastIndex = 0;
