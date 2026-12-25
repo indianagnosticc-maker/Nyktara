@@ -111,10 +111,9 @@
     bubble.__stop?.();
     const box = bubble.closest(".messages-container") || bubble.parentElement;
     const pinned = box.scrollHeight - box.scrollTop - box.clientHeight < 4;
-    const w = bubble.offsetWidth, h = bubble.offsetHeight;
+    const h = bubble.offsetHeight;
     const old = bubble.querySelector(":scope > .ny-chips");
     const had = new Set([...(old?.querySelectorAll(".ny-chip") || [])].map((c) => c.dataset.em));
-    const at = old && { left: old.offsetLeft, top: old.offsetTop, width: old.offsetWidth };
     const time = old?.querySelector(":scope > .msg-time");
     if (time) bubble.append(time);
     old?.remove();
@@ -123,17 +122,11 @@
     chips(row, msg, uid, person);
     window.__nyFit?.();
     if (still() || !bubble.isConnected) return;
-    const nw = bubble.offsetWidth, nh = bubble.offsetHeight, fitted = bubble.style.width;
+    const nh = bubble.offsetHeight;
     const fresh = bubble.querySelector(":scope > .ny-chips");
     fresh?.querySelectorAll(".ny-chip").forEach((c) => {
       if (!had.has(c.dataset.em)) c.animate([{ opacity: 0, transform: "scale(.6)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: EASE });
     });
-    if (old && !fresh) {
-      old.querySelector(".msg-time")?.remove();
-      Object.assign(old.style, { position: "absolute", left: at.left + "px", top: at.top + "px", width: at.width + "px", margin: 0, pointerEvents: "none" });
-      bubble.append(old);
-      old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" });
-    }
     const set = (k, v) => bubble.style.setProperty(k, v, "important");
     const position = bubble.style.position;
     set("box-sizing", "border-box");
@@ -144,15 +137,12 @@
     const done = () => {
       cancelAnimationFrame(raf);
       bubble.__stop = null;
-      if (old && !fresh) old.remove();
-      ["box-sizing", "overflow", "height", "width"].forEach((k) => bubble.style.removeProperty(k));
+      ["box-sizing", "overflow", "height"].forEach((k) => bubble.style.removeProperty(k));
       bubble.style.position = position;
-      if (fitted) set("width", fitted);
     };
     const frame = (now) => {
       const t = Math.min(1, Math.max(0, (now - start) / 260));
       const k = 1 - Math.pow(1 - t, 3);
-      set("width", w + (nw - w) * k + "px");
       set("height", h + (nh - h) * k + "px");
       if (pinned) box.scrollTo({ top: box.scrollHeight, behavior: "instant" });
       if (t < 1) raf = requestAnimationFrame(frame);

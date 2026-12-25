@@ -36,3 +36,4 @@
 .ny-chips .ny-chip-em{font-size:15px}
 .ny-chips .ny-av{width:19px;height:19px}
 :root[data-p-bub="1"] .chat-message-row.is-mine .ny-chip,:root[data-p-bub="1"] .chat-message-row.is-mine .ny-chip.on{background:rgba(70,74,84,.42);color:#fff}
+.messages-container .chat-message-row .msg-bubble:has(.ny-chip:active){transform:none!important}
