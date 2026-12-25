@@ -18,7 +18,7 @@ btn.addEventListener("click",()=>{
   for(const [key,value] of list){
     const [name,color,svg]=kit.map[key],row=el("a","cl-row"),icon=el("span","cl-ico");
     row.href=kit.url(key,value);row.target="_blank";row.rel="noopener noreferrer";
-    const pics={github:"GitHub.png",youtube:"YouTube.png",discord:"Discord.jpg",instagram:"Instagram.png"};
+    const pics={github:"IMG_20261225_143322.png",youtube:"IMG_20261225_143247.png",discord:"Discord.jpg",instagram:"Instagram.png",x:"x.png"};
     if(pics[key]){icon.style.background="none";icon.innerHTML='<img src="/socialmedia/'+pics[key]+'" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block">'}
     else{icon.style.background=color;icon.innerHTML='<svg viewBox="0 0 24 24">'+svg+"</svg>"}
     row.append(icon,el("span","cl-name",name));row.insertAdjacentHTML("beforeend",arrow);
