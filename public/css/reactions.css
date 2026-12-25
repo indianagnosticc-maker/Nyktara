@@ -46,3 +46,8 @@
 .ny-chip-em .ny-emoji{width:16px;height:16px;vertical-align:-3px}
 .ny-em .ny-emoji{width:26px;height:26px;vertical-align:middle}
 .ny-chip-em .ny-emoji{width:19px;height:19px;vertical-align:-4px}
+:root[data-theme=dark][data-p-bub="1"] .msg-bubble.emo>.msg-time{background:rgba(255,255,255,.16)!important;color:#fff!important}
+.msg-bubble.emo>.msg-text .ny-emoji{width:52px;height:52px;vertical-align:middle}
+.msg-bubble.emo>.msg-text:has(.ny-emoji:nth-of-type(2)) .ny-emoji{width:42px;height:42px}
+.msg-bubble.emo>.msg-text:has(.ny-emoji:nth-of-type(3)) .ny-emoji{width:34px;height:34px}
+.msg-bubble.emo>.msg-text:has(.ny-emoji:nth-of-type(5)) .ny-emoji{width:26px;height:26px}
