@@ -82,10 +82,20 @@
   // time ko reaction wali line me (neeche right) rakhta hai; emoji-only bubble me pill chips ke neeche
   function placeTime(bubble) {
     const time = bubble.querySelector(".msg-time"), wrap = bubble.querySelector(":scope > .ny-chips");
+    bubble.querySelector(":scope > .t-ghost")?.remove();
     if (!time || bubble.classList.contains("ph")) return;
     const bub = document.documentElement.dataset.pBub === "1";
     if (wrap && bub && bubble.classList.contains("emo")) bubble.append(time);
-    else if (wrap && bub) wrap.append(time);
+    else if (wrap && bub) {
+      // Telegram jaisa: text line me time ki adrishya jagah bachi rehti hai, isliye width nahi badalti
+      const ghost = el("span", "t-ghost");
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.innerHTML = time.innerHTML;
+      const width = time.getBoundingClientRect().width;
+      if (width) ghost.style.width = width + "px";
+      (bubble.querySelector(":scope > .msg-text") || bubble.lastChild).after(ghost);
+      wrap.append(time);
+    }
     else if (time.parentElement !== bubble) (bubble.querySelector(":scope > .msg-text") || bubble.lastChild).after(time);
   }
   new MutationObserver(() => document.querySelectorAll("#messagesContainer .msg-bubble").forEach((b) => {
@@ -130,7 +140,7 @@
     const had = new Set([...(old?.querySelectorAll(".ny-chip") || [])].map((c) => c.dataset.em));
     old?.remove();
     if (time && old?.contains(time)) (bubble.querySelector(":scope > .msg-text") || bubble.lastChild).after(time);
-    bubble.classList.remove("tm-below");
+    bubble.querySelector(":scope > .t-ghost")?.remove();
     bubble.style.removeProperty("width");
     bubble.__fit = null;
     chips(row, msg, uid, person);
