@@ -75,3 +75,4 @@
 :root[data-p-bub="1"] .messages-container .msg-bubble>.ny-chips .ny-chip-em .ny-emoji{width:14px;height:14px;vertical-align:-2px;margin:0}
 /* width naapte waqt pill ko ginna nahi */
 :root[data-p-bub="1"] .messages-container .msg-bubble.ny-measure>.ny-chips{display:none}
+.msg-bubble,.msg-text{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
