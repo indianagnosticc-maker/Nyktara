@@ -27,6 +27,6 @@
 /* deep red for every dot and unread badge (muted stays grey) */
 :root:root .tab-badge:not(.badge-muted),:root:root .chat-card-time .tab-badge:not(.badge-muted),:root:root .pinned-badge.unread,:root:root .action-btn-circle.unread-dot::after{background:#c4000f!important;color:#fff!important}
 
-:root:root:root #screenChat#screenChat>#btnChatJumpBottom#btnChatJumpBottom{height:42px!important;padding:0 18px!important;gap:10px;background:#0073e6!important;color:#fff!important;border:0!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important;font-size:15px}
-#btnChatJumpBottom#btnChatJumpBottom .chat-jump-dot{font-size:15px;font-weight:500;color:#fff!important}
-#btnChatJumpBottom#btnChatJumpBottom svg{color:#fff;stroke:#fff}
+:root:root:root #screenChat#screenChat>#btnChatJumpBottom#btnChatJumpBottom{height:30px!important;min-width:40px;padding:0 12px!important;gap:6px;background:#0073e6!important;color:#fff!important;border:0!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important;font-size:13px}
+#btnChatJumpBottom#btnChatJumpBottom .chat-jump-dot{font-size:13px;font-weight:500;color:#fff!important}
+#btnChatJumpBottom#btnChatJumpBottom svg{width:16px!important;height:16px!important;color:#fff;stroke:#fff}
