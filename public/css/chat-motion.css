@@ -36,3 +36,11 @@
 :root:root:root:root #screenChat#screenChat>#btnChatJumpBottom#btnChatJumpBottom :is(.chat-jump-dot,svg){color:inherit!important;stroke:currentColor;font-size:12px}
 :root:root:root:root #screenChat#screenChat>#btnChatJumpBottom#btnChatJumpBottom svg{width:14px!important;height:14px!important}
 :root:root:root:root:not([data-p-bub="1"]) #screenChat#screenChat>#btnChatJumpBottom#btnChatJumpBottom{display:none!important}
+
+:root:root:root[data-theme=dark] #screenInbox#screenInbox,:root:root:root[data-theme=dark] #screenInbox#screenInbox .inbox-scroll-body,:root:root:root[data-theme=dark] #screenInbox#screenInbox .panes-wrapper{background:#0b0b0d!important}html:root:root:root:root:root[data-theme=dark] body #screenInbox#screenInbox #appHeader#appHeader#appHeader{background:rgba(4,4,5,.82)!important}
+/* pinned row Home page ka hissa hai: poora page ek saath slide hota hai */
+#screenInbox#screenInbox #paneDirects>#pinnedRow#pinnedRow{position:sticky;top:-2px;z-index:5;box-sizing:border-box;gap:14px;margin:-2px -16px 0;padding:6px 16px 12px;max-height:none;overflow-x:auto;overflow-y:hidden;touch-action:pan-y;background:rgba(255,255,255,.86);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);border:0;border-bottom:1px solid rgba(0,0,0,.12)}
+:root[data-theme=dark] #screenInbox#screenInbox #paneDirects>#pinnedRow#pinnedRow{background:rgba(4,4,5,.82);border-bottom-color:rgba(255,255,255,.14)}
+html:root:root:root:root:root:root:root:root:root:root body #screenInbox#screenInbox:has(#panesTrack[data-active="0"] #pinnedRow[style*="flex"]):has(#groupsView[hidden]):not(:has(#searchResultsView.active)) #appHeader#appHeader#appHeader{border-bottom-color:transparent!important}
+#screenInbox#screenInbox #panesTrack#panesTrack>.pane-col{opacity:1!important;transition:visibility 0s linear .34s!important}
+#screenInbox#screenInbox #panesTrack#panesTrack[data-active="0"]>#paneDirects,#screenInbox#screenInbox #panesTrack#panesTrack[data-active="1"]>#paneRooms{transition:none!important}
