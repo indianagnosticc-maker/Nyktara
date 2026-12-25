@@ -29,7 +29,7 @@ export async function allow(op, path, user, old, next, get) {
     if (read || op === "delete") return true;
     const bot = BOTS.includes(next.by) && id.includes(next.by);
     if (op === "create") return next.by === me || bot;
-    return next.by === old.by && (old.by === me || bot || changed(old, next).every(k => k === "seen"));
+    return next.by === old.by && (old.by === me || bot || changed(old, next).every(k => k === "seen" || (k === "reactions" && changed(old.reactions, next.reactions).every(u => u === me))));
   }
   if (sub) return false;
   if (col === "users") {

@@ -1,0 +1,11 @@
+.ny-react{position:absolute;z-index:92;height:48px;overflow:hidden;border-radius:24px;background:color-mix(in srgb,var(--card-bg) 94%,var(--text-main) 6%);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ny-bar{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 6px}
+.ny-em,.ny-more{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:transparent;font-size:24px;line-height:1;cursor:pointer;transition:transform .12s ease,background-color .2s ease;-webkit-tap-highlight-color:transparent}
+.ny-em:active,.ny-more:active{transform:scale(1.25)}
+.ny-em.on,.ny-more{background:color-mix(in srgb,var(--text-main) 14%,transparent)}
+.ny-more{width:30px;height:30px}
+.ny-more svg{width:18px;height:18px;fill:none;stroke:var(--text-main);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ny-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));grid-auto-rows:40px;justify-items:center;align-items:center;height:100%;padding:8px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain}
+.ny-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;clear:both;width:100%}
+.ny-chip{border:0;border-radius:12px;padding:3px 8px;font-size:14px;line-height:1.3;color:inherit;background:rgba(127,127,127,.22);cursor:pointer}
+.ny-chip.on{background:rgba(127,127,127,.42)}
