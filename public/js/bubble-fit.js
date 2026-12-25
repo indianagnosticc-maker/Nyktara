@@ -1,1 +1,56 @@
-var x=Object.defineProperty;var h=(e,u)=>x(e,"name",{value:u,configurable:true});(function(){var e=document.getElementById("messagesContainer");if(!e)return;var u=document.documentElement,f=0,gen=0;function b(a){var i=[],t=document.createTreeWalker(a,NodeFilter.SHOW_ALL),l=document.createRange(),n;while(n=t.nextNode()){if(n.nodeType===1&&!(n.tagName==="IMG"&&n.classList.contains("ny-emoji")))continue;n.nodeType===1?l.selectNode(n):l.selectNodeContents(n);var em=n.nodeType===1?parseFloat(getComputedStyle(n).marginLeft)||0:0;Array.prototype.forEach.call(l.getClientRects(),function(o){if(!o.width)return;o={left:o.left-em,right:o.right+em,top:o.top,bottom:o.bottom,height:o.height};var r=i[i.length-1];if(r&&o.top<r.bottom-o.height/2){r.left=Math.min(r.left,o.left);r.right=Math.max(r.right,o.right);r.bottom=Math.max(r.bottom,o.bottom)}else i.push({left:o.left,right:o.right,top:o.top,bottom:o.bottom})})}return i}h(b,"lines");function B(){f=0;var a=e.scrollTop,i=e.scrollHeight-a-e.clientHeight<2;m();var t=i?e.scrollHeight-e.clientHeight:a;if(Math.abs(e.scrollTop-t)>=1){var l=e.style.scrollBehavior;e.style.scrollBehavior="auto";e.scrollTop=t;e.style.scrollBehavior=l}}h(B,"fit");function m(){var W=e.clientWidth+"|"+u.dataset.pBub+"|"+u.dataset.pFs+"|"+gen,K=new Map,a=[].filter.call(e.querySelectorAll(".msg-bubble:not(.emo):not(.ph)"),function(t){var k=W+"|"+t.textContent+"|"+[].map.call(t.getElementsByTagName("img"),function(q){return q.alt}).join(""),z=t.__fit;K.set(t,k);return!t.__stop&&!(z&&z.k===k&&z.w===t.style.width&&z.c===t.classList.contains("tm-below"))});a.forEach(function(t){t.__fit=null;t.style.removeProperty("width");t.classList.remove("tm-below")});if(u.dataset.pBub!=="1")return;var i=[],D=[];a.forEach(function(t){var l=t.querySelector(":scope > .msg-text"),n=t.querySelector(":scope > .msg-time");if(!l||!t.offsetWidth||t.querySelector(":scope > .msg-photo"))return;D.push(t);var o=t.getBoundingClientRect().width/t.offsetWidth||1;var r=b(l);if(!r.length)return;if(r.length===1&&n&&n.getBoundingClientRect().top<r[0].bottom)return;var g=Math.max.apply(null,r.map(function(y){return y.right-y.left}))/o;var p=g,c=false;if(n&&n.offsetWidth){var M=getComputedStyle(n),d=r[r.length-1];var C=n.getBoundingClientRect().width/o+parseFloat(M.marginLeft||0);var v=n.getBoundingClientRect();c=v.top+v.height/2>d.bottom;p=Math.max(g,c?n.offsetWidth:(d.right-d.left)/o+C)}var q=t.querySelector(":scope > .ny-chips");if(q){var cw=[].reduce.call(q.children,function(s,y){return s+y.offsetWidth+5},-5);p=Math.max(p,cw)}var w=getComputedStyle(t);var R=Math.ceil(p+parseFloat(w.paddingLeft)+parseFloat(w.paddingRight))+1;i.push([t,Math.min(R,Math.ceil(t.getBoundingClientRect().width/o)),c])});i.forEach(function(t){if(t[2])t[0].classList.add("tm-below");t[0].style.setProperty("width",t[1]+"px","important")});D.forEach(function(t){t.__fit={k:K.get(t),w:t.style.width,c:t.classList.contains("tm-below")}})}h(m,"measure");window.__nyFit=m;function s(){if(!f)f=requestAnimationFrame(B)}h(s,"sched");new MutationObserver(s).observe(e,{childList:true,subtree:true,characterData:true});new MutationObserver(function(){gen++;s()}).observe(u,{attributes:true});if(window.ResizeObserver)new ResizeObserver(s).observe(e);if(document.fonts){document.fonts.ready.then(function(){gen++;s()});document.fonts.addEventListener("loadingdone",function(){gen++;s()})}s()})();
+// Telegram jaisa: size browser naapta hai, ye sirf right side ki khaali jagah hatata hai.
+// Rule: width kam karo jab tak bubble ki height na badle (yaani koi line nayi na bane).
+(() => {
+  const box = document.getElementById("messagesContainer");
+  if (!box) return;
+  const root = document.documentElement;
+  let queued = false;
+
+  let gen = 0;
+  const shrink = (b) => {
+    const key = [gen, box.clientWidth, root.dataset.pBub, root.dataset.pFs, b.innerHTML].join("|");
+    if (b.__fit && b.__fit.k === key && b.__fit.w === b.style.width) return;
+    measure(b);
+    b.__fit = { k: key, w: b.style.width };
+  };
+  const measure = (b) => {
+    b.style.removeProperty("width");
+    if (root.dataset.pBub !== "1" || !b.offsetWidth) return;
+    const set = (w) => b.style.setProperty("width", w + "px", "important");
+    b.classList.add("ny-measure"); // reaction ko chhupa ke, taaki width reaction se pehle jaisi hi rahe
+    const height = b.offsetHeight;
+    // ek line wale message me sikodne ko kuch nahi (aur lambi chat tez khulti hai)
+    if (height < 2 * (parseFloat(getComputedStyle(b).lineHeight) || 20)) { b.classList.remove("ny-measure"); return; }
+    let lo = 40, hi = b.offsetWidth;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      set(mid);
+      if (b.offsetHeight > height || b.scrollWidth > b.clientWidth) lo = mid + 1;
+      else hi = mid;
+    }
+    b.classList.remove("ny-measure");
+    set(hi);
+    // reaction + time ek line me fit na ho to utna hi chauda karo
+    const over = b.scrollWidth - b.clientWidth;
+    if (over > 0) set(hi + over + parseFloat(getComputedStyle(b).paddingRight));
+  };
+
+  const fit = () => {
+    queued = false;
+    const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 2;
+    // reply / forward / photo wale bubble ko browser par hi chhodo, warna unka text kat sakta hai
+    box.querySelectorAll(".msg-bubble:not(.emo):not(.ph):not(.is-deleted)").forEach((b) => {
+      if (!b.__stop && !b.querySelector(".msg-quote,.msg-fwd,.msg-photo")) shrink(b);
+    });
+    if (atEnd) box.scrollTo({ top: box.scrollHeight, behavior: "instant" });
+  };
+  const later = () => { if (!queued) { queued = true; requestAnimationFrame(fit); } };
+
+  window.__nyFit = fit;
+  new MutationObserver(later).observe(box, { childList: true, subtree: true, characterData: true });
+  new MutationObserver(later).observe(root, { attributes: true });
+  let width = 0;
+  new ResizeObserver(() => { if (box.clientWidth !== width) { width = box.clientWidth; later(); } }).observe(box);
+  document.fonts?.ready.then(() => { gen++; later(); });
+  later();
+})();

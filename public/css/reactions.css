@@ -79,3 +79,6 @@
 
 /* Telegram jaisa time: last line me jagah ho to wahi, warna agli line me bina faltu gap */
 :root:root:root:root:root:root:root:root:root:root:root:root[data-p-bub="1"] .messages-container .chat-message-row .msg-bubble:not(.emo):not(.ph)>.msg-time{margin:3px 0 0 12px!important;position:relative;top:2px}
+/* width naapte waqt: jaise reaction hai hi nahi */
+.messages-container .msg-bubble.ny-measure>.ny-chips{display:none}
+.messages-container .msg-bubble.ny-measure>.t-ghost{height:11px;margin:3px 0 0 12px;position:relative;top:2px}
