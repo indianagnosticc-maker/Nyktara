@@ -16,3 +16,6 @@
 /* reply/edit card: layout ek hi baar badle, sirf transform/opacity animate ho */
 #screenChat #replyBar#replyBar,#screenChat #replyBar#replyBar *{transition:none!important}
 #screenChat #replyBar#replyBar:not(.show){display:none!important}
+
+/* typing bubble poora ek saath gayab */
+#typingIndicator#typingIndicator#typingIndicator.ny-hold,#typingIndicator#typingIndicator#typingIndicator:not(.active){opacity:0!important;transition:none!important;animation:none!important}
