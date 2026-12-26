@@ -2,6 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
+<script src="/js/maintenance.js?v=1"></script>
 <script id="shareLinkCapture">var u=Object.defineProperty;var i=(a,n)=>u(a,"name",{value:n,configurable:true});(function(){function a(){var e=location.hash.match(/^#\/?u\/([^\/?&#]+)/);if(e)return{n:e[1],k:"hash"};e=location.search.match(/[?&]u=([^&#]+)/);if(e)return{n:e[1],k:"query"};e=location.pathname.match(/^\/u\/([^\/?#]+)/);if(e)return{n:e[1],k:"path"};return null}i(a,"find");function n(){var e=a();if(!e)return false;var t;try{t=decodeURIComponent(e.n)}catch(o){t=e.n}t=t.replace(/^@/,"").trim().toLowerCase();if(!t)return false;try{localStorage.setItem("yk_open_profile",JSON.stringify({u:t,t:Date.now()}))}catch(o){return false}try{var c=location.pathname,r=location.search;if(e.k==="path")c="/";if(e.k==="query")r=r.replace(/([?&])u=[^&#]*&?/,"$1").replace(/[?&]$/,"");history.replaceState(history.state,"",c+r)}catch(o){console.warn(o)}return true}i(n,"grab");n();addEventListener("hashchange",function(){if(n())dispatchEvent(new Event("yk-profile-link"))})})();</script>
 <meta name="color-scheme" content="only light">
 <meta name="darkreader-lock">
