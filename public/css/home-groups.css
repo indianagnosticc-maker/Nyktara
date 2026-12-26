@@ -8,3 +8,8 @@
 
 /* popup cards (Message deleted, Copied, etc.) band */
 #appToast#appToast{display:none!important}
+
+/* slow + smooth chat open/close */
+@media(max-width:899px) and (prefers-reduced-motion:no-preference){
+:root:not([data-p-rm="1"]) .device-wrapper.in-chat>#screenChat#screenChat#screenChat#screenChat#screenChat#screenChat,
+:root:not([data-p-rm="1"]) .device-wrapper.chat-closing>#screenChat#screenChat#screenChat#screenChat#screenChat#screenChat{transition:transform .45s cubic-bezier(.33,.8,.25,1),visibility 0s!important}}
