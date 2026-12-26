@@ -1,10 +1,12 @@
 /* Header ambient: pinned avatars ke rang ki aurora light, naram (dark aur light) */
 (function(){
 var hdr=document.querySelector("#screenInbox #appHeader");if(!hdr)return;
+var shell=document.getElementById("appShell");
 var box=document.createElement("div"),cv=document.createElement("canvas"),g=cv.getContext("2d"),raf=0;
 box.id="hdrAmbient";box.setAttribute("aria-hidden","true");box.appendChild(cv);hdr.appendChild(box);
 var K=4,cache={},probe=document.createElement("canvas"),pg;
 probe.width=probe.height=24;pg=probe.getContext("2d",{willReadFrequently:true});
+var lastPinH=-1,lastSig="",observedRow=null;
 
 /* avatar ka sabse jaandaar rang; cross-origin photo padh na sake to null */
 function tone(im){
@@ -40,15 +42,25 @@ function light(x,y,rx,ry,c,a){
 }
 function draw(){
   raf=0;
+  if(shell&&shell.classList.contains("in-chat"))return;
   var row=document.getElementById("pinnedRow");
   /* pinned row ki jagah Home page me reserve */
   var ph=row&&row.style.display!=="none"?row.offsetHeight:0;
-  hdr.parentNode.style.setProperty("--pin-h",ph+"px");
+  if(ph!==lastPinH){
+    lastPinH=ph;
+    hdr.parentNode.style.setProperty("--pin-h",ph+"px");
+  }
   var W=hdr.clientWidth,H=box.clientHeight;
   /* row band/slide ho rahi ho to pichla glow rehne do, CSS use fade karta hai */
   if(!row||!W||row.offsetHeight<60)return;
   var imgs=row.querySelectorAll(".pinned-avatar>img");
-  for(var i=0;i<imgs.length;i++)if(!imgs[i].complete)return;
+  var sig=W+"|"+H+"|"+Math.round(row.scrollLeft)+"|"+imgs.length;
+  for(var i=0;i<imgs.length;i++){
+    if(!imgs[i].complete)return;
+    sig+="|"+(imgs[i].currentSrc||imgs[i].src);
+  }
+  if(sig===lastSig)return;
+  lastSig=sig;
   var w=Math.ceil(W/K),h=Math.ceil(H/K);
   if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}else g.clearRect(0,0,w,h);
   if(row.style.display==="none")return;
@@ -76,6 +88,6 @@ new MutationObserver(sched).observe(hdr,{childList:true,subtree:true,attributes:
 hdr.addEventListener("load",sched,true);
 hdr.addEventListener("scroll",sched,{capture:true,passive:true});
 if(window.ResizeObserver){var ro=new ResizeObserver(sched);ro.observe(hdr);ro.observe(box);
-  new MutationObserver(function(){var r=document.getElementById("pinnedRow");if(r)ro.observe(r)}).observe(hdr,{childList:true})}
+  new MutationObserver(function(){var r=document.getElementById("pinnedRow");if(r&&r!==observedRow){observedRow=r;ro.observe(r)}}).observe(hdr,{childList:true})}
 sched();
 })();

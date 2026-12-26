@@ -2,15 +2,15 @@
 var list=document.getElementById("messagesContainer"),dock=document.querySelector("#screenChat .composer-dock"),screen=document.getElementById("screenChat");
 function reduced(){return document.documentElement.getAttribute("data-p-rm")==="1"||matchMedia("(prefers-reduced-motion: reduce)").matches}
 
-/* chats move up/down together with the composer dock */
-var lastDockPad=0;
+/* keep bottom pinned only when already at bottom; never scroll when reading old messages */
+var lastDockPad=0,dockRaf=0;
 function syncDockPad(){
+  if(dockRaf){cancelAnimationFrame(dockRaf);dockRaf=0}
   if(!list||!dock||!screen)return;
   var h=dock.offsetHeight;if(!h)return;
-  var pad=h+6,delta=lastDockPad?pad-lastDockPad:0;
-  var atBottom=list.scrollHeight-list.scrollTop-list.clientHeight<6;
-  var top=list.scrollTop;
+  var pad=h+6;
   if(pad===lastDockPad)return;
+  var atBottom=list.scrollHeight-list.scrollTop-list.clientHeight<6;
   lastDockPad=pad;
   screen.style.setProperty("--dock-pad",pad+"px");
   if(atBottom){
@@ -18,14 +18,15 @@ function syncDockPad(){
     list.style.scrollBehavior="auto";
     list.scrollTop=list.scrollHeight;
     list.style.scrollBehavior=prev;
-  }else if(delta){
-    list.scrollTop=top+delta;
   }
   window.__nySyncScrollState&&window.__nySyncScrollState();
 }
+function schedDockPad(){
+  if(!dockRaf)dockRaf=requestAnimationFrame(syncDockPad);
+}
 window.__nySyncDockPad=syncDockPad;
 if(list&&dock&&window.ResizeObserver){
-  new ResizeObserver(syncDockPad).observe(dock);
+  new ResizeObserver(schedDockPad).observe(dock);
 }
 
 window.__nyGlide=function(box){
