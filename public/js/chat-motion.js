@@ -3,14 +3,29 @@ var list=document.getElementById("messagesContainer"),dock=document.querySelecto
 function reduced(){return document.documentElement.getAttribute("data-p-rm")==="1"||matchMedia("(prefers-reduced-motion: reduce)").matches}
 
 /* chats move up/down together with the composer dock */
+var lastDockPad=0;
+function syncDockPad(){
+  if(!list||!dock||!screen)return;
+  var h=dock.offsetHeight;if(!h)return;
+  var pad=h+6,delta=lastDockPad?pad-lastDockPad:0;
+  var atBottom=list.scrollHeight-list.scrollTop-list.clientHeight<6;
+  var top=list.scrollTop;
+  if(pad===lastDockPad)return;
+  lastDockPad=pad;
+  screen.style.setProperty("--dock-pad",pad+"px");
+  if(atBottom){
+    var prev=list.style.scrollBehavior;
+    list.style.scrollBehavior="auto";
+    list.scrollTop=list.scrollHeight;
+    list.style.scrollBehavior=prev;
+  }else if(delta){
+    list.scrollTop=top+delta;
+  }
+  window.__nySyncScrollState&&window.__nySyncScrollState();
+}
+window.__nySyncDockPad=syncDockPad;
 if(list&&dock&&window.ResizeObserver){
-  var last=0;
-  new ResizeObserver(function(){
-    var h=dock.offsetHeight;if(!h)return;
-    var pad=h+6,delta=last?pad-last:0,top=list.scrollTop;last=pad;
-    screen.style.setProperty("--dock-pad",pad+"px");
-    if(delta)list.scrollTop=top+delta;
-  }).observe(dock);
+  new ResizeObserver(syncDockPad).observe(dock);
 }
 
 window.__nyGlide=function(box){
@@ -18,10 +33,17 @@ window.__nyGlide=function(box){
   var rows=[].slice.call(box.querySelectorAll(".chat-message-row")),tops=new Map(rows.map(function(r){return[r,r.getBoundingClientRect().top]}));
   return function(){
     if(!rows.some(function(r){return!r.isConnected})||[].some.call(box.querySelectorAll(".chat-message-row"),function(r){return!tops.has(r)}))return;
+    var boxRect=box.getBoundingClientRect();
     rows.forEach(function(r){
       if(!r.isConnected)return;
-      var d=tops.get(r)-r.getBoundingClientRect().top;
-      if(Math.abs(d)>1&&Math.abs(d)<600)r.animate([{translate:"0 "+d+"px"},{translate:"0 0"}],{duration:220,easing:"cubic-bezier(.33,0,.2,1)"});
+      var rect=r.getBoundingClientRect();
+      if(rect.bottom<boxRect.top-120||rect.top>boxRect.bottom+120)return;
+      var d=tops.get(r)-rect.top;
+      if(Math.abs(d)>=2&&Math.abs(d)<500){
+        r.getAnimations().forEach(function(a){if(a.id==="ny-slide"||a.id==="ny-glide")a.cancel()});
+        var anim=r.animate([{transform:"translate3d(0,"+d.toFixed(2)+"px,0)"},{transform:"translate3d(0,0,0)"}],{duration:200,easing:"cubic-bezier(.22,1,.36,1)"});
+        anim.id="ny-glide";
+      }
     });
   };
 };

@@ -76,13 +76,16 @@
     walk(document.body);
     // observer ke andar hi (screen paint hone se pehle) convert, taaki size uchhle nahi
     const mo = new MutationObserver((records) => {
-      let changed = false;
+      const msgBox = document.getElementById("messagesContainer");
+      let fitNeeded = false;
       for (const r of records) {
         const list = r.type === "characterData" ? [r.target] : r.addedNodes;
-        for (const n of list) if (n.isConnected && walk(n)) changed = true;
+        for (const n of list) {
+          if (n.isConnected && walk(n) && msgBox && msgBox.contains(n)) fitNeeded = true;
+        }
       }
       mo.takeRecords();
-      if (changed) window.__nyFit?.();
+      if (fitNeeded) window.__nyFit?.();
     });
     mo.observe(document.body, { childList: true, subtree: true, characterData: true });
   };

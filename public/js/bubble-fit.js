@@ -5,6 +5,7 @@
   if (!box) return;
   const root = document.documentElement;
   let queued = false;
+  let rafId = 0;
 
   let gen = 0;
   const shrink = (b) => {
@@ -33,15 +34,24 @@
   };
 
   const fit = () => {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     queued = false;
-    const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 2;
+    if (!box.clientWidth) return;
+    const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 6;
     // reply / forward / photo wale bubble ko browser par hi chhodo, warna unka text kat sakta hai
+    // pop animation chalte waqt bubble ki width dobara mat chhedo
     box.querySelectorAll(".msg-bubble:not(.emo):not(.ph):not(.is-deleted)").forEach((b) => {
-      if (!b.__stop && !b.querySelector(".msg-quote,.msg-fwd,.msg-photo")) shrink(b);
+      if (!b.__stop && !b.__popping && !b.querySelector(".msg-quote,.msg-fwd,.msg-photo")) shrink(b);
     });
-    if (atEnd) box.scrollTo({ top: box.scrollHeight, behavior: "instant" });
+    if (atEnd) {
+      const prev = box.style.scrollBehavior;
+      box.style.scrollBehavior = "auto";
+      box.scrollTop = box.scrollHeight;
+      box.style.scrollBehavior = prev;
+      window.__nySyncScrollState?.();
+    }
   };
-  const later = () => { if (!queued) { queued = true; requestAnimationFrame(fit); } };
+  const later = () => { if (!queued) { queued = true; rafId = requestAnimationFrame(fit); } };
 
   window.__nyFit = fit;
   new MutationObserver(later).observe(box, { childList: true, subtree: true, characterData: true });

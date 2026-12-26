@@ -1,1 +1,22 @@
-var h=Object.defineProperty;var c=(e,n)=>h(e,"name",{value:n,configurable:true});(function(){var e=document.getElementById("messagesContainer");if(!e)return;var n=0,o=false,r=0;function f(){r=0;if(o||Date.now()>n)return;e.scrollTop=e.scrollHeight;r=requestAnimationFrame(f)}c(f,"pin");function l(t){n=Date.now()+t;o=false;if(!r)r=requestAnimationFrame(f)}c(l,"start");new MutationObserver(function(t){for(var a=0;a<t.length;a++){var i=t[a].addedNodes;for(var s=0;s<i.length;s++){var u=i[s];if(u.nodeType!==1)continue;if(u.id==="typingIndicator"){l(900);return}if(u.classList.contains("chat-message-row")&&e.querySelectorAll(".chat-message-row").length<=i.length){l(700);return}}}}).observe(e,{childList:true});["touchstart","wheel","mousedown"].forEach(function(t){e.addEventListener(t,function(){o=true},{passive:true})})})();
+(function () {
+  var box = document.getElementById("messagesContainer");
+  if (!box) return;
+  var atBottom = true;
+
+  function syncBottom() {
+    atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 8;
+  }
+
+  box.addEventListener("scroll", syncBottom, { passive: true });
+  box.addEventListener("load", function (e) {
+    var img = e.target;
+    if (!img || img.tagName !== "IMG" || !img.classList.contains("msg-photo")) return;
+    if (!atBottom) return;
+    var prev = box.style.scrollBehavior;
+    box.style.scrollBehavior = "auto";
+    box.scrollTop = box.scrollHeight;
+    box.style.scrollBehavior = prev;
+    window.__nySyncScrollState?.();
+    window.__nyChatJump?.remember?.();
+  }, true);
+})();
