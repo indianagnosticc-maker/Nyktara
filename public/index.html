@@ -456,9 +456,9 @@
 <link rel="stylesheet" href="/css/ny-confirm.css">
 <script src="/js/ny-confirm.js"></script>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="/js/app.js?v=20261226t">
+<link rel="modulepreload" href="/js/app.js?v=20261226w">
 <link rel="modulepreload" href="/js/fs.js?v=20261224d">
-<script type="module" src="/js/app.js?v=20261226t"></script>
+<script type="module" src="/js/app.js?v=20261226w"></script>
 
 <script>var a=Object.defineProperty;var i=(o,t)=>a(o,"name",{value:t,configurable:true});(function(){var o=[];function t(e){try{console.warn("[boot diagnostics]",o.join(" | "))}catch(r){console.warn(r)}return;var n=document.getElementById("bootDiag");if(!n){n=document.createElement("div");n.id="bootDiag";n.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:12px;font:12px/1.4 monospace;max-height:50vh;overflow:auto;white-space:pre-wrap";document.body.appendChild(n)}n.textContent=(window.__chatBooted?"App error:\n":"App did not start:\n")+o.join("\n")+"\n\n(Screenshot this box and send it)"}i(t,"show");window.addEventListener("error",function(e){if(!e.message)return;if(/ResizeObserver loop/i.test(e.message)){e.stopImmediatePropagation();e.preventDefault();return}o.push(e.message+(e.filename?" @"+String(e.filename).split("/").pop()+":"+e.lineno:""));setTimeout(function(){t(true)},300)},true);window.addEventListener("unhandledrejection",function(e){o.push("promise: "+(e.reason&&e.reason.message||e.reason));setTimeout(function(){t(true)},300)});window.addEventListener("fbloadfail",function(){o.push("Firebase failed to load: "+window.__fbLoadError+"\nCheck internet / VPN / ad-blocker blocking gstatic.com");t(true)});setTimeout(function(){if(!window.__chatBooted){if(!o.length)o.push("no error captured - Firebase still loading (slow/blocked network?)");t()}},7e3)})();</script>
 <link rel="stylesheet" href="/css/messages.css">
@@ -519,7 +519,7 @@
 <link rel="stylesheet" href="/css/settings-menu.css?v=20261223tail3">
 <script>var r=Object.defineProperty;var i=(t,e)=>r(t,"name",{value:e,configurable:true});(function(){var t=document.getElementById("settingsDrawer");if(!t)return;var e=document.documentElement;var n=0;function s(){clearTimeout(n);if(t.classList.contains("active")){e.classList.toggle("pm-open",!t.classList.contains("dp-ctx"));return}n=setTimeout(function(){e.classList.remove("pm-open")},320)}i(s,"sync");new MutationObserver(s).observe(t,{attributes:true,attributeFilter:["class"]});s()})();</script>
 <link rel="stylesheet" href="/css/theme-switch.css">
-<script src="/js/composer-input.js"></script>
+<script src="/js/composer-input.js?v=20261226u"></script>
 <link rel="stylesheet" href="/css/notifications.css?v=9">
 <script src="/js/notifications.js?v=8"></script>
 <link rel="stylesheet" href="/css/sheets.css?v=20261226s">
@@ -566,7 +566,7 @@
 <link rel="stylesheet" href="/css/empty-states.css">
 <script src="/js/card-menus.js"></script>
 
-<link rel="stylesheet" href="/css/home-groups.css?v=20261226t">
+<link rel="stylesheet" href="/css/home-groups.css?v=20261226w">
 <script>(function(){const n=matchMedia("(min-width:900px)"),r=document.documentElement;addEventListener("pointerdown",t=>{if(!n.matches||!t.target.closest)return;if(t.target.closest("#settingsDrawer,.pc-wrap,.user-sheet-modal,.yg-pop,.msg-menu"))return;const e=(t.target.closest("button,.chat-card,a")||t.target).getBoundingClientRect();r.style.setProperty("--cx",e.left+e.width/2+"px");r.style.setProperty("--cy",e.top+e.height/2+"px")},true)})();</script>
 <link rel="stylesheet" href="/css/profile-layout.css">
 <script src="/js/inbox-panes.js"></script>
@@ -577,7 +577,7 @@
 <link rel="stylesheet" href="/css/profile-nav.css?v=20261223fix2">
 <script src="/js/press-feedback.js"></script>
 <link rel="stylesheet" href="/css/chat-motion.css?v=20261226s">
-<script src="/js/chat-motion.js?v=20261226t"></script>
+<script src="/js/chat-motion.js?v=20261226w"></script>
 <script src="/js/chat-links.js?v=2"></script>
 <script src="/js/header-ambient.js?v=20261226t"></script>
 <script src="/js/bubble-fit.js?v=20261226t" defer></script>

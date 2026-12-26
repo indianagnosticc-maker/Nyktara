@@ -3,7 +3,7 @@ var list=document.getElementById("messagesContainer"),dock=document.querySelecto
 function reduced(){return document.documentElement.getAttribute("data-p-rm")==="1"||matchMedia("(prefers-reduced-motion: reduce)").matches}
 
 /* keep bottom pinned only when already at bottom; never scroll when reading old messages */
-var lastDockPad=0,dockRaf=0;
+var lastDockPad=0,dockRaf=0,lastBarH=0,bar=document.getElementById("replyBar");
 function syncDockPad(){
   if(dockRaf){cancelAnimationFrame(dockRaf);dockRaf=0}
   if(!list||!dock||!screen)return;
@@ -11,6 +11,11 @@ function syncDockPad(){
   var pad=h+6;
   if(pad===lastDockPad)return;
   var atBottom=list.scrollHeight-list.scrollTop-list.clientHeight<6;
+  /* reply/edit card khule ya band ho to messages usi ke saath upar/neeche khiskein */
+  var barH=bar?bar.offsetHeight:0,shift=barH!==lastBarH&&lastDockPad?pad-lastDockPad:0,top=list.scrollTop;
+  lastBarH=barH;
+  /* message slide chal raha ho to sirf utna hi khiskao jitna dock badla, warna jump aata hai */
+  if(lastDockPad&&list.getAnimations({subtree:true}).some(function(a){return a.id==="ny-slide"})){shift=pad-lastDockPad;atBottom=false}
   lastDockPad=pad;
   screen.style.setProperty("--dock-pad",pad+"px");
   if(atBottom){
@@ -18,6 +23,11 @@ function syncDockPad(){
     list.style.scrollBehavior="auto";
     list.scrollTop=list.scrollHeight;
     list.style.scrollBehavior=prev;
+  }else if(shift){
+    var was=list.style.scrollBehavior;
+    list.style.scrollBehavior="auto";
+    list.scrollTop=top+shift;
+    list.style.scrollBehavior=was;
   }
   window.__nySyncScrollState&&window.__nySyncScrollState();
 }
