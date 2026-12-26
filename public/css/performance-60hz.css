@@ -1,0 +1,24 @@
+/* Adaptive 60Hz performance layer: timings only; no visual/theme changes. */
+:root[data-p-60hz="1"] {
+  --ny-scrim-dur: 150ms;
+  --ny-sheet-in: 190ms;
+  --ny-sheet-out: 160ms;
+  --ny-pane-dur: 210ms;
+  --ny-chat-in: 180ms;
+  --ny-chat-out: 160ms;
+  --ny-tap-dur: 110ms;
+}
+:root[data-p-60hz="1"] *,
+:root[data-p-60hz="1"] *::before,
+:root[data-p-60hz="1"] *::after {
+  transition-duration: 150ms !important;
+  animation-duration: 180ms !important;
+  scroll-behavior: auto !important;
+}
+:root[data-p-60hz="1"] #botNav#botNav::before {
+  transition-duration: 180ms !important;
+}
+:root[data-p-60hz="1"] .device-wrapper.in-chat > #screenChat,
+:root[data-p-60hz="1"] .device-wrapper.chat-closing > #screenChat {
+  transition-duration: 180ms !important;
+}
